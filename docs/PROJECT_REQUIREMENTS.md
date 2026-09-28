@@ -47,6 +47,16 @@ Real payment processing, BigQuery, email notifications, and administrator specia
 - Featured and urgent campaigns may appear on the homepage.
 - Completed campaigns remain publicly visible for transparency.
 
+### Approved public homepage correction
+
+- Preserve the existing palette, typography, photographs, card styling, spacing, animations, responsiveness, and Arabic RTL/English LTR design. Use “Al-Kalim Al-Tayyib Donation Platform / جمعية الكلم الطيب الخيرية” consistently on the homepage and “Riyadh, Saudi Arabia / الرياض، المملكة العربية السعودية” as its public location.
+- Replace fictional services with three truthful workflow cards: explore assistance campaigns, make a simulated donation, and follow progress and reviewed impact when published. Remove fictional figures, partners, public contact/social details, newsletter controls, unsupported hero claims, and placeholder/dead links. Keep authenticated users’ own account email private in their sidebar. Add no informational pages.
+- Publish exactly three live metrics: lifetime platform-wide succeeded simulated donation amount; count of those succeeded donation rows once per donation; and completed Campaign count satisfying the current PublicCampaignQuery::visible() rules. Historical donations remain included even when campaigns become hidden, archived, expired, or categories/accounts are disabled. Public completed counts exclude hidden/deleted/unpublished/future-published records and preserve completed-campaign visibility after expiry.
+- Use canonical positive SDG contribution strings and exact ReportMoney/BigDecimal arithmetic in chunks of 250, never floats or SQL monetary SUM. Empty results are 0.00 SDG and zero counts. Any malformed/noncanonical succeeded amount or currency makes the amount generically unavailable; the count remains independent. Do not silently omit corrupt contributions or expose integrity warnings.
+- Query only required public scalar fields within a consistent read snapshot; operational MySQL/MariaDB uses next-transaction REPEATABLE READ, without session/timezone changes, row locks, business writes, or report audits. Do not call administrative reporting. Do not select identities, donor details, references, payment attempts/provider fields, application, delivery, proof, or note data. Escape metric values server-side outside HTML-bearing translation attributes. Do not cache homepage HTML or add public drilldowns.
+- Display “Academic sandbox — no real money transfer occurred. / بيئة أكاديمية تجريبية — لم يحدث أي تحويل مالي حقيقي.” near statistics. These are simulated donation figures and public campaign status counts, not donor/beneficiary counts or real-world delivery outcomes. Do not describe the website as a graduation project. Coherent assistance completion remains administrative and is not a homepage metric.
+- Category cards select at most six active nondeleted categories with currently public campaigns, using only slug and the localized name, and link to the existing localized campaign filter. With no eligible categories, offer the unfiltered campaign listing. Existing photographs are decorative, not evidence of category-specific outcomes.
+
 ### Donations and Sandbox Checkout
 
 - Allow both guest and registered donations without requiring guests to register.

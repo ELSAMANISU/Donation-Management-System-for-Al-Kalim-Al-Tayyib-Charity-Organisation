@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Al-Kalimah Foundation — مؤسسة الكلم الطيب</title>
+  <title>{{ $locale === 'ar' ? 'جمعية الكلم الطيب الخيرية' : 'Al-Kalim Al-Tayyib Donation Platform' }}</title>
 
   <!-- ═══════════════════════════════════════════════
        BOOTSTRAP 5.3 — loaded dynamically via JS
@@ -120,6 +120,7 @@
       box-shadow: 0 2px 28px rgba(0,0,0,0.08);
       padding: 10px 0;
     }
+    .navbar-brand { max-width: min(42vw, 250px); white-space: normal; }
     .navbar-brand .brand-main {
       font-family: var(--font-display);
       font-size: 1.35rem;
@@ -798,54 +799,7 @@
     }
     .stat-label { font-size: 0.95rem; color: rgba(255,255,255,0.88); font-weight: 600; }
 
-    /* ╔══════════════════════════════════════╗
-       ║              PARTNERS                ║
-       ╚══════════════════════════════════════╝ */
-    #partners { padding: 70px 0; background: var(--white); }
-    .partners-track-wrapper {
-      overflow: hidden;
-      position: relative;
-    }
-    .partners-track-wrapper::before,
-    .partners-track-wrapper::after {
-      content: '';
-      position: absolute;
-      top: 0; bottom: 0;
-      width: 80px; z-index: 2;
-    }
-    .partners-track-wrapper::before {
-      left: 0;
-      background: linear-gradient(90deg, var(--white), transparent);
-    }
-    .partners-track-wrapper::after {
-      right: 0;
-      background: linear-gradient(-90deg, var(--white), transparent);
-    }
-    .partners-track {
-      display: flex; gap: 36px;
-      animation: scrollPartners 24s linear infinite;
-      width: max-content;
-    }
-    .partners-track:hover { animation-play-state: paused; }
-    @keyframes scrollPartners {
-      0%   { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-    .partner-logo {
-      background: var(--light-gray);
-      border-radius: 14px;
-      width: 155px; height: 78px;
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
-      font-family: var(--font-display);
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--navy);
-      opacity: 0.6;
-      border: 1.5px solid var(--mid-gray);
-      transition: opacity 0.3s, transform 0.3s;
-    }
-    .partner-logo:hover { opacity: 1; transform: scale(1.05); }
+
 
     /* ╔══════════════════════════════════════╗
        ║               FOOTER                 ║
@@ -902,23 +856,6 @@
     }
     .footer-links a:hover { color: var(--primary); gap: 12px; }
     .footer-links a i { color: var(--accent); font-size: 0.65rem; }
-    .social-links { display: flex; gap: 9px; margin-top: 16px; flex-wrap: wrap; }
-    .social-btn {
-      width: 40px; height: 40px;
-      border-radius: 10px;
-      background: rgba(255,255,255,0.07);
-      display: flex; align-items: center; justify-content: center;
-      color: rgba(255,255,255,0.65);
-      font-size: 0.92rem;
-      border: 1px solid rgba(255,255,255,0.1);
-      transition: all 0.25s;
-    }
-    .social-btn:hover {
-      background: var(--accent);
-      color: var(--white);
-      border-color: var(--accent);
-      transform: translateY(-2px);
-    }
     .footer-contact-item {
       display: flex; align-items: flex-start; gap: 11px;
       margin-bottom: 13px;
@@ -926,34 +863,6 @@
       color: rgba(255,255,255,0.55);
     }
     .footer-contact-item i { color: var(--primary); margin-top: 2px; flex-shrink: 0; }
-    .footer-newsletter-input {
-      flex: 1;
-      background: rgba(255,255,255,0.07);
-      border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 8px;
-      padding: 10px 14px;
-      color: white;
-      font-family: var(--font-main);
-      font-size: 0.83rem;
-      outline: none;
-      transition: border 0.2s;
-    }
-    .footer-newsletter-input:focus { border-color: var(--primary); }
-    .footer-newsletter-input::placeholder { color: rgba(255,255,255,0.35); }
-    .footer-newsletter-btn {
-      background: var(--accent);
-      color: var(--white);
-      border: none;
-      border-radius: 8px;
-      padding: 10px 16px;
-      cursor: pointer;
-      font-family: var(--font-main);
-      font-weight: 700;
-      font-size: 0.8rem;
-      transition: all 0.25s;
-      white-space: nowrap;
-    }
-    .footer-newsletter-btn:hover { background: var(--accent-dark); }
     .footer-bottom {
       border-top: 1px solid rgba(255,255,255,0.08);
       padding: 18px 0;
@@ -1030,8 +939,8 @@
   <div class="container">
 
     <!-- Brand -->
-    <a class="navbar-brand" href="#">
-      <span class="brand-main" data-en="Al-Kalimah Foundation" data-ar="مؤسسة الكلم الطيب">Al-Kalimah Foundation</span>
+    <a class="navbar-brand" href="{{ route('home.localized', ['locale' => $locale]) }}">
+      <span class="brand-main" data-en="Al-Kalim Al-Tayyib Donation Platform" data-ar="جمعية الكلم الطيب الخيرية">{{ $locale === 'ar' ? 'جمعية الكلم الطيب الخيرية' : 'Al-Kalim Al-Tayyib Donation Platform' }}</span>
       <span class="brand-sub" data-en="For Good &amp; Giving" data-ar="للخير والعطاء">For Good &amp; Giving</span>
     </a>
 
@@ -1045,7 +954,7 @@
     <div class="collapse navbar-collapse" id="navMain">
       <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-1">
         <li class="nav-item">
-          <a class="nav-link" href="#"
+          <a class="nav-link" href="{{ route('home.localized', ['locale' => $locale]) }}"
              data-en="Home" data-ar="الرئيسية">Home</a>
         </li>
         <li class="nav-item">
@@ -1054,15 +963,11 @@
         </li>
         <li class="nav-item">
           <a class="nav-link" href="#services"
-             data-en="Services" data-ar="الخدمات">Services</a>
+             data-en="How the Platform Works" data-ar="كيف تعمل المنصة؟">{{ $locale === 'ar' ? 'كيف تعمل المنصة؟' : 'How the Platform Works' }}</a>
         </li>
         <li class="nav-item">
           <a class="nav-link" href="#impactAreas"
-             data-en="Impact Areas" data-ar="مجالات التأثير">Impact Areas</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="#partners"
-             data-en="About Us" data-ar="عن المؤسسة">About Us</a>
+             data-en="Campaign categories" data-ar="فئات الحملات">{{ $locale === 'ar' ? 'فئات الحملات' : 'Campaign categories' }}</a>
         </li>
         @guest
         <li class="nav-item">
@@ -1170,87 +1075,39 @@
     <!-- Slide 1: Aid / Children -->
     <div class="carousel-item active">
       <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1600&q=80"
-           alt="Sudan Aid"/>
+           alt="{{ $locale === 'ar' ? 'أطفال — صورة توضيحية' : 'Children — illustrative photograph' }}"/>
       <div class="hero-overlay"></div>
       <div class="hero-content">
-        <span class="hero-badge"
-              data-en="Al-Kalimah Foundation for Good &amp; Giving"
-              data-ar="مؤسسة الكلم الطيب للخير والعطاء">
-          Al-Kalimah Foundation for Good &amp; Giving
-        </span>
-        <h1 class="hero-title"
-            data-en="Your Donation Makes a Difference<br/>Start Your Journey of Giving Today"
-            data-ar="تبرعك يصنع الفرق<br/>ابدأ رحلة العطاء اليوم">
-          Your Donation Makes a Difference<br/>Start Your Journey of Giving Today
-        </h1>
-        <p class="hero-subtitle"
-           data-en="We support the most vulnerable families in Africa and beyond — health, education, shelter, and clean water."
-           data-ar="نساعد الأسر الأكثر احتياجاً في أفريقيا وخارجها — صحة، تعليم، إيواء، ومياه نظيفة">
-          We support the most vulnerable families in Africa and beyond — health, education, shelter, and clean water.
-        </p>
-        <button class="btn-hero"
-                data-en="❤ Donate Now" data-ar="❤ تبرع الآن"
-                onclick="document.getElementById('donationCases').scrollIntoView({behavior:'smooth'})">
-          ❤ Donate Now
-        </button>
+        <span class="hero-badge">{{ $locale === 'ar' ? 'جمعية الكلم الطيب الخيرية' : 'Al-Kalim Al-Tayyib Donation Platform' }}</span>
+        <h1 class="hero-title">{{ $locale === 'ar' ? 'استعرض الحملات بثقة' : 'Explore campaigns with confidence' }}</h1>
+        <p class="hero-subtitle">{{ $locale === 'ar' ? 'اطّلع على حملات المساعدة المنشورة عبر منصة تحفظ خصوصية المستفيدين وكرامتهم.' : 'View published assistance campaigns through a platform that protects beneficiaries’ privacy and dignity.' }}</p>
+        <a class="btn-hero" href="{{ route('cases.index', ['locale' => $locale]) }}">{{ $locale === 'ar' ? 'استعرض الحملات' : 'Explore campaigns' }}</a>
       </div>
     </div>
 
     <!-- Slide 2: Mosque Construction -->
     <div class="carousel-item">
       <img src="https://images.unsplash.com/photo-1542810634-71277d95dcbb?w=1600&q=80"
-           alt="Mosque Construction"/>
+           alt="{{ $locale === 'ar' ? 'مسجد — صورة توضيحية' : 'Mosque — illustrative photograph' }}"/>
       <div class="hero-overlay"></div>
       <div class="hero-content">
-        <span class="hero-badge"
-              data-en="Infrastructure Projects"
-              data-ar="مشاريع البنية التحتية">
-          Infrastructure Projects
-        </span>
-        <h1 class="hero-title"
-            data-en="Build a Mosque — Leave a Legacy<br/>That Endures Beyond This Life"
-            data-ar="ابنِ مسجداً تُذكر بالخير<br/>إلى يوم القيامة">
-          Build a Mosque — Leave a Legacy<br/>That Endures Beyond This Life
-        </h1>
-        <p class="hero-subtitle"
-           data-en="Contribute to the construction of mosques, Quranic schools, and water wells in remote and underserved communities."
-           data-ar="شارك في مشاريع بناء المساجد والمدارس القرآنية وآبار المياه في المناطق النائية">
-          Contribute to the construction of mosques, Quranic schools, and water wells in remote and underserved communities.
-        </p>
-        <button class="btn-hero"
-                data-en="🕌 Support Mosque Projects" data-ar="🕌 تبرع للمساجد"
-                onclick="document.getElementById('donationCases').scrollIntoView({behavior:'smooth'})">
-          🕌 Support Mosque Projects
-        </button>
+        <span class="hero-badge">{{ $locale === 'ar' ? 'حملات المساعدة' : 'Assistance campaigns' }}</span>
+        <h1 class="hero-title">{{ $locale === 'ar' ? 'اختر حملة متاحة' : 'Choose an available campaign' }}</h1>
+        <p class="hero-subtitle">{{ $locale === 'ar' ? 'استعرض معلومات الحملة وتقدمها قبل استخدام مسار التبرع التجريبي.' : 'Explore campaign information and progress before using the simulated donation flow.' }}</p>
+        <a class="btn-hero" href="{{ route('cases.index', ['locale' => $locale]) }}">{{ $locale === 'ar' ? 'استعرض الحملات' : 'Explore campaigns' }}</a>
       </div>
     </div>
 
     <!-- Slide 3: Clean Water -->
     <div class="carousel-item">
       <img src="https://images.unsplash.com/photo-1509099836639-18ba1795216d?w=1600&q=80"
-           alt="Clean Water"/>
+           alt="{{ $locale === 'ar' ? 'مياه — صورة توضيحية' : 'Water — illustrative photograph' }}"/>
       <div class="hero-overlay"></div>
       <div class="hero-content">
-        <span class="hero-badge"
-              data-en="Ongoing Charity — Sadaqah Jariyah"
-              data-ar="صدقة جارية">
-          Ongoing Charity — Sadaqah Jariyah
-        </span>
-        <h1 class="hero-title"
-            data-en="A Drop of Water Can Nourish<br/>Thousands of Lives"
-            data-ar="قطرة ماء تُروي<br/>آلاف الأرواح">
-          A Drop of Water Can Nourish<br/>Thousands of Lives
-        </h1>
-        <p class="hero-subtitle"
-           data-en="Your donation to dig a water well provides dignified living for families who face daily water scarcity."
-           data-ar="تبرعك بحفر بئر ماء يوفر الحياة الكريمة لأسر تعاني شُحّ المياه النظيفة يومياً">
-          Your donation to dig a water well provides dignified living for families who face daily water scarcity.
-        </p>
-        <button class="btn-hero"
-                data-en="💧 Build a Water Well" data-ar="💧 ابنِ بئراً الآن"
-                onclick="document.getElementById('donationCases').scrollIntoView({behavior:'smooth'})">
-          💧 Build a Water Well
-        </button>
+        <span class="hero-badge">{{ $locale === 'ar' ? 'التقدم والأثر المنشور' : 'Progress and published impact' }}</span>
+        <h1 class="hero-title">{{ $locale === 'ar' ? 'تابع تقدم كل حملة' : 'Follow each campaign’s progress' }}</h1>
+        <p class="hero-subtitle">{{ $locale === 'ar' ? 'تابع تقدم الحملات واطّلع على تحديثات الأثر المراجعة عندما ينشرها المسؤولون.' : 'View campaign progress and reviewed impact updates when administrators publish them.' }}</p>
+        <a class="btn-hero" href="{{ route('cases.index', ['locale' => $locale]) }}">{{ $locale === 'ar' ? 'استعرض الحملات' : 'Explore campaigns' }}</a>
       </div>
     </div>
 
@@ -1275,17 +1132,17 @@
 
     <div class="text-center mb-5 fade-up">
       <p class="section-label"
-         data-en="Contribute to Our Projects"
-         data-ar="ساهم في مشاريعنا">Contribute to Our Projects</p>
+         data-en="Explore assistance campaigns"
+         data-ar="استعرض حملات المساعدة">Explore assistance campaigns</p>
       <h2 class="section-title"
           data-en="Donation Cases"
           data-ar="حالات التبرع">Donation Cases</h2>
       <div class="section-divider"></div>
       <p class="text-muted"
          style="max-width:540px;margin:0 auto;font-size:0.9rem;"
-         data-en="Choose a project close to your heart and help create a real difference in the lives of those in need."
-         data-ar="اختر المشروع الذي يلامس قلبك وساهم في صنع الفرق الحقيقي في حياة المحتاجين">
-        Choose a project close to your heart and help create a real difference in the lives of those in need.
+         data-en="View published campaign information and progress before making a simulated donation."
+         data-ar="استعرض معلومات الحملات المنشورة وتقدمها قبل تقديم تبرع تجريبي.">
+        View published campaign information and progress before making a simulated donation.
       </p>
     </div>
 
@@ -1353,116 +1210,28 @@
 ═══════════════════════════════════════ -->
 <section id="impactAreas">
   <div class="container">
-
     <div class="text-center mb-5 fade-up">
-      <p class="section-label"
-         data-en="Our Fields of Work"
-         data-ar="مجالات العمل">Our Fields of Work</p>
-      <h2 class="section-title"
-          data-en="Impact Areas"
-          data-ar="قطاعات الأثر">Impact Areas</h2>
+      <p class="section-label">{{ $locale === 'ar' ? 'استعرض المساعدة' : 'Explore assistance' }}</p>
+      <h2 class="section-title">{{ $locale === 'ar' ? 'فئات الحملات' : 'Campaign categories' }}</h2>
       <div class="section-divider"></div>
     </div>
-
+    @php $categoryPhotos = ["https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?w=700&q=80","https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=700&q=80","https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=700&q=80","https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=700&q=80","https://images.unsplash.com/photo-1509099836639-18ba1795216d?w=700&q=80","https://images.unsplash.com/photo-1542810634-71277d95dcbb?w=700&q=80"]; @endphp
     <div class="impact-grid">
-
-      <div class="impact-tile fade-up delay-1">
-        <a href="{{ url(app()->getLocale() . '/cases?category=health') }}" style="text-decoration: none; display: block; height: 100%; width: 100%;">
-          <img src="https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?w=700&q=80" alt="Healthcare"/>
+      @forelse($categories ?? [] as $category)
+      <div class="impact-tile fade-up delay-{{ $loop->iteration }}">
+        <a href="{{ route('cases.index', ['locale' => $locale, 'category' => $category->slug]) }}" style="text-decoration: none; display: block; height: 100%; width: 100%;">
+          <img src="{{ $categoryPhotos[$loop->index] }}" alt="" loading="lazy"/>
           <div class="impact-tile-overlay">
-            <div class="impact-tile-icon"><i class="fa-solid fa-heart-pulse"></i></div>
-            <div class="impact-tile-title"
-                 data-en="Healthcare" data-ar="الرعاية الصحية">Healthcare</div>
-            <div class="impact-tile-desc"
-                 data-en="Providing medical care and medicines to underserved communities."
-                 data-ar="توفير الرعاية الطبية والأدوية للمجتمعات المحرومة">
-              Providing medical care and medicines to underserved communities.
-            </div>
+            <div class="impact-tile-icon"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i></div>
+            <div class="impact-tile-title">{{ $category->{'name_'.$locale} }}</div>
+            <div class="impact-tile-desc">{{ $locale === 'ar' ? 'استعرض الحملات المنشورة' : 'View published campaigns' }}</div>
           </div>
         </a>
       </div>
-
-      <div class="impact-tile fade-up delay-2">
-        <a href="{{ url(app()->getLocale() . '/cases?category=orphans') }}" style="text-decoration: none; display: block; height: 100%; width: 100%;">
-          <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=700&q=80" alt="Orphans"/>
-          <div class="impact-tile-overlay">
-            <div class="impact-tile-icon"><i class="fa-solid fa-children"></i></div>
-            <div class="impact-tile-title"
-                 data-en="Orphan Care" data-ar="كفالة الأيتام">Orphan Care</div>
-            <div class="impact-tile-desc"
-                 data-en="Comprehensive care for orphaned children to ensure a bright future."
-                 data-ar="رعاية شاملة للأطفال الأيتام وضمان مستقبل مشرق لهم">
-              Comprehensive care for orphaned children to ensure a bright future.
-            </div>
-          </div>
-        </a>
-      </div>
-
-      <div class="impact-tile fade-up delay-3">
-        <a href="{{ url(app()->getLocale() . '/cases?category=education') }}" style="text-decoration: none; display: block; height: 100%; width: 100%;">
-          <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=700&q=80" alt="Education"/>
-          <div class="impact-tile-overlay">
-            <div class="impact-tile-icon"><i class="fa-solid fa-graduation-cap"></i></div>
-            <div class="impact-tile-title"
-                 data-en="Education &amp; Training" data-ar="التعليم والتدريب">Education &amp; Training</div>
-            <div class="impact-tile-desc"
-                 data-en="Building schools and providing scholarships for students in need."
-                 data-ar="بناء المدارس وتوفير المنح الدراسية للطلاب المحتاجين">
-              Building schools and providing scholarships for students in need.
-            </div>
-          </div>
-        </a>
-      </div>
-
-      <div class="impact-tile fade-up delay-4">
-        <a href="{{ url(app()->getLocale() . '/cases?category=housing') }}" style="text-decoration: none; display: block; height: 100%; width: 100%;">
-          <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=700&q=80" alt="Housing"/>
-          <div class="impact-tile-overlay">
-            <div class="impact-tile-icon"><i class="fa-solid fa-house-chimney-heart"></i></div>
-            <div class="impact-tile-title"
-                 data-en="Housing &amp; Shelter" data-ar="الإسكان والإيواء">Housing &amp; Shelter</div>
-            <div class="impact-tile-desc"
-                 data-en="Providing safe shelter for displaced and conflict-affected families."
-                 data-ar="توفير المأوى الآمن للأسر النازحة والمتضررة">
-              Providing safe shelter for displaced and conflict-affected families.
-            </div>
-          </div>
-        </a>
-      </div>
-
-      <div class="impact-tile fade-up delay-5">
-        <a href="{{ url(app()->getLocale() . '/cases?category=water') }}" style="text-decoration: none; display: block; height: 100%; width: 100%;">
-          <img src="https://images.unsplash.com/photo-1509099836639-18ba1795216d?w=700&q=80" alt="Water"/>
-          <div class="impact-tile-overlay">
-            <div class="impact-tile-icon"><i class="fa-solid fa-droplet"></i></div>
-            <div class="impact-tile-title"
-                 data-en="Clean Water" data-ar="مياه نظيفة">Clean Water</div>
-            <div class="impact-tile-desc"
-                 data-en="Drilling wells and establishing water networks in remote areas."
-                 data-ar="حفر الآبار وإنشاء شبكات المياه في المناطق النائية">
-              Drilling wells and establishing water networks in remote areas.
-            </div>
-          </div>
-        </a>
-      </div>
-
-      <div class="impact-tile fade-up delay-6">
-        <a href="{{ url(app()->getLocale() . '/cases?category=mosques') }}" style="text-decoration: none; display: block; height: 100%; width: 100%;">
-          <img src="https://images.unsplash.com/photo-1542810634-71277d95dcbb?w=700&q=80" alt="Mosques"/>
-          <div class="impact-tile-overlay">
-            <div class="impact-tile-icon"><i class="fa-solid fa-mosque"></i></div>
-            <div class="impact-tile-title"
-                 data-en="Mosque Construction" data-ar="بناء المساجد">Mosque Construction</div>
-            <div class="impact-tile-desc"
-                 data-en="Building and renovating mosques and Islamic centres across Africa."
-                 data-ar="إنشاء بيوت الله وتجديد المساجد في أرجاء أفريقيا">
-              Building and renovating mosques and Islamic centres across Africa.
-            </div>
-          </div>
-        </a>
-      </div>
-
-    </div><!-- /.impact-grid -->
+      @empty
+      <a class="btn-details" href="{{ route('cases.index', ['locale' => $locale]) }}">{{ $locale === 'ar' ? 'استعرض الحملات' : 'Explore campaigns' }}</a>
+      @endforelse
+    </div>
   </div>
 </section>
 
@@ -1472,121 +1241,36 @@
 ═══════════════════════════════════════ -->
 <section id="services">
   <div class="container">
-
     <div class="text-center mb-5 fade-up">
-      <p class="section-label"
-         data-en="What We Offer"
-         data-ar="ما نقدمه">What We Offer</p>
-      <h2 class="section-title"
-          data-en="Our Specialised Services"
-          data-ar="خدماتنا المتخصصة">Our Specialised Services</h2>
+      <p class="section-label">{{ $locale === 'ar' ? 'خطوة بخطوة' : 'Step by step' }}</p>
+      <h2 class="section-title">{{ $locale === 'ar' ? 'كيف تعمل المنصة؟' : 'How the Platform Works' }}</h2>
       <div class="section-divider"></div>
     </div>
-
     <div class="row g-4">
-
       <div class="col-md-4 col-sm-6 fade-up delay-1">
         <div class="service-card">
-          <div class="service-icon"><i class="fa-solid fa-calculator"></i></div>
-          <h5 class="service-title"
-              data-en="Zakāt Calculation"
-              data-ar="حساب الزكاة">Zakāt Calculation</h5>
-          <p class="service-desc"
-             data-en="Calculate your Zakāt accurately with our integrated tool and fulfil your obligation through our trusted foundation."
-             data-ar="احسب زكاتك بدقة وسهولة مع أداتنا المتكاملة، وأخرجها في مكانها الصحيح عبر مؤسستنا الموثوقة">
-            Calculate your Zakāt accurately with our integrated tool and fulfil your obligation through our trusted foundation.
-          </p>
-          <a href="#" class="service-link"
-             data-en="Calculate Now →"
-             data-ar="احسب الآن ←">Calculate Now →</a>
+          <div class="service-icon"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></div>
+          <h5 class="service-title">{{ $locale === 'ar' ? 'استعرض حملات المساعدة' : 'Explore assistance campaigns' }}</h5>
+          <p class="service-desc">{{ $locale === 'ar' ? 'استعرض حملات المساعدة المنشورة وتابع تقدمها.' : 'View published assistance campaigns and follow their progress.' }}</p>
+          <a class="service-link" href="{{ route('cases.index', ['locale' => $locale]) }}">{{ $locale === 'ar' ? 'استعرض الحملات' : 'Explore campaigns' }}</a>
         </div>
       </div>
-
       <div class="col-md-4 col-sm-6 fade-up delay-2">
         <div class="service-card">
-          <div class="service-icon"><i class="fa-solid fa-cow"></i></div>
-          <h5 class="service-title"
-              data-en="Adahi — Sacrifice"
-              data-ar="الأضاحي والذبائح">Adahi — Sacrifice</h5>
-          <p class="service-desc"
-             data-en="Delegate us to slaughter your Adha and distribute it to needy families in Sudan and Eritrea on Eid day."
-             data-ar="وكّلنا بذبح أضحيتك وتوزيعها على الأسر المحتاجة في السودان وإريتريا في يوم العيد المبارك">
-            Delegate us to slaughter your Adha and distribute it to needy families in Sudan and Eritrea on Eid day.
-          </p>
-          <a href="#" class="service-link"
-             data-en="Order Your Sacrifice →"
-             data-ar="اطلب أضحيتك ←">Order Your Sacrifice →</a>
+          <div class="service-icon"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i></div>
+          <h5 class="service-title">{{ $locale === 'ar' ? 'قدّم تبرعًا' : 'Make a donation' }}</h5>
+          <p class="service-desc">{{ $locale === 'ar' ? 'اختر حملة متاحة وقدّم تبرعًا عبر مسار الدفع التجريبي.' : 'Choose an available campaign and enter a donation through the simulated payment flow.' }}</p>
+          <a class="service-link" href="{{ route('cases.index', ['locale' => $locale]) }}">{{ $locale === 'ar' ? 'اختر حملة' : 'Choose a campaign' }}</a>
         </div>
       </div>
-
       <div class="col-md-4 col-sm-6 fade-up delay-3">
         <div class="service-card">
-          <div class="service-icon"><i class="fa-solid fa-gift"></i></div>
-          <h5 class="service-title"
-              data-en="Gift Donations"
-              data-ar="التبرعات الهدايا">Gift Donations</h5>
-          <p class="service-desc"
-             data-en="Gift someone you love a donation in their name on special occasions — a lasting legacy that remains after they are gone."
-             data-ar="أهدِ شخصاً عزيزاً تبرعاً باسمه في المناسبات السعيدة، وابنِ له أثراً طيباً يبقى بعد الرحيل">
-            Gift someone you love a donation in their name on special occasions — a lasting legacy that remains after they are gone.
-          </p>
-          <a href="#" class="service-link"
-             data-en="Send a Gift →"
-             data-ar="أرسل هدية ←">Send a Gift →</a>
+          <div class="service-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></div>
+          <h5 class="service-title">{{ $locale === 'ar' ? 'تابع التقدم والأثر المنشور' : 'Follow progress and published impact' }}</h5>
+          <p class="service-desc">{{ $locale === 'ar' ? 'تابع تقدم الحملات واطّلع على تحديثات الأثر المراجعة عندما ينشرها المسؤولون.' : 'Follow campaign progress and view reviewed impact updates when administrators publish them.' }}</p>
+          <a class="service-link" href="{{ route('cases.index', ['locale' => $locale]) }}">{{ $locale === 'ar' ? 'تابع الحملات' : 'Follow campaigns' }}</a>
         </div>
       </div>
-
-      <div class="col-md-4 col-sm-6 fade-up delay-1">
-        <div class="service-card">
-          <div class="service-icon"><i class="fa-solid fa-hand-holding-dollar"></i></div>
-          <h5 class="service-title"
-              data-en="Monthly Sponsorship"
-              data-ar="الكفالات الشهرية">Monthly Sponsorship</h5>
-          <p class="service-desc"
-             data-en="Subscribe to a regular monthly sponsorship for a family or orphan and be a constant source of hope and ongoing support."
-             data-ar="اشترك بكفالة شهرية منتظمة لأسرة أو يتيم وكن مصدراً ثابتاً للأمل والدعم المستمر">
-            Subscribe to a regular monthly sponsorship for a family or orphan and be a constant source of hope and ongoing support.
-          </p>
-          <a href="#" class="service-link"
-             data-en="Sponsor Now →"
-             data-ar="اكفل الآن ←">Sponsor Now →</a>
-        </div>
-      </div>
-
-      <div class="col-md-4 col-sm-6 fade-up delay-2">
-        <div class="service-card">
-          <div class="service-icon"><i class="fa-solid fa-boxes-packing"></i></div>
-          <h5 class="service-title"
-              data-en="Emergency Relief Parcels"
-              data-ar="الطرود الإغاثية">Emergency Relief Parcels</h5>
-          <p class="service-desc"
-             data-en="Fund urgent food and relief parcels for victims of disasters and armed conflicts in crisis zones."
-             data-ar="تمويل طرود غذائية وإغاثية عاجلة لضحايا الكوارث والنزاعات المسلحة في مناطق الأزمات">
-            Fund urgent food and relief parcels for victims of disasters and armed conflicts in crisis zones.
-          </p>
-          <a href="#" class="service-link"
-             data-en="Donate to Relief →"
-             data-ar="تبرع للإغاثة ←">Donate to Relief →</a>
-        </div>
-      </div>
-
-      <div class="col-md-4 col-sm-6 fade-up delay-3">
-        <div class="service-card">
-          <div class="service-icon"><i class="fa-solid fa-handshake-angle"></i></div>
-          <h5 class="service-title"
-              data-en="Corporate Partnerships"
-              data-ar="الشراكات المؤسسية">Corporate Partnerships</h5>
-          <p class="service-desc"
-             data-en="Partner with us as a company or institution to implement meaningful CSR initiatives with measurable real-world impact."
-             data-ar="تعاون معنا كشركة أو مؤسسة في تنفيذ مبادرات المسؤولية الاجتماعية ذات الأثر الفعلي">
-            Partner with us as a company or institution to implement meaningful CSR initiatives with measurable real-world impact.
-          </p>
-          <a href="#" class="service-link"
-             data-en="Contact Us →"
-             data-ar="تواصل معنا ←">Contact Us →</a>
-        </div>
-      </div>
-
     </div>
   </div>
 </section>
@@ -1597,104 +1281,36 @@
 ═══════════════════════════════════════ -->
 <section id="statistics">
   <div class="container" style="position:relative;z-index:1;">
-
     <div class="text-center mb-5 fade-up">
-      <p class="section-label"
-         style="color:rgba(255,255,255,0.55);"
-         data-en="Numbers Speak"
-         data-ar="أرقام تتحدث">Numbers Speak</p>
-      <h2 class="section-title"
-          style="color:var(--white);"
-          data-en="Our Impact in Numbers"
-          data-ar="أثرنا في أرقام">Our Impact in Numbers</h2>
+      <p class="section-label" style="color:rgba(255,255,255,0.55);">{{ $locale === 'ar' ? 'إحصاءات المنصة' : 'Platform statistics' }}</p>
+      <h2 class="section-title" style="color:var(--white);">{{ $locale === 'ar' ? 'الحملات والتبرعات التجريبية' : 'Campaigns and simulated donations' }}</h2>
       <div class="section-divider" style="background:var(--accent)"></div>
+      <p style="color:var(--white);">{{ $locale === 'ar' ? 'بيئة أكاديمية تجريبية — لم يحدث أي تحويل مالي حقيقي.' : 'Academic sandbox — no real money transfer occurred.' }}</p>
+      <p style="color:var(--white);">{{ $locale === 'ar' ? 'تشمل إجماليات التبرعات كامل تاريخ المنصة، بما فيه الحملات التي لم تعد منشورة. ويعكس عدد الحملات المكتملة ظهورها العام الحالي.' : 'Donation totals cover the platform’s lifetime, including campaigns no longer public. Completed campaigns reflect current public visibility.' }}</p>
     </div>
-
     <div class="row g-4 justify-content-center">
-
-      <div class="col-6 col-md-3 fade-up delay-1">
+      <div class="col-6 col-md-4 fade-up delay-1">
         <div class="stat-item">
-          <div class="stat-icon"><i class="fa-solid fa-hand-holding-heart"></i></div>
-          <div class="stat-number">SDG</div>
-          <div class="stat-label"
-               data-en="Sandbox donations only"
-               data-ar="تبرعات تجريبية فقط">SDG Total Donations</div>
+          <div class="stat-icon"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i></div>
+          <div class="stat-number" dir="ltr" style="overflow-wrap:anywhere;">{{ ($statistics->donationAmount ?? null) === null ? ($locale === 'ar' ? 'غير متاح' : 'Unavailable') : $statistics->donationAmount.' '.($locale === 'ar' ? 'ج.س' : 'SDG') }}</div>
+          <div class="stat-label">{{ $locale === 'ar' ? 'إجمالي قيمة التبرعات التجريبية الناجحة' : 'Successful simulated donation amount' }}</div>
         </div>
       </div>
-
-      <div class="col-6 col-md-3 fade-up delay-2">
+      <div class="col-6 col-md-4 fade-up delay-2">
         <div class="stat-item">
-          <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
-          <div class="stat-number">18,500+</div>
-          <div class="stat-label"
-               data-en="Direct Beneficiaries"
-               data-ar="مستفيد مباشر">Direct Beneficiaries</div>
+          <div class="stat-icon"><i class="fa-solid fa-heart" aria-hidden="true"></i></div>
+          <div class="stat-number" dir="ltr" style="overflow-wrap:anywhere;">{{ $statistics->donationCount ?? ($locale === 'ar' ? 'غير متاح' : 'Unavailable') }}</div>
+          <div class="stat-label">{{ $locale === 'ar' ? 'عدد التبرعات التجريبية الناجحة' : 'Successful simulated donation count' }}</div>
         </div>
       </div>
-
-      <div class="col-6 col-md-3 fade-up delay-3">
+      <div class="col-6 col-md-4 fade-up delay-3">
         <div class="stat-item">
-          <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
-          <div class="stat-number">340</div>
-          <div class="stat-label"
-               data-en="Completed Projects"
-               data-ar="مشروع مكتمل">Completed Projects</div>
+          <div class="stat-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
+          <div class="stat-number" dir="ltr" style="overflow-wrap:anywhere;">{{ $statistics->completedCampaignCount ?? ($locale === 'ar' ? 'غير متاح' : 'Unavailable') }}</div>
+          <div class="stat-label">{{ $locale === 'ar' ? 'عدد الحملات المكتملة المنشورة' : 'Publicly completed campaign count' }}</div>
         </div>
-      </div>
-
-      <div class="col-6 col-md-3 fade-up delay-4">
-        <div class="stat-item">
-          <div class="stat-icon"><i class="fa-solid fa-earth-africa"></i></div>
-          <div class="stat-number">12</div>
-          <div class="stat-label"
-               data-en="Countries Served"
-               data-ar="دولة نخدمها">Countries Served</div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-
-<!-- ═══════════════════════════════════════
-     SECTION: PARTNERS CAROUSEL
-═══════════════════════════════════════ -->
-<section id="partners">
-  <div class="container">
-
-    <div class="text-center mb-5 fade-up">
-      <p class="section-label"
-         data-en="Those Who Support Us"
-         data-ar="من يدعموننا">Those Who Support Us</p>
-      <h2 class="section-title"
-          data-en="Partners &amp; Supporters"
-          data-ar="شركاؤنا والداعمون">Partners &amp; Supporters</h2>
-      <div class="section-divider"></div>
-    </div>
-
-    <div class="partners-track-wrapper fade-up">
-      <div class="partners-track">
-        <div class="partner-logo" data-en="Mercy Foundation" data-ar="مؤسسة الرحمة">Mercy Foundation</div>
-        <div class="partner-logo" data-en="Goodness Fund" data-ar="صندوق الخير">Goodness Fund</div>
-        <div class="partner-logo" data-en="Dev Bank" data-ar="بنك التنمية">Dev Bank</div>
-        <div class="partner-logo" data-en="Crescent Authority" data-ar="هيئة الهلال">Crescent Authority</div>
-        <div class="partner-logo" data-en="Namaa Foundation" data-ar="مؤسسة نماء">Namaa Foundation</div>
-        <div class="partner-logo" data-en="Ihsan League" data-ar="رابطة الإحسان">Ihsan League</div>
-        <div class="partner-logo" data-en="Giving Society" data-ar="جمعية العطاء">Giving Society</div>
-        <div class="partner-logo" data-en="Hope Centre" data-ar="مركز الأمل">Hope Centre</div>
-        <!-- Duplicates for seamless infinite scroll -->
-        <div class="partner-logo" data-en="Mercy Foundation" data-ar="مؤسسة الرحمة">Mercy Foundation</div>
-        <div class="partner-logo" data-en="Goodness Fund" data-ar="صندوق الخير">Goodness Fund</div>
-        <div class="partner-logo" data-en="Dev Bank" data-ar="بنك التنمية">Dev Bank</div>
-        <div class="partner-logo" data-en="Crescent Authority" data-ar="هيئة الهلال">Crescent Authority</div>
-        <div class="partner-logo" data-en="Namaa Foundation" data-ar="مؤسسة نماء">Namaa Foundation</div>
-        <div class="partner-logo" data-en="Ihsan League" data-ar="رابطة الإحسان">Ihsan League</div>
-        <div class="partner-logo" data-en="Giving Society" data-ar="جمعية العطاء">Giving Society</div>
-        <div class="partner-logo" data-en="Hope Centre" data-ar="مركز الأمل">Hope Centre</div>
       </div>
     </div>
-
   </div>
 </section>
 
@@ -1705,114 +1321,34 @@
 <footer>
   <div class="container">
     <div class="row g-5">
-
-      <!-- Brand Column -->
       <div class="col-lg-4">
-        <div class="footer-brand-main"
-             data-en="Al-Kalimah Foundation"
-             data-ar="مؤسسة الكلم الطيب">Al-Kalimah Foundation</div>
-        <div class="footer-brand-sub"
-             data-en="For Good &amp; Giving"
-             data-ar="للخير والعطاء">For Good &amp; Giving</div>
-        <p class="footer-about"
-           data-en="An Islamic charity foundation striving to alleviate suffering from the most vulnerable communities in Africa and beyond, through integrated and sustainable development projects."
-           data-ar="مؤسسة خيرية إسلامية تسعى لرفع المعاناة عن المجتمعات الأكثر احتياجاً في أفريقيا وخارجها، عبر مشاريع تنموية متكاملة ومستدامة">
-          An Islamic charity foundation striving to alleviate suffering from the most vulnerable communities in Africa and beyond, through integrated and sustainable development projects.
-        </p>
-        <div class="social-links">
-          <a href="#" class="social-btn" title="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
-          <a href="#" class="social-btn" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-          <a href="#" class="social-btn" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
-          <a href="#" class="social-btn" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
-          <a href="#" class="social-btn" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
-        </div>
+        <div class="footer-brand-main">{{ $locale === 'ar' ? 'جمعية الكلم الطيب الخيرية' : 'Al-Kalim Al-Tayyib Donation Platform' }}</div>
+        <p class="footer-about">{{ $locale === 'ar' ? 'جمعية الكلم الطيب الخيرية منصة إنسانية تهدف إلى تنظيم حملات التبرع، ودعم الأسر المحتاجة، ومتابعة وصول المساعدات بطريقة واضحة وموثوقة تحفظ خصوصية المستفيدين وكرامتهم.' : 'Al-Kalim Al-Tayyib Donation Platform is a humanitarian platform dedicated to organizing donation campaigns, supporting families in need, and following the delivery of assistance through a clear and reliable process that protects beneficiaries’ privacy and dignity.' }}</p>
       </div>
-
-      <!-- Quick Links -->
       <div class="col-6 col-lg-2">
-        <h6 class="footer-heading"
-            data-en="Quick Links"
-            data-ar="روابط سريعة">Quick Links</h6>
+        <h6 class="footer-heading">{{ $locale === 'ar' ? 'روابط سريعة' : 'Quick Links' }}</h6>
         <ul class="footer-links">
-          <li><a href="#" data-en="About Us" data-ar="من نحن"><i class="fa-solid fa-chevron-right"></i> About Us</a></li>
-          <li><a href="#donationCases" data-en="Donation Cases" data-ar="حالات التبرع"><i class="fa-solid fa-chevron-right"></i> Donation Cases</a></li>
-          <li><a href="#services" data-en="Services" data-ar="الخدمات"><i class="fa-solid fa-chevron-right"></i> Services</a></li>
-          <li><a href="#impactAreas" data-en="Our Projects" data-ar="مشاريعنا"><i class="fa-solid fa-chevron-right"></i> Our Projects</a></li>
-          <li><a href="#" data-en="News &amp; Reports" data-ar="أخبار وتقارير"><i class="fa-solid fa-chevron-right"></i> News &amp; Reports</a></li>
+          <li><a href="{{ route('home.localized', ['locale' => $locale]) }}"><i class="fa-solid fa-chevron-{{ $locale === 'ar' ? 'left' : 'right' }}" aria-hidden="true"></i> {{ $locale === 'ar' ? 'الرئيسية' : 'Home' }}</a></li>
+          <li><a href="{{ route('cases.index', ['locale' => $locale]) }}"><i class="fa-solid fa-chevron-{{ $locale === 'ar' ? 'left' : 'right' }}" aria-hidden="true"></i> {{ $locale === 'ar' ? 'الحملات' : 'Campaigns' }}</a></li>
+          <li><a href="#services"><i class="fa-solid fa-chevron-{{ $locale === 'ar' ? 'left' : 'right' }}" aria-hidden="true"></i> {{ $locale === 'ar' ? 'كيف تعمل المنصة؟' : 'How the Platform Works' }}</a></li>
+          <li><a href="#impactAreas"><i class="fa-solid fa-chevron-{{ $locale === 'ar' ? 'left' : 'right' }}" aria-hidden="true"></i> {{ $locale === 'ar' ? 'فئات الحملات' : 'Campaign categories' }}</a></li>
         </ul>
       </div>
-
-      <!-- Help -->
       <div class="col-6 col-lg-2">
-        <h6 class="footer-heading"
-            data-en="Help"
-            data-ar="المساعدة">Help</h6>
+        @guest
+        <h6 class="footer-heading">{{ $locale === 'ar' ? 'الحساب' : 'Account' }}</h6>
         <ul class="footer-links">
-          <li><a href="#" data-en="FAQ" data-ar="الأسئلة الشائعة"><i class="fa-solid fa-chevron-right"></i> FAQ</a></li>
-          <li><a href="#" data-en="Privacy Policy" data-ar="سياسة الخصوصية"><i class="fa-solid fa-chevron-right"></i> Privacy Policy</a></li>
-          <li><a href="#" data-en="Terms &amp; Conditions" data-ar="الشروط والأحكام"><i class="fa-solid fa-chevron-right"></i> Terms &amp; Conditions</a></li>
-          <li><a href="#" data-en="Payment Methods" data-ar="طرق الدفع"><i class="fa-solid fa-chevron-right"></i> Payment Methods</a></li>
-          <li><a href="#" data-en="Contact Us" data-ar="اتصل بنا"><i class="fa-solid fa-chevron-right"></i> Contact Us</a></li>
+          <li><a href="{{ route('login') }}"><i class="fa-solid fa-chevron-{{ $locale === 'ar' ? 'left' : 'right' }}" aria-hidden="true"></i> {{ $locale === 'ar' ? 'تسجيل الدخول' : 'Login' }}</a></li>
+          <li><a href="{{ route('register') }}"><i class="fa-solid fa-chevron-{{ $locale === 'ar' ? 'left' : 'right' }}" aria-hidden="true"></i> {{ $locale === 'ar' ? 'إنشاء حساب' : 'Register' }}</a></li>
         </ul>
+        @endguest
       </div>
-
-      <!-- Contact & Newsletter -->
       <div class="col-lg-4">
-        <h6 class="footer-heading"
-            data-en="Contact Us"
-            data-ar="تواصل معنا">Contact Us</h6>
-
-        <div class="footer-contact-item">
-          <i class="fa-solid fa-location-dot"></i>
-          <span data-en="Khartoum, Sudan — Riyadh, Saudi Arabia"
-                data-ar="الخرطوم، السودان — المملكة العربية السعودية، الرياض">
-            Khartoum, Sudan — Riyadh, Saudi Arabia
-          </span>
-        </div>
-        <div class="footer-contact-item">
-          <i class="fa-solid fa-phone"></i>
-          <span dir="ltr">+966 50 000 0000</span>
-        </div>
-        <div class="footer-contact-item">
-          <i class="fa-solid fa-envelope"></i>
-          <span>info@alkalimah.org</span>
-        </div>
-
-        <div style="margin-top:20px;">
-          <p style="font-size:0.8rem;color:rgba(255,255,255,0.42);margin-bottom:10px;"
-             data-en="Subscribe to our newsletter:"
-             data-ar="اشترك في نشرتنا البريدية:">
-            Subscribe to our newsletter:
-          </p>
-          <div style="display:flex;gap:8px;">
-            <input class="footer-newsletter-input"
-                   type="email"
-                   data-en-placeholder="Your email address"
-                   data-ar-placeholder="بريدك الإلكتروني"
-                   placeholder="Your email address"/>
-            <button class="footer-newsletter-btn"
-                    data-en="Subscribe"
-                    data-ar="اشتراك">Subscribe</button>
-          </div>
-        </div>
+        <h6 class="footer-heading">{{ $locale === 'ar' ? 'الموقع' : 'Location' }}</h6>
+        <div class="footer-contact-item"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>{{ $locale === 'ar' ? 'الرياض، المملكة العربية السعودية' : 'Riyadh, Saudi Arabia' }}</span></div>
       </div>
-
-    </div><!-- /.row -->
-
-    <!-- Footer Bottom -->
-    <div class="footer-bottom">
-      <p data-en="© 2025 Al-Kalimah Foundation. All Rights Reserved."
-         data-ar="© 2025 مؤسسة الكلم الطيب. جميع الحقوق محفوظة.">
-        © 2025 Al-Kalimah Foundation. All Rights Reserved.
-      </p>
-      <p>
-        <span data-en="Designed with" data-ar="صُمِّم بـ">Designed with</span>
-        <span style="color:var(--accent)"> ♥ </span>
-        <span data-en="for humanity —" data-ar="لخدمة الإنسانية —">for humanity —</span>
-        <a href="#" data-en="Al-Kalimah Foundation" data-ar="مؤسسة الكلم الطيب">Al-Kalimah Foundation</a>
-      </p>
     </div>
-
+    <div class="footer-bottom"><p>© {{ now()->year }} {{ $locale === 'ar' ? 'جمعية الكلم الطيب الخيرية' : 'Al-Kalim Al-Tayyib Donation Platform' }}. {{ $locale === 'ar' ? 'جميع الحقوق محفوظة.' : 'All Rights Reserved.' }}</p></div>
   </div>
 </footer>
 

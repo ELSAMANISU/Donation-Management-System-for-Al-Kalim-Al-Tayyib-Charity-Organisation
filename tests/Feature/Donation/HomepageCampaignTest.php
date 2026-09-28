@@ -44,8 +44,12 @@ class HomepageCampaignTest extends TestCase
         $queries = DB::getQueryLog();
         DB::disableQueryLog();
         foreach ($queries as $query) {
-            foreach (['help_applications', 'help_application_id', 'donations', 'payment_attempts', 'private_story', 'decision_note', 'applicant_id'] as $private) {
+            foreach (['help_applications', 'help_application_id', 'payment_attempts', 'private_story', 'decision_note', 'applicant_id'] as $private) {
                 $this->assertStringNotContainsString($private, $query['query']);
+            }
+            if (str_contains($query['query'], '"donations"')) {
+                $this->assertMatchesRegularExpression('/^select "id", "amount", "currency" from "donations" where "status" = \?/', $query['query']);
+                $this->assertSame('succeeded', $query['bindings'][0]);
             }
             if (str_contains($query['query'], 'campaigns')) {
                 $this->assertStringNotContainsString('select *', $query['query']);
