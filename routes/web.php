@@ -16,6 +16,7 @@ use App\Http\Controllers\AidDeliveryController;
 use App\Http\Controllers\Applicant\HelpApplicationController;
 use App\Http\Controllers\Applicant\HelpApplicationDocumentController;
 use App\Http\Controllers\AssistanceCoordinationController;
+use App\Http\Controllers\CategoryImageController;
 use App\Http\Controllers\DonationCaseController;
 use App\Http\Controllers\DonationController;
 use App\Http\Controllers\HomepageController;
@@ -25,6 +26,8 @@ use App\Http\Middleware\EnsureSandboxDonationsEnabled;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomepageController::class)->name('home');
+Route::get('/{locale}/categories/{category}/image', CategoryImageController::class)
+    ->whereIn('locale', ['ar', 'en'])->where('category', '[a-z0-9]+(?:-[a-z0-9]+)*')->name('categories.image');
 Route::get('/{locale}', HomepageController::class)->whereIn('locale', ['ar', 'en'])->name('home.localized');
 
 Route::get('/dashboard', function () {

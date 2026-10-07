@@ -47,6 +47,13 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->respond(function ($response) {
+            if (preg_match('~\A(?!admin/)[^/]+/categories/[^/]+/image\z~', request()->path()) === 1 && $response->getStatusCode() >= 400) {
+                return response('Not Found', 404, [
+                    'X-Content-Type-Options' => 'nosniff',
+                    'Cache-Control' => 'no-store, private',
+                    'Pragma' => 'no-cache',
+                ]);
+            }
             if (PrivateReportResponse::applies(request())) {
                 return PrivateReportResponse::protect($response);
             }

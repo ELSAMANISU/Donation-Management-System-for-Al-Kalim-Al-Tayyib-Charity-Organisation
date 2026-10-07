@@ -685,6 +685,7 @@
       border-radius: 18px;
       overflow: hidden;
       aspect-ratio: 1/1;
+      background: linear-gradient(135deg, var(--primary), var(--navy));
       cursor: pointer;
       box-shadow: 0 4px 22px rgba(0,0,0,0.1);
     }
@@ -1215,12 +1216,11 @@
       <h2 class="section-title">{{ $locale === 'ar' ? 'فئات الحملات' : 'Campaign categories' }}</h2>
       <div class="section-divider"></div>
     </div>
-    @php $categoryPhotos = ["https://images.unsplash.com/photo-1584820927498-cfe5211fd8bf?w=700&q=80","https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=700&q=80","https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=700&q=80","https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=700&q=80","https://images.unsplash.com/photo-1509099836639-18ba1795216d?w=700&q=80","https://images.unsplash.com/photo-1542810634-71277d95dcbb?w=700&q=80"]; @endphp
     <div class="impact-grid">
       @forelse($categories ?? [] as $category)
       <div class="impact-tile fade-up delay-{{ $loop->iteration }}">
         <a href="{{ route('cases.index', ['locale' => $locale, 'category' => $category->slug]) }}" style="text-decoration: none; display: block; height: 100%; width: 100%;">
-          <img src="{{ $categoryPhotos[$loop->index] }}" alt="" loading="lazy"/>
+          <img src="{{ route('categories.image', ['locale' => $locale, 'category' => $category->slug]) }}" alt="" loading="lazy" onerror="this.onerror=null; this.hidden=true;"/>
           <div class="impact-tile-overlay">
             <div class="impact-tile-icon"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i></div>
             <div class="impact-tile-title">{{ $category->{'name_'.$locale} }}</div>

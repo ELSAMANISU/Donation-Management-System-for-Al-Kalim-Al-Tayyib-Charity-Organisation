@@ -103,6 +103,40 @@ class CategoryImageService
         return $updatedCategory;
     }
 
+    /** @return array{content:string,mime:string} */
+    public function preview(Category $category): array
+    {
+        $path = $category->image_path;
+        if (! Category::isManagedImagePath($path)) {
+            abort(404);
+        }
+
+        try {
+            $disk = Storage::disk('public');
+            if (! $disk->exists($path) || $disk->size($path) > 5 * 1024 * 1024) {
+                abort(404);
+            }
+            $content = $disk->get($path);
+            $mime = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'][pathinfo($path, PATHINFO_EXTENSION)] ?? null;
+            $dimensions = @getimagesizefromstring($content);
+            if ($mime === null || strlen($content) > 5 * 1024 * 1024
+                || (new \finfo(FILEINFO_MIME_TYPE))->buffer($content) !== $mime
+                || $dimensions === false || $dimensions[0] < 1 || $dimensions[1] < 1
+                || $dimensions[0] > 8000 || $dimensions[1] > 8000) {
+                abort(404);
+            }
+            $decoded = @imagecreatefromstring($content);
+            if ($decoded === false) {
+                abort(404);
+            }
+            imagedestroy($decoded);
+        } catch (Throwable) {
+            abort(404);
+        }
+
+        return ['content' => $content, 'mime' => $mime];
+    }
+
     private function storeUploadedImage(UploadedFile $image, int $categoryId): string
     {
         $extension = match ($image->getMimeType()) {

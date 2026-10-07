@@ -8,6 +8,8 @@ use App\Models\User;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class HomepageContentTest extends TestCase
@@ -108,6 +110,10 @@ class HomepageContentTest extends TestCase
             foreach ($links as $link) {
                 parse_str(parse_url($link->getAttribute('href'), PHP_URL_QUERY), $query);
                 $category = Category::where('slug', $query['category'])->sole();
+                $image = $dom->query('.//img', $link)->item(0);
+                $this->assertSame(route('categories.image', ['locale' => $locale, 'category' => $category->slug]), $image->getAttribute('src'));
+                $this->assertSame('', $image->getAttribute('alt'));
+                $this->assertSame('this.onerror=null; this.hidden=true;', $image->getAttribute('onerror'));
                 $this->assertTrue($category->is_active);
                 $this->assertNull($category->deleted_at);
                 $this->get($link->getAttribute('href'))->assertOk();
@@ -117,6 +123,61 @@ class HomepageContentTest extends TestCase
                 $response->assertSee('&lt;img src=x onerror=alert(1)&gt;', false);
             }
         }
+    }
+
+    public function test_category_images_remain_associated_through_order_names_and_visibility_changes(): void
+    {
+        Storage::fake('public');
+        $bytes = UploadedFile::fake()->image('medical.png', 32, 24)->getContent();
+        Storage::disk('public')->put('categories/medical.png', $bytes);
+        $food = Category::factory()->create(['slug' => 'food-assistance', 'name_en' => 'Food Assistance', 'display_order' => 0, 'image_path' => 'categories/missing.png']);
+        $medical = Category::factory()->create(['slug' => 'medical-assistance', 'name_en' => 'Medical Assistance', 'display_order' => 1, 'image_path' => 'categories/medical.png']);
+        $foodCampaign = Campaign::factory()->active()->create(['category_id' => $food->id]);
+        Campaign::factory()->active()->create(['category_id' => $medical->id]);
+        $check = function (array $expected) use ($medical, $bytes): void {
+            foreach (['en', 'ar'] as $locale) {
+                $response = $this->get('/'.$locale)->assertOk();
+                $this->assertSame($expected, $response->viewData('categories')->pluck('slug')->all());
+                $dom = $this->dom($response->getContent());
+                $links = $dom->query('//*[@id="impactAreas"]//a');
+                $this->assertCount(count($expected), $links);
+                foreach ($links as $index => $link) {
+                    $slug = $expected[$index];
+                    $this->assertSame(route('cases.index', ['locale' => $locale, 'category' => $slug]), $link->getAttribute('href'));
+                    $image = $dom->query('.//img', $link)->item(0);
+                    $this->assertSame(route('categories.image', ['locale' => $locale, 'category' => $slug]), $image->getAttribute('src'));
+                    $this->assertSame('', $image->getAttribute('alt'));
+                    $this->assertSame('this.onerror=null; this.hidden=true;', $image->getAttribute('onerror'));
+                    $category = Category::where('slug', $slug)->sole();
+                    $this->assertStringContainsString($category->{'name_'.$locale}, $link->textContent);
+                    $result = $this->get($image->getAttribute('src'));
+                    if ($slug === $medical->slug) {
+                        $result->assertOk()->assertContent($bytes);
+                    } else {
+                        $result->assertNotFound();
+                    }
+                }
+                $response->assertDontSee('photo-1584820927498-cfe5211fd8bf');
+                $response->assertSee('background: linear-gradient(135deg, var(--primary), var(--navy));', false);
+            }
+        };
+        $check([$food->slug, $medical->slug]);
+        $food->forceFill(['display_order' => 2])->save();
+        $check([$medical->slug, $food->slug]);
+        $food->forceFill(['display_order' => 1, 'name_en' => 'A renamed food', 'name_ar' => 'Renamed Arabic food'])->save();
+        $check([$food->slug, $medical->slug]);
+        $medical->forceFill(['name_en' => 'A renamed food', 'name_ar' => 'Renamed Arabic medical'])->save();
+        $check([$food->slug, $medical->slug]);
+        $food->forceFill(['is_active' => false])->save();
+        $check([$medical->slug]);
+        $food->forceFill(['is_active' => true])->save();
+        $foodCampaign->forceFill(['status' => 'paused'])->save();
+        $check([$medical->slug]);
+        $foodCampaign->forceFill(['status' => 'active'])->save();
+        $food->delete();
+        $check([$medical->slug]);
+        $food->restore();
+        $check([$food->slug, $medical->slug]);
     }
 
     public function test_empty_categories_offer_unfiltered_campaigns_and_private_sidebar_is_preserved(): void
