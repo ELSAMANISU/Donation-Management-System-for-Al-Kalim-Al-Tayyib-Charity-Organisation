@@ -1,58 +1,50 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <h1 class="text-xl font-semibold leading-tight text-gray-800">
-                    Administration Dashboard /
-                    <span lang="ar" dir="rtl">لوحة الإدارة</span>
-                </h1>
-            </div>
-            <a href="{{ url('/') }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
-                Public homepage / <span lang="ar" dir="rtl">الصفحة الرئيسية</span>
-            </a>
-        </div>
-    </x-slot>
+    <div class="admin-overview">
+        <h1><x-admin-label label="overview" /></h1>
 
-    <div class="py-12">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <section aria-labelledby="administrator-summary" class="mb-8 rounded-lg bg-white p-6 shadow-sm">
-                <h2 id="administrator-summary" class="text-lg font-semibold text-gray-900">
-                    Signed-in administrator / <span lang="ar" dir="rtl">المسؤول المسجل</span>
-                </h2>
-                <dl class="mt-4 grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <dt class="text-sm font-medium text-gray-500">
-                            Name / <span lang="ar" dir="rtl">الاسم</span>
-                        </dt>
-                        <dd class="mt-1 text-base text-gray-900">{{ Auth::user()->name }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-sm font-medium text-gray-500">
-                            Canonical role / <span lang="ar" dir="rtl">الدور المعتمد</span>
-                        </dt>
-                        <dd class="mt-1 font-mono text-base text-gray-900">{{ Auth::user()->role->value }}</dd>
-                    </div>
-                </dl>
-            </section>
+        <dl class="admin-metrics" aria-labelledby="admin-metrics-label">
+            @foreach ([
+                'total_users' => 'users',
+                'active_users' => 'active',
+                'disabled_users' => 'disabled',
+                'administrator_accounts' => 'shield',
+            ] as $key => $icon)
+                <div class="admin-metric">
+                    <dt>
+                        <span class="admin-metric-icon" aria-hidden="true"><x-admin-icon :name="$icon" /></span>
+                        <x-admin-label :label="$key" />
+                    </dt>
+                    <dd>{{ $counts[$key] }}</dd>
+                </div>
+            @endforeach
+        </dl>
+        <span id="admin-metrics-label" class="sr-only"><x-admin-label label="statistics" /></span>
 
-            <section aria-labelledby="account-statistics">
-                <h2 id="account-statistics" class="sr-only">Account statistics / إحصاءات الحسابات</h2>
-                <dl class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                    @foreach ([
-                        'total_users' => ['Total users', 'إجمالي المستخدمين'],
-                        'active_users' => ['Active users', 'المستخدمون المفعّلون'],
-                        'disabled_users' => ['Disabled users', 'المستخدمون المعطّلون'],
-                        'administrator_accounts' => ['Administrator accounts', 'حسابات المسؤولين'],
-                    ] as $key => [$englishLabel, $arabicLabel])
-                        <div class="rounded-lg bg-white p-6 shadow-sm">
-                            <dt class="text-sm font-medium text-gray-600">
-                                {{ $englishLabel }} / <span lang="ar" dir="rtl">{{ $arabicLabel }}</span>
-                            </dt>
-                            <dd class="mt-2 text-3xl font-semibold text-gray-900">{{ $counts[$key] }}</dd>
-                        </div>
-                    @endforeach
-                </dl>
+        @php
+            $canReview = Gate::allows('reviewPendingAny', \App\Models\HelpApplication::class);
+            $canManageCampaigns = Gate::allows('viewAny', \App\Models\Campaign::class);
+        @endphp
+
+        @if ($canReview || $canManageCampaigns)
+            <section class="admin-quick" aria-labelledby="admin-quick-title">
+                <h2 id="admin-quick-title"><x-admin-label label="quick_actions" /></h2>
+                <div class="admin-quick-links">
+                    @if ($canReview)
+                        <a class="admin-quick-primary" href="{{ route('admin.help-applications.index') }}">
+                            <x-admin-icon name="applications" />
+                            <x-admin-label label="review_applications" />
+                            <x-admin-icon name="arrow" />
+                        </a>
+                    @endif
+                    @if ($canManageCampaigns)
+                        <a href="{{ route('admin.campaigns.index') }}">
+                            <x-admin-icon name="campaigns" />
+                            <x-admin-label label="manage_campaigns" />
+                            <x-admin-icon name="arrow" />
+                        </a>
+                    @endif
+                </div>
             </section>
-        </div>
+        @endif
     </div>
 </x-app-layout>

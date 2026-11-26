@@ -15,6 +15,11 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    'public_brand' => [
+        'en' => 'Al-Kalim Al-Tayyib Donation Platform',
+        'ar' => 'منصة الكلم الطيب للتبرعات',
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

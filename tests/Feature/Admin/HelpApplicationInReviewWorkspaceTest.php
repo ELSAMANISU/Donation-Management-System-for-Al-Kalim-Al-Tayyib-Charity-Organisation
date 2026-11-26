@@ -68,7 +68,7 @@ class HelpApplicationInReviewWorkspaceTest extends TestCase
         $mine = HelpApplication::factory()->underReview()->create(['reviewed_by' => $admin->id, 'full_name' => 'Mine']);
         $theirs = HelpApplication::factory()->underReview()->create(['reviewed_by' => $other->id, 'full_name' => 'Theirs']);
         $orphan = HelpApplication::factory()->underReview()->create(['reviewed_by' => null, 'full_name' => 'Orphan']);
-        HelpApplication::factory()->pending()->create(['full_name' => 'Pending']);
+        $pending = HelpApplication::factory()->pending()->create(['full_name' => 'Pending applicant excluded from review queue']);
 
         $this->actingAs($admin)->get(route('admin.help-applications.in-review.index'))
             ->assertOk()->assertSee($mine->reference)->assertDontSee($theirs->reference)
@@ -76,7 +76,7 @@ class HelpApplicationInReviewWorkspaceTest extends TestCase
         $this->actingAs(User::factory()->superAdmin()->create())->get(route('admin.help-applications.in-review.index'))
             ->assertOk()->assertSee($mine->reference)->assertSee($theirs->reference)->assertSee($orphan->reference)
             ->assertSee('Assigned Reviewer')->assertSee('Reviewer unavailable / المسؤول غير متاح')
-            ->assertDontSee('Pending');
+            ->assertDontSee($pending->reference)->assertDontSee($pending->full_name);
     }
 
     public function test_queue_orders_and_paginates_exactly_twenty_five(): void
@@ -567,13 +567,13 @@ class HelpApplicationInReviewWorkspaceTest extends TestCase
         Bus::assertNothingDispatched();
     }
 
-    public function test_desktop_and_responsive_navigation_show_one_link_each_only_to_eligible_administrators(): void
+    public function test_shared_sidebar_shows_in_review_link_only_to_eligible_administrators(): void
     {
         $url = route('admin.help-applications.in-review.index');
         foreach ([User::factory()->admin()->create(), User::factory()->superAdmin()->create()] as $actor) {
             $html = $this->actingAs($actor)->get(route('admin.dashboard'))->assertOk()->getContent();
-            $this->assertSame(2, substr_count($html, 'href="'.$url.'"'));
-            $this->assertSame(2, substr_count($html, 'In-review Applications'));
+            $this->assertSame(1, substr_count($html, 'href="'.$url.'"'));
+            $this->assertStringContainsString('data-admin-label="review"', $html);
         }
         foreach ([User::factory()->user()->create(), User::factory()->admin()->disabled()->create(), User::factory()->admin()->mustChangePassword()->create()] as $actor) {
             $response = $this->actingAs($actor)->get(route('dashboard'));
@@ -646,11 +646,8 @@ class HelpApplicationInReviewWorkspaceTest extends TestCase
 
     private function assertLinkActive(string $html, string $url, bool $expectedActive): void
     {
-        preg_match_all('/<a class="([^"]+)" href="'.preg_quote($url, '/').'">/', $html, $matches);
-        $this->assertCount(2, $matches[1]);
-        foreach ($matches[1] as $classes) {
-            $isActive = str_contains($classes, 'border-indigo-400');
-            $this->assertSame($expectedActive, $isActive, "Unexpected active state for {$url}");
-        }
+        preg_match_all('/<a class="admin-nav-item[^"]*" href="'.preg_quote($url, '/').'"[^>]*>/', $html, $matches);
+        $this->assertCount(1, $matches[0]);
+        $this->assertSame($expectedActive, str_contains($matches[0][0], 'aria-current="page"'), "Unexpected active state for {$url}");
     }
 }

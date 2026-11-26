@@ -33,6 +33,7 @@ class PublicCampaignDisplayTest extends TestCase
     {
         parent::setUp();
         $this->freezeSecond();
+        config(['donations.driver' => 'sandbox']);
         Storage::fake('campaign_images');
     }
 
@@ -51,7 +52,7 @@ class PublicCampaignDisplayTest extends TestCase
             $this->get('/'.$locale.'/cases/'.$campaign->slug.'/image')->assertNotFound();
         }
         $this->get('/en/cases/'.$campaign->id)->assertNotFound();
-        $this->get('/en/cases/'.$campaign->slug)->assertOk();
+        $this->get('/en/cases/'.$campaign->slug)->assertRedirect(route('donations.create', ['locale' => 'en', 'campaign' => $campaign->slug]));
     }
 
     public function test_future_publication_is_concealed_until_its_timestamp_without_mutating_campaign(): void
@@ -66,7 +67,7 @@ class PublicCampaignDisplayTest extends TestCase
         $this->assertSame($before, $campaign->fresh()->getRawOriginal());
         $this->travel(1)->seconds();
         $this->get('/en/cases')->assertOk()->assertSee($campaign->title_en);
-        $this->get('/en/cases/'.$campaign->slug)->assertOk();
+        $this->get('/en/cases/'.$campaign->slug)->assertRedirect(route('donations.create', ['locale' => 'en', 'campaign' => $campaign->slug]));
         $this->get('/en/cases/'.$campaign->slug.'/image')->assertOk();
         $this->assertSame($before, $campaign->fresh()->getRawOriginal());
     }
@@ -78,7 +79,7 @@ class PublicCampaignDisplayTest extends TestCase
         $before = $campaign->getRawOriginal();
         foreach (['en', 'ar'] as $locale) {
             $this->get('/'.$locale.'/cases')->assertOk()->assertSee($campaign->{'title_'.$locale});
-            $this->get('/'.$locale.'/cases/'.$campaign->slug)->assertOk();
+            $this->get('/'.$locale.'/cases/'.$campaign->slug)->assertRedirect(route('donations.create', ['locale' => $locale, 'campaign' => $campaign->slug]));
             $this->get('/'.$locale.'/cases/'.$campaign->slug.'/image')->assertOk();
         }
         $this->assertSame($before, $campaign->fresh()->getRawOriginal());
@@ -109,8 +110,18 @@ class PublicCampaignDisplayTest extends TestCase
     public function test_established_published_status_allowlist_is_preserved(string $status): void
     {
         $campaign = $this->campaign(['status' => $status]);
-        $this->get('/en/cases')->assertSee($campaign->title_en);
-        $this->get('/en/cases/'.$campaign->slug)->assertOk();
+        $listing = $this->get('/en/cases')->assertOk();
+        if ($status === 'active') {
+            $listing->assertSee($campaign->title_en);
+        } else {
+            $listing->assertDontSee($campaign->title_en);
+        }
+        $details = $this->get('/en/cases/'.$campaign->slug);
+        if ($status === 'active') {
+            $details->assertRedirect(route('donations.create', ['locale' => 'en', 'campaign' => $campaign->slug]));
+        } else {
+            $details->assertOk();
+        }
         $this->get('/en/cases/'.$campaign->slug.'/image')->assertOk();
     }
 
@@ -149,13 +160,13 @@ class PublicCampaignDisplayTest extends TestCase
         $response = $this->get('/en/cases?category=health&private_story=SECRET&sort=wrong');
         $response->assertOk()->assertSeeInOrder(['First priority', 'Second priority'])->assertDontSee('SECRET');
         $paginator = $response->viewData('cases');
-        $this->assertCount(15, $paginator);
+        $this->assertCount(9, $paginator);
         $this->assertSame(18, $paginator->total());
         $this->assertSame([$first->id, $second->id], $paginator->getCollection()->take(2)->pluck('id')->all());
         $this->assertStringContainsString('category=health', $paginator->nextPageUrl());
         $this->assertStringNotContainsString('private_story', $paginator->nextPageUrl());
         $this->assertStringNotContainsString('sort=', $paginator->nextPageUrl());
-        $this->get('/en/cases?category=health&page=2')->assertOk()->assertViewHas('cases', fn ($cases) => $cases->count() === 3);
+        $this->get('/en/cases?category=health&page=2')->assertOk()->assertViewHas('cases', fn ($cases) => $cases->count() === 9);
     }
 
     public function test_localized_copy_is_escaped_without_opposite_language_or_private_queries(): void
@@ -163,17 +174,17 @@ class PublicCampaignDisplayTest extends TestCase
         config(['donations.driver' => 'sandbox']);
         $application = HelpApplication::factory()->create(['private_story' => 'ULTRA PRIVATE STORY', 'decision_note' => 'ULTRA PRIVATE NOTE']);
         $category = Category::factory()->create(['name_en' => '<b>Category</b>']);
-        $campaign = $this->campaign(['help_application_id' => $application->id, 'category_id' => $category->id,
+        $campaign = $this->campaign(['status' => 'funded', 'help_application_id' => $application->id, 'category_id' => $category->id,
             'title_en' => '<script>Title</script>', 'summary_en' => '<b>Summary</b>', 'story_en' => '<script>Story</script>',
             'title_ar' => 'عنوان عربي منفصل', 'summary_ar' => 'ملخص عربي منفصل', 'story_ar' => 'قصة عربية منفصلة']);
         $campaign->forceFill(['image_alt_en' => '" onerror="alert(1)'])->save();
         DB::enableQueryLog();
-        foreach (['/en/cases', '/en/cases/'.$campaign->slug] as $url) {
+        foreach (['/en/cases/'.$campaign->slug] as $url) {
             $response = $this->get($url)->assertOk()->assertSee($campaign->title_en)->assertSee($campaign->summary_en)->assertSee($category->name_en)
                 ->assertDontSee('<script>Title</script>', false)->assertDontSee('<b>Summary</b>', false)->assertDontSee('<b>Category</b>', false)
                 ->assertDontSee($campaign->title_ar)->assertDontSee($campaign->summary_ar)->assertDontSee($campaign->image_path)
                 ->assertDontSee('ULTRA PRIVATE')->assertDontSee($application->reference)->assertDontSee('name="amount"', false)->assertDontSee('id="donateForm"', false)
-                ->assertSee('Donate now');
+                ->assertSee('Campaign fully funded.');
             $this->assertStringNotContainsString('" onerror="alert(1)', $response->getContent());
         }
         $this->get('/en/cases/'.$campaign->slug)->assertSee($campaign->story_en)->assertDontSee('<script>Story</script>', false)->assertDontSee($campaign->story_ar);
@@ -205,7 +216,7 @@ class PublicCampaignDisplayTest extends TestCase
     public function test_progress_is_safe_exact_and_capped(string $raised, string $target, int $expected): void
     {
         $this->assertSame($expected, CampaignProgress::percentage($raised, $target));
-        $campaign = $this->campaign(['raised_amount' => $raised, 'target_amount' => $target]);
+        $campaign = $this->campaign(['status' => 'funded', 'raised_amount' => $raised, 'target_amount' => $target]);
         $this->get('/en/cases/'.$campaign->slug)->assertOk()->assertSee('aria-valuenow="'.$expected.'"', false);
         $this->assertSame($campaign->raised_amount, $campaign->fresh()->raised_amount);
     }
@@ -221,13 +232,13 @@ class PublicCampaignDisplayTest extends TestCase
         foreach (['allCases', 'unsplash', 'Heart Surgery for a Sick Child', 'Ahmed, a five-year-old'] as $demo) {
             $this->assertStringNotContainsString($demo, $controller);
         }
-        $this->assertDoesNotMatchRegularExpression('/donate|payment|stripe|paypal/i', $controller);
+        $this->assertDoesNotMatchRegularExpression('/payment|stripe|paypal/i', $controller);
         foreach (['index', 'show', 'progress'] as $view) {
             $source = file_get_contents(resource_path('views/cases/'.$view.'.blade.php'));
             $this->assertStringNotContainsString('unsplash', $source);
             $this->assertDoesNotMatchRegularExpression('/stripe|paypal|handleDonate|name="amount"/i', $source);
         }
-        $campaign = $this->campaign();
+        $campaign = $this->campaign(['status' => 'funded']);
         $this->get('/en/cases/'.$campaign->slug)->assertDontSee('Donate Now')->assertDontSee('handleDonate')->assertDontSee('name="amount"', false);
     }
 }

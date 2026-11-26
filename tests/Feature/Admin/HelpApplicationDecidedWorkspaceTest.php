@@ -336,18 +336,21 @@ class HelpApplicationDecidedWorkspaceTest extends TestCase
         }
     }
 
-    public function test_navigation_has_one_desktop_and_one_responsive_link_with_independent_active_states(): void
+    public function test_shared_sidebar_has_one_link_per_queue_with_independent_active_states(): void
     {
         [$actor, $application] = $this->fixture();
         $this->actingAs($actor);
         foreach ([$this->index(), $this->url($application), route('admin.help-applications.index'), route('admin.help-applications.in-review.index')] as $url) {
-            $html = $this->get($url)->assertOk()->getContent();
+            $page = $this->indexMarkup($this->get($url)->assertOk()->getContent());
             foreach ([$this->index(), route('admin.help-applications.index'), route('admin.help-applications.in-review.index')] as $target) {
-                preg_match_all('/<a class="([^"]+)" href="'.preg_quote($target, '/').'">/', $html, $matches);
-                $this->assertCount(2, $matches[1]);
-                foreach ($matches[1] as $classes) {
-                    $this->assertSame($target === $url || ($url === $this->url($application) && $target === $this->index()), str_contains($classes, 'border-indigo-400'));
-                }
+                $links = $page->query('//aside[@id="admin-navigation"]//a[@href="'.$target.'"]');
+                $this->assertCount(1, $links);
+                $expected = match (true) {
+                    $target === $url => 'page',
+                    $url === $this->url($application) && $target === $this->index() => 'location',
+                    default => '',
+                };
+                $this->assertSame($expected, $links->item(0)->getAttribute('aria-current'));
             }
         }
         $this->actingAs(User::factory()->user()->create())->get('/dashboard')->assertDontSee('Decided Applications');

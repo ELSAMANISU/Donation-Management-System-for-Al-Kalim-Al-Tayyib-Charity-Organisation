@@ -11,7 +11,7 @@
   ═══════════════════════════════════════════════ -->
   <link id="bootstrapCSS"
         rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+        href="{{ $locale === 'ar' ? 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css' : 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css' }}"/>
 
   <!-- FONT AWESOME 6 -->
   <link rel="stylesheet"
@@ -359,10 +359,9 @@
     /* ╔══════════════════════════════════════╗
        ║            HERO SLIDER               ║
        ╚══════════════════════════════════════╝ */
-    #heroCarousel { height: 100vh; min-height: 580px; }
+    #heroCarousel { height: clamp(360px, 44vh, 480px); }
     #heroCarousel .carousel-item {
-      height: 100vh;
-      min-height: 580px;
+      height: clamp(360px, 44vh, 480px);
     }
     #heroCarousel .carousel-item img {
       width: 100%; height: 100%;
@@ -620,58 +619,6 @@
     .btn-case:hover { background: var(--accent-dark); transform: scale(1.04); }
 
     /* ╔══════════════════════════════════════╗
-       ║          QURAN SEPARATOR             ║
-       ╚══════════════════════════════════════╝ */
-    #quranSep {
-      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
-      padding: 68px 20px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
-    #quranSep::before {
-      content: '﴾';
-      position: absolute; left: -28px; top: -18px;
-      font-size: 12rem;
-      color: rgba(99,193,231,0.06);
-      font-family: 'Amiri', serif;
-    }
-    #quranSep::after {
-      content: '﴿';
-      position: absolute; right: -28px; bottom: -18px;
-      font-size: 12rem;
-      color: rgba(99,193,231,0.06);
-      font-family: 'Amiri', serif;
-    }
-    .quran-ornament {
-      display: flex; align-items: center; justify-content: center;
-      gap: 14px; margin-bottom: 22px;
-    }
-    .quran-ornament::before, .quran-ornament::after {
-      content: '';
-      flex: 1; max-width: 90px; height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(99,193,231,0.5));
-    }
-    .quran-ornament-icon { color: var(--primary); font-size: 1.2rem; }
-    .quran-arabic {
-      font-family: 'Amiri', serif;
-      font-size: clamp(1.5rem, 3.5vw, 2.4rem);
-      color: var(--white);
-      line-height: 1.8;
-      margin-bottom: 10px;
-    }
-    .quran-translation {
-      font-size: clamp(0.88rem, 1.5vw, 1.05rem);
-      color: rgba(255,255,255,0.65);
-      font-style: italic;
-      font-weight: 300;
-      max-width: 640px;
-      margin: 0 auto 10px;
-      line-height: 1.7;
-    }
-    .quran-ref { color: var(--primary); font-size: 0.85rem; font-weight: 600; }
-
-    /* ╔══════════════════════════════════════╗
        ║          IMPACT AREAS GRID           ║
        ╚══════════════════════════════════════╝ */
     #impactAreas { padding: 80px 0; background: var(--white); }
@@ -711,11 +658,6 @@
       background: linear-gradient(160deg,
         rgba(99,193,231,0.82) 0%,
         rgba(13,43,69,0.8) 100%);
-    }
-    .impact-tile-icon {
-      font-size: 2.2rem; color: var(--white);
-      margin-bottom: 12px;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.2);
     }
     .impact-tile-title {
       font-size: 1.15rem; font-weight: 800;
@@ -928,7 +870,33 @@
       .impact-grid { grid-template-columns: 1fr; }
       .case-card { width: 268px; }
     }
+    #impactAreas .delay-7 { transition-delay: 0.7s; }
+    #impactAreas .delay-8 { transition-delay: 0.8s; }
+    /* Desktop homepage carousels; unenhanced content keeps its existing layout. */
+    #impactAreas .homepage-carousel, #donationCases .homepage-carousel { position: relative; min-width: 0; }
+    #impactAreas [hidden], #donationCases [hidden] { display: none !important; }
+    #impactAreas .homepage-carousel-arrow, #donationCases .homepage-carousel-arrow {
+      position: absolute; top: 45%; width: 36px; height: 44px; z-index: 2;
+      border: 0; border-radius: 12px; background: var(--primary); color: var(--navy);
+      font-size: 30px; line-height: 1; box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    }
+    #impactAreas .carousel-previous, #donationCases .carousel-previous { inset-inline-start: 0; }
+    #impactAreas .carousel-next, #donationCases .carousel-next { inset-inline-end: 0; }
+    #impactAreas .homepage-carousel-arrow:disabled, #donationCases .homepage-carousel-arrow:disabled { opacity: 0.4; cursor: default; }
+    #impactAreas .homepage-carousel-arrow:focus-visible, #donationCases .homepage-carousel-arrow:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    #donationCases .homepage-carousel-progress { display: block; width: 140px; height: 6px; margin: 12px auto 0; accent-color: var(--primary); }
+    #impactAreas .homepage-carousel-status, #donationCases .homepage-carousel-status { text-align: center; color: var(--text-muted); font-size: 0.85rem; }
+    #donationCases .homepage-carousel-position { text-align: center; font-size: 0.8rem; color: var(--text-muted); margin: 8px 0 0; }
+    @media (min-width: 1200px) {
+      #impactAreas .has-controls, #donationCases .has-controls { padding-inline: 48px; }
+      #impactAreas .is-enhanced .impact-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      #donationCases .is-enhanced .cases-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+      #donationCases .is-enhanced .case-card { width: 100%; max-width: 295px; min-width: 0; }
+      #donationCases .is-enhanced .case-body { overflow-wrap: anywhere; }
+    }
   </style>
+  @include('homepage.layout-styles')
+  <noscript><style>#impactAreas .fade-up, #donationCases .fade-up { opacity: 1; transform: none; }</style></noscript>
 </head>
 
 <body>
@@ -942,12 +910,12 @@
     <!-- Brand -->
     <a class="navbar-brand" href="{{ route('home.localized', ['locale' => $locale]) }}">
       <span class="brand-main" data-en="Al-Kalim Al-Tayyib Donation Platform" data-ar="جمعية الكلم الطيب الخيرية">{{ $locale === 'ar' ? 'جمعية الكلم الطيب الخيرية' : 'Al-Kalim Al-Tayyib Donation Platform' }}</span>
-      <span class="brand-sub" data-en="For Good &amp; Giving" data-ar="للخير والعطاء">For Good &amp; Giving</span>
+      <span class="brand-sub" data-en="For Good &amp; Giving" data-ar="للخير والعطاء">{{ $locale === 'ar' ? 'للخير والعطاء' : 'For Good & Giving' }}</span>
     </a>
 
     <!-- Toggler -->
     <button class="navbar-toggler" type="button"
-            data-bs-toggle="collapse" data-bs-target="#navMain">
+            data-bs-toggle="collapse" data-bs-target="#navMain" aria-controls="navMain" aria-expanded="false" aria-label="{{ $locale === 'ar' ? 'قائمة التنقل' : 'Toggle navigation' }}">
       <span class="navbar-toggler-icon"></span>
     </button>
 
@@ -956,11 +924,11 @@
       <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-1">
         <li class="nav-item">
           <a class="nav-link" href="{{ route('home.localized', ['locale' => $locale]) }}"
-             data-en="Home" data-ar="الرئيسية">Home</a>
+             data-en="Home" data-ar="الرئيسية">{{ $locale === 'ar' ? 'الرئيسية' : 'Home' }}</a>
         </li>
         <li class="nav-item">
           <a class="nav-link" href="#donationCases"
-             data-en="Donation Cases" data-ar="حالات التبرع">Donation Cases</a>
+             data-en="Donation Cases" data-ar="حالات التبرع">{{ $locale === 'ar' ? 'حالات التبرع' : 'Donation Cases' }}</a>
         </li>
         <li class="nav-item">
           <a class="nav-link" href="#services"
@@ -973,11 +941,11 @@
         @guest
         <li class="nav-item">
           <a class="nav-link" href="{{ route('login') }}"
-             data-en="Login" data-ar="تسجيل الدخول">Login</a>
+             data-en="Login" data-ar="تسجيل الدخول">{{ $locale === 'ar' ? 'تسجيل الدخول' : 'Login' }}</a>
         </li>
         <li class="nav-item">
           <a class="nav-link" href="{{ route('register') }}"
-             data-en="Register" data-ar="إنشاء حساب">Register</a>
+             data-en="Register" data-ar="إنشاء حساب">{{ $locale === 'ar' ? 'إنشاء حساب' : 'Register' }}</a>
         </li>
         @endguest
       </ul>
@@ -1063,12 +1031,12 @@
 <!-- ═══════════════════════════════════════
      SECTION: HERO SLIDER
 ═══════════════════════════════════════ -->
-<div id="heroCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5800">
+<div id="heroCarousel" class="carousel slide" data-bs-interval="7000" data-bs-keyboard="true" role="region" aria-roledescription="{{ $locale === 'ar' ? 'عرض شرائح' : 'carousel' }}" aria-label="{{ $locale === 'ar' ? 'رسائل المنصة' : 'Platform highlights' }}">
 
   <div class="carousel-indicators">
-    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
-    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
-    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" aria-label="{{ $locale === 'ar' ? 'الشريحة 1' : 'Slide 1' }}" aria-current="true" class="active"></button>
+    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="{{ $locale === 'ar' ? 'الشريحة 2' : 'Slide 2' }}"></button>
+    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2" aria-label="{{ $locale === 'ar' ? 'الشريحة 3' : 'Slide 3' }}"></button>
   </div>
 
   <div class="carousel-inner">
@@ -1115,14 +1083,16 @@
   </div><!-- /.carousel-inner -->
 
   <button class="carousel-control-prev" type="button"
-          data-bs-target="#heroCarousel" data-bs-slide="prev">
+          data-bs-target="#heroCarousel" data-bs-slide="prev" aria-label="{{ $locale === 'ar' ? 'الشريحة السابقة' : 'Previous slide' }}">
     <span class="carousel-control-prev-icon"></span>
   </button>
   <button class="carousel-control-next" type="button"
-          data-bs-target="#heroCarousel" data-bs-slide="next">
+          data-bs-target="#heroCarousel" data-bs-slide="next" aria-label="{{ $locale === 'ar' ? 'الشريحة التالية' : 'Next slide' }}">
     <span class="carousel-control-next-icon"></span>
   </button>
+  <button class="hero-playback" type="button" data-hero-playback hidden aria-pressed="false" data-play="{{ $locale === 'ar' ? 'تشغيل الشرائح' : 'Play slides' }}" data-pause="{{ $locale === 'ar' ? 'إيقاف الشرائح مؤقتًا' : 'Pause slides' }}" aria-controls="heroCarousel">{{ $locale === 'ar' ? 'تشغيل الشرائح' : 'Play slides' }}</button>
 </div><!-- /#heroCarousel -->
+<section id="platformMessage" aria-label="{{ $locale === 'ar' ? 'رسالتنا' : 'Our message' }}"><div class="container"><p>{{ $locale === 'ar' ? 'معًا نحوّل العطاء إلى أثر واضح' : 'Together, we turn giving into visible impact.' }}</p></div></section>
 
 
 <!-- ═══════════════════════════════════════
@@ -1131,77 +1101,52 @@
 <section id="donationCases">
   <div class="container">
 
-    <div class="text-center mb-5 fade-up">
+    <div class="text-center section-intro">
       <p class="section-label"
          data-en="Explore assistance campaigns"
-         data-ar="استعرض حملات المساعدة">Explore assistance campaigns</p>
+         data-ar="استعرض حملات المساعدة">{{ $locale === 'ar' ? 'استعرض حملات المساعدة' : 'Explore assistance campaigns' }}</p>
       <h2 class="section-title"
           data-en="Donation Cases"
-          data-ar="حالات التبرع">Donation Cases</h2>
+          data-ar="حالات التبرع">{{ $locale === 'ar' ? 'حالات التبرع' : 'Donation Cases' }}</h2>
       <div class="section-divider"></div>
       <p class="text-muted"
          style="max-width:540px;margin:0 auto;font-size:0.9rem;"
          data-en="View published campaign information and progress before making a simulated donation."
          data-ar="استعرض معلومات الحملات المنشورة وتقدمها قبل تقديم تبرع تجريبي.">
-        View published campaign information and progress before making a simulated donation.
+        {{ $locale === 'ar' ? 'استعرض معلومات الحملات المنشورة وتقدمها قبل تقديم تبرع تجريبي.' : 'View published campaign information and progress before making a simulated donation.' }}
       </p>
     </div>
 
+    <div class="homepage-carousel" data-home-carousel data-page-size="4" data-wide-page-size="5" data-step="1" data-batch-size="20" data-batch-url="{{ route('home.campaigns.batch', ['locale' => $locale]) }}" data-next-cursor="{{ $campaignCursor ?? '' }}" role="region" aria-roledescription="{{ $locale === 'ar' ? 'عرض شرائح' : 'carousel' }}" aria-label="{{ $locale === 'ar' ? 'الحملات' : 'Campaigns' }}">
+      @include('homepage-carousel-controls', ['track' => 'homepage-campaign-track'])
+      <p class="homepage-carousel-status" data-carousel-status hidden role="status" aria-live="polite" aria-atomic="true" data-loading-text="{{ $locale === 'ar' ? 'جارٍ التحميل…' : 'Loading…' }}" data-error-text="{{ $locale === 'ar' ? 'تعذر التحميل. اضغط التالي للمحاولة مجدداً.' : 'Could not load more. Select Next to retry.' }}"></p>
     <div class="cases-scroll-wrapper">
-      <div class="cases-row">
+      <div class="cases-row" id="homepage-campaign-track" data-carousel-track>
 
         @forelse($cases as $case)
-        <article class="case-card">
-          <a class="case-img-wrap" href="{{ route('cases.show', ['locale'=>$locale, 'campaign'=>$case->slug]) }}"><img src="{{ route('cases.image', ['locale'=>$locale, 'campaign'=>$case->slug]) }}" alt="{{ $case->{'image_alt_'.$locale} }}" loading="lazy"></a>
-          <div class="case-body">
-            <span>{{ $case->category->{'name_'.$locale} }}</span>
-            <h3 class="case-title">{{ $case->{'title_'.$locale} }}</h3>
-            <p>{{ $case->{'summary_'.$locale} }}</p>
-            @include('cases.progress')
-            @if(\App\Services\DonationMoney::remaining($case))<p>{{ $locale === 'ar' ? 'المتبقي' : 'Remaining' }}: {{ \App\Services\DonationMoney::remaining($case) }} {{ $locale === 'ar' ? 'ج.س' : 'SDG' }}</p>@endif
-            @if($case->status === \App\Enums\CampaignStatus::Funded)
-            @include('cases.donate')
-            @endif
-            <div class="case-actions">
-              <a class="btn-case" href="{{ route('cases.show', ['locale'=>$locale, 'campaign'=>$case->slug]) }}">{{ $locale === 'ar' ? 'تفاصيل الحملة' : 'Campaign details' }}</a>
-              @unless($case->status === \App\Enums\CampaignStatus::Funded)
-              @include('cases.donate')
-              @endunless
-            </div>
-          </div>
-        </article>
+        @include('homepage.campaign-card')
         @empty
         <p role="status">{{ $locale === 'ar' ? 'لا توجد حملات منشورة حالياً.' : 'No published Campaigns at the moment.' }}</p>
         @endforelse
       </div><!-- /.cases-row -->
     </div><!-- /.cases-scroll-wrapper -->
+      <progress class="homepage-carousel-progress" data-carousel-progress hidden max="1" value="1" aria-label="{{ $locale === 'ar' ? 'موضع الحملات' : 'Campaign position' }}"></progress>
+      <p class="homepage-carousel-position" data-carousel-position hidden role="status" aria-live="polite" aria-atomic="true"></p>
+    </div>
+    <div class="text-center campaigns-directory-action"><a class="btn-details" href="{{ route('cases.index', ['locale' => $locale]) }}">{{ $locale === 'ar' ? 'عرض جميع الحملات' : 'View all campaigns' }}</a></div>
   </div>
 </section>
 
 
 <!-- ═══════════════════════════════════════
-     SECTION: QURANIC VERSE SEPARATOR
+     SECTION: PUBLISHED IMPACT
 ═══════════════════════════════════════ -->
-<section id="quranSep">
-  <div class="container" style="position:relative;z-index:1;">
-    <div class="quran-ornament">
-      <div class="quran-ornament-icon"><i class="fa-solid fa-star-and-crescent"></i></div>
-    </div>
-    <!-- Arabic verse is ALWAYS shown in both languages -->
-    <p class="quran-arabic">
-      ﴿وَأَحْسِنُوا إِنَّ اللَّهَ يُحِبُّ الْمُحْسِنِينَ﴾
-    </p>
-    <!-- English translation (always visible in EN mode, styled subtly in AR mode) -->
-    <p class="quran-translation"
-       data-en='"And do good — indeed, Allah loves those who do good."'
-       data-ar="وَأَحْسِنُوا — الإحسان أن تعبد الله كأنك تراه">
-      "And do good — indeed, Allah loves those who do good."
-    </p>
-    <p class="quran-ref"
-       data-en="Surah Al-Baqarah — Verse 195"
-       data-ar="سورة البقرة — الآية ١٩٥">
-      Surah Al-Baqarah — Verse 195
-    </p>
+<section id="publishedImpact" aria-labelledby="published-impact-title">
+  <div class="container impact-banner-content">
+    <div><p class="section-label">{{ $locale === 'ar' ? 'الحملات المكتملة والأثر المنشور' : 'Completed campaigns & published impact' }}</p>
+    <h2 id="published-impact-title">{{ $locale === 'ar' ? 'اكتشف أثر عطائك' : 'Discover the impact of giving' }}</h2>
+    <p>{{ $locale === 'ar' ? 'استعرض الحملات المكتملة وتقارير الأثر المنشورة.' : 'Explore completed campaigns and their published impact reports.' }}</p></div>
+    <a class="btn-details" href="{{ route('cases.index', ['locale' => $locale, 'status' => 'completed']) }}">{{ $locale === 'ar' ? 'عرض الأثر المنشور' : 'View published impact' }}</a>
   </div>
 </section>
 
@@ -1211,26 +1156,22 @@
 ═══════════════════════════════════════ -->
 <section id="impactAreas">
   <div class="container">
-    <div class="text-center mb-5 fade-up">
+    <div class="text-center section-intro">
       <p class="section-label">{{ $locale === 'ar' ? 'استعرض المساعدة' : 'Explore assistance' }}</p>
       <h2 class="section-title">{{ $locale === 'ar' ? 'فئات الحملات' : 'Campaign categories' }}</h2>
       <div class="section-divider"></div>
+      <p class="text-muted">{{ $locale === 'ar' ? 'اختر فئة لاستعراض حملات المساعدة المنشورة.' : 'Choose a category to explore published assistance campaigns.' }}</p>
     </div>
-    <div class="impact-grid">
+    <div class="homepage-carousel" data-home-carousel data-page-size="8" data-step="8" data-batch-size="8" data-batch-url="{{ route('home.categories.batch', ['locale' => $locale]) }}" data-next-cursor="{{ $categoryCursor ?? '' }}" role="region" aria-roledescription="{{ $locale === 'ar' ? 'عرض شرائح' : 'carousel' }}" aria-label="{{ $locale === 'ar' ? 'فئات الحملات' : 'Campaign categories' }}">
+      @include('homepage-carousel-controls', ['track' => 'homepage-category-track'])
+      <p class="homepage-carousel-status" data-carousel-status hidden role="status" aria-live="polite" aria-atomic="true" data-loading-text="{{ $locale === 'ar' ? 'جارٍ التحميل…' : 'Loading…' }}" data-error-text="{{ $locale === 'ar' ? 'تعذر التحميل. اضغط التالي للمحاولة مجدداً.' : 'Could not load more. Select Next to retry.' }}"></p>
+    <div class="impact-grid" id="homepage-category-track" data-carousel-track>
       @forelse($categories ?? [] as $category)
-      <div class="impact-tile fade-up delay-{{ $loop->iteration }}">
-        <a href="{{ route('cases.index', ['locale' => $locale, 'category' => $category->slug]) }}" style="text-decoration: none; display: block; height: 100%; width: 100%;">
-          <img src="{{ route('categories.image', ['locale' => $locale, 'category' => $category->slug]) }}" alt="" loading="lazy" onerror="this.onerror=null; this.hidden=true;"/>
-          <div class="impact-tile-overlay">
-            <div class="impact-tile-icon"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i></div>
-            <div class="impact-tile-title">{{ $category->{'name_'.$locale} }}</div>
-            <div class="impact-tile-desc">{{ $locale === 'ar' ? 'استعرض الحملات المنشورة' : 'View published campaigns' }}</div>
-          </div>
-        </a>
-      </div>
+      @include('homepage.category-card')
       @empty
       <a class="btn-details" href="{{ route('cases.index', ['locale' => $locale]) }}">{{ $locale === 'ar' ? 'استعرض الحملات' : 'Explore campaigns' }}</a>
       @endforelse
+    </div>
     </div>
   </div>
 </section>
@@ -1239,9 +1180,50 @@
 <!-- ═══════════════════════════════════════
      SECTION: SERVICES
 ═══════════════════════════════════════ -->
+
+
+
+<!-- ═══════════════════════════════════════
+     SECTION: STATISTICS
+═══════════════════════════════════════ -->
+<section id="statistics">
+  <div class="container" style="position:relative;z-index:1;">
+    <div class="text-center section-intro">
+      <p class="section-label" style="color:rgba(255,255,255,0.55);">{{ $locale === 'ar' ? 'إحصاءات المنصة' : 'Platform statistics' }}</p>
+      <h2 class="section-title" style="color:var(--white);">{{ $locale === 'ar' ? 'الحملات والتبرعات التجريبية' : 'Campaigns and simulated donations' }}</h2>
+      <div class="section-divider" style="background:var(--accent)"></div>
+      <p style="color:var(--white);">{{ $locale === 'ar' ? 'بيئة أكاديمية تجريبية — لم يحدث أي تحويل مالي حقيقي.' : 'Academic sandbox — no real money transfer occurred.' }}</p>
+      <p style="color:var(--white);">{{ $locale === 'ar' ? 'تشمل إجماليات التبرعات كامل تاريخ المنصة، بما فيه الحملات التي لم تعد منشورة. ويعكس عدد الحملات المكتملة ظهورها العام الحالي.' : 'Donation totals cover the platform’s lifetime, including campaigns no longer public. Completed campaigns reflect current public visibility.' }}</p>
+    </div>
+    <div class="row g-4 justify-content-center">
+      <div class="col-6 col-md-4 fade-up delay-1">
+        <div class="stat-item">
+          <div class="stat-icon"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i></div>
+          <div class="stat-number" dir="ltr" style="overflow-wrap:anywhere;">{{ ($statistics->donationAmount ?? null) === null ? ($locale === 'ar' ? 'غير متاح' : 'Unavailable') : $statistics->donationAmount.' '.($locale === 'ar' ? 'ج.س' : 'SDG') }}</div>
+          <div class="stat-label">{{ $locale === 'ar' ? 'إجمالي قيمة التبرعات التجريبية الناجحة' : 'Successful simulated donation amount' }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 fade-up delay-2">
+        <div class="stat-item">
+          <div class="stat-icon"><i class="fa-solid fa-heart" aria-hidden="true"></i></div>
+          <div class="stat-number" dir="ltr" style="overflow-wrap:anywhere;">{{ $statistics->donationCount ?? ($locale === 'ar' ? 'غير متاح' : 'Unavailable') }}</div>
+          <div class="stat-label">{{ $locale === 'ar' ? 'عدد التبرعات التجريبية الناجحة' : 'Successful simulated donation count' }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4 fade-up delay-3">
+        <div class="stat-item">
+          <div class="stat-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
+          <div class="stat-number" dir="ltr" style="overflow-wrap:anywhere;">{{ $statistics->completedCampaignCount ?? ($locale === 'ar' ? 'غير متاح' : 'Unavailable') }}</div>
+          <div class="stat-label">{{ $locale === 'ar' ? 'عدد الحملات المكتملة المنشورة' : 'Publicly completed campaign count' }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="services">
   <div class="container">
-    <div class="text-center mb-5 fade-up">
+    <div class="text-center section-intro">
       <p class="section-label">{{ $locale === 'ar' ? 'خطوة بخطوة' : 'Step by step' }}</p>
       <h2 class="section-title">{{ $locale === 'ar' ? 'كيف تعمل المنصة؟' : 'How the Platform Works' }}</h2>
       <div class="section-divider"></div>
@@ -1269,45 +1251,6 @@
           <h5 class="service-title">{{ $locale === 'ar' ? 'تابع التقدم والأثر المنشور' : 'Follow progress and published impact' }}</h5>
           <p class="service-desc">{{ $locale === 'ar' ? 'تابع تقدم الحملات واطّلع على تحديثات الأثر المراجعة عندما ينشرها المسؤولون.' : 'Follow campaign progress and view reviewed impact updates when administrators publish them.' }}</p>
           <a class="service-link" href="{{ route('cases.index', ['locale' => $locale]) }}">{{ $locale === 'ar' ? 'تابع الحملات' : 'Follow campaigns' }}</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-
-<!-- ═══════════════════════════════════════
-     SECTION: STATISTICS
-═══════════════════════════════════════ -->
-<section id="statistics">
-  <div class="container" style="position:relative;z-index:1;">
-    <div class="text-center mb-5 fade-up">
-      <p class="section-label" style="color:rgba(255,255,255,0.55);">{{ $locale === 'ar' ? 'إحصاءات المنصة' : 'Platform statistics' }}</p>
-      <h2 class="section-title" style="color:var(--white);">{{ $locale === 'ar' ? 'الحملات والتبرعات التجريبية' : 'Campaigns and simulated donations' }}</h2>
-      <div class="section-divider" style="background:var(--accent)"></div>
-      <p style="color:var(--white);">{{ $locale === 'ar' ? 'بيئة أكاديمية تجريبية — لم يحدث أي تحويل مالي حقيقي.' : 'Academic sandbox — no real money transfer occurred.' }}</p>
-      <p style="color:var(--white);">{{ $locale === 'ar' ? 'تشمل إجماليات التبرعات كامل تاريخ المنصة، بما فيه الحملات التي لم تعد منشورة. ويعكس عدد الحملات المكتملة ظهورها العام الحالي.' : 'Donation totals cover the platform’s lifetime, including campaigns no longer public. Completed campaigns reflect current public visibility.' }}</p>
-    </div>
-    <div class="row g-4 justify-content-center">
-      <div class="col-6 col-md-4 fade-up delay-1">
-        <div class="stat-item">
-          <div class="stat-icon"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i></div>
-          <div class="stat-number" dir="ltr" style="overflow-wrap:anywhere;">{{ ($statistics->donationAmount ?? null) === null ? ($locale === 'ar' ? 'غير متاح' : 'Unavailable') : $statistics->donationAmount.' '.($locale === 'ar' ? 'ج.س' : 'SDG') }}</div>
-          <div class="stat-label">{{ $locale === 'ar' ? 'إجمالي قيمة التبرعات التجريبية الناجحة' : 'Successful simulated donation amount' }}</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-4 fade-up delay-2">
-        <div class="stat-item">
-          <div class="stat-icon"><i class="fa-solid fa-heart" aria-hidden="true"></i></div>
-          <div class="stat-number" dir="ltr" style="overflow-wrap:anywhere;">{{ $statistics->donationCount ?? ($locale === 'ar' ? 'غير متاح' : 'Unavailable') }}</div>
-          <div class="stat-label">{{ $locale === 'ar' ? 'عدد التبرعات التجريبية الناجحة' : 'Successful simulated donation count' }}</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-4 fade-up delay-3">
-        <div class="stat-item">
-          <div class="stat-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
-          <div class="stat-number" dir="ltr" style="overflow-wrap:anywhere;">{{ $statistics->completedCampaignCount ?? ($locale === 'ar' ? 'غير متاح' : 'Unavailable') }}</div>
-          <div class="stat-label">{{ $locale === 'ar' ? 'عدد الحملات المكتملة المنشورة' : 'Publicly completed campaign count' }}</div>
         </div>
       </div>
     </div>
@@ -1353,7 +1296,7 @@
 </footer>
 
 <!-- Back to Top -->
-<button id="backToTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">
+<button id="backToTop" onclick="window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'})" title="{{ $locale === 'ar' ? 'العودة إلى الأعلى' : 'Back to top' }}">
   <i class="fa-solid fa-chevron-up"></i>
 </button>
 
@@ -1378,7 +1321,7 @@ let currentLang = @json($locale);
 function setLang(lang) {
   if (lang !== @json($locale)) { window.location.assign('/' + lang); return; }
   currentLang = lang;
-  localStorage.setItem('alkLang', lang);
+  try { localStorage.setItem('alkLang', lang); } catch { /* Storage is optional. */ }
 
   const html = document.getElementById('htmlRoot');
   const bsCSS = document.getElementById('bootstrapCSS');
@@ -1419,20 +1362,18 @@ function setLang(lang) {
 // ════════════════════════════════════════════════════════════
 // NAVBAR: Scroll behaviour
 // ════════════════════════════════════════════════════════════
-const nav = document.getElementById('mainNav');
 window.addEventListener('scroll', () => {
-  nav.classList.toggle('scrolled', window.scrollY > 55);
   document.getElementById('backToTop').classList.toggle('visible', window.scrollY > 420);
 }, { passive: true });
 
 // ════════════════════════════════════════════════════════════
 // SCROLL ANIMATIONS: IntersectionObserver for .fade-up
 // ════════════════════════════════════════════════════════════
-const fadeObserver = new IntersectionObserver((entries) => {
+const fadeObserver = typeof IntersectionObserver === 'function' ? new IntersectionObserver((entries) => {
   entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
-}, { threshold: 0.10 });
+}, { threshold: 0.10 }) : null;
 
-document.querySelectorAll('.fade-up').forEach(el => fadeObserver.observe(el));
+document.querySelectorAll('.fade-up').forEach(el => fadeObserver?.observe(el));
 
 // ════════════════════════════════════════════════════════════
 // DONATION BUTTON: feedback on click
@@ -1448,5 +1389,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
+<script src="{{ asset('js/homepage-carousels.js') }}" defer></script>
+<script src="{{ asset('js/homepage-hero.js') }}" defer></script>
 </body>
 </html>

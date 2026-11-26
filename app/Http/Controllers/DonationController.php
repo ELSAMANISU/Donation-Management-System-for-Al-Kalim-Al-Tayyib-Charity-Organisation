@@ -10,6 +10,8 @@ use App\Services\DonationMoney;
 use App\Services\DonationService;
 use App\Services\PublicCampaignQuery;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -19,11 +21,16 @@ class DonationController extends Controller
 
     public function create(Request $request, string $locale, string $campaign)
     {
-        $case = $this->campaigns->content($locale)->where('slug', $campaign)->firstOrFail();
+        $case = $this->campaigns->donationContent($locale)->addSelect('story_'.$locale)->where('slug', $campaign)->firstOrFail();
         abort_unless(DonationMoney::eligible($case) && config('donations.driver') === 'sandbox', 404);
+        $activity = DB::table('donations')->where('campaign_id', $case->id)
+            ->where('status', DonationStatus::Succeeded->value)
+            ->selectRaw('COUNT(*) AS successful_count, MAX(paid_at) AS latest_paid_at')->first();
+        $successfulDonationCount = (int) $activity->successful_count;
+        $latestDonationAt = $activity->latest_paid_at === null ? null : Carbon::parse($activity->latest_paid_at);
         $idempotencyToken = app(DonationFormTokens::class)->issue($request, $case);
 
-        return $this->privateResponse(view('donations.create', compact('case', 'locale', 'idempotencyToken')));
+        return $this->privateResponse(view('donations.create', compact('case', 'locale', 'idempotencyToken', 'successfulDonationCount', 'latestDonationAt')));
     }
 
     public function store(BeginDonationRequest $request, string $locale, string $campaign)
@@ -47,13 +54,42 @@ class DonationController extends Controller
     {
         abort_unless(config('donations.driver') === 'sandbox', 404);
         $this->donations->authorize($request, $donation);
+        app()->setLocale($locale);
         if ($donation->status !== DonationStatus::Pending) {
             return $this->resultRedirect($request, $locale, $donation);
         }
+        abort_unless($donation->expires_at->isFuture()
+            && $donation->paymentAttempt()->where('provider', 'sandbox')->where('status', DonationStatus::Pending)->exists(), 404);
+        $selection = $request->query->all() + ['method' => 'card', 'step' => 'summary'];
+        $method = $selection['method'];
+        $step = $selection['step'];
+        abort_unless(in_array($method, ['card', 'wallet'], true)
+            && ($step === 'summary' || ($step === 'card' && $method === 'card')), 422);
+        $case = $this->campaigns->content($locale)->whereKey($donation->campaign_id)->firstOrFail();
         $result = $this->safeResult($donation);
-        $capability = $request->route('capability');
+        $checkout = ['locale' => $locale, 'donation' => $donation->reference, 'capability' => $request->route('capability')];
 
-        return $this->privateResponse(view('donations.checkout', compact('locale', 'result', 'capability')));
+        return $this->privateResponse(view($step === 'card' ? 'donations.card' : 'donations.checkout', compact('locale', 'result', 'checkout', 'case', 'method')));
+    }
+
+    public function payCard(Request $request, string $locale, Donation $donation)
+    {
+        $this->donations->authorize($request, $donation);
+        app()->setLocale($locale);
+        $validation = $request->attributes->get('fictional_card');
+        abort_unless(is_array($validation), 422);
+        if ($validation['errors'] !== []) {
+            $errors = collect($validation['errors'])->mapWithKeys(fn ($field) => [$field => __("checkout.invalid_{$field}")])->all();
+            $response = $request->expectsJson()
+                ? response()->json(['errors' => $errors], 422)
+                : redirect()->route('donations.checkout', [
+                    'locale' => $locale, 'donation' => $donation->reference, 'capability' => $request->route('capability'), 'step' => 'card',
+                ])->withErrors($errors);
+
+            return $this->privateResponse($response);
+        }
+
+        return $this->resultRedirect($request, $locale, $this->donations->settle($request, $donation, $validation['outcome']));
     }
 
     public function outcome(Request $request, string $locale, Donation $donation, string $action)
@@ -67,6 +103,7 @@ class DonationController extends Controller
     public function show(Request $request, string $locale, Donation $donation)
     {
         $this->donations->authorize($request, $donation);
+        app()->setLocale($locale);
         $result = $this->safeResult($donation);
 
         return $this->privateResponse(view('donations.result', compact('locale', 'result')));

@@ -19,6 +19,7 @@ use App\Services\InternalNotificationProjector;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -96,12 +97,125 @@ class SandboxDonationTest extends TestCase
         foreach (['id', 'donation_id', 'provider_reference', 'provider', 'donation'] as $field) {
             $this->assertArrayNotHasKey($field, $donation->paymentAttempt->toArray());
         }
-        $page = $this->get($url)->assertOk()->assertHeader('Cache-Control', 'no-store, private')->assertHeader('Referrer-Policy', 'no-referrer')->assertSee('No real financial transaction')
+        $page = $this->get($url)->assertOk()->assertHeader('Cache-Control', 'no-store, private')->assertHeader('Referrer-Policy', 'no-referrer')
+            ->assertSee('Donation summary')->assertSee($campaign->title_en)->assertSee('0.01 SDG')->assertDontSee('Academic sandbox demonstration')
             ->assertDontSee($donation->paymentAttempt->provider_reference)->assertDontSee('name="card', false)->assertDontSee('name="amount', false);
-        $this->assertSame(3, substr_count($page->getContent(), 'method="post"'));
+        $this->assertSame(1, substr_count($page->getContent(), 'method="post"'));
         $this->get($this->resultUrl($donation, $token))->assertOk()->assertSee('Pending')->assertDontSee($campaign->slug)->assertDontSee($token);
         $this->assertDatabaseCount('internal_notifications', 0);
         $this->assertSame('0.00', $campaign->fresh()->raised_amount);
+    }
+
+    public function test_checkout_method_selection_localization_and_attempt_guards(): void
+    {
+        $campaign = $this->campaign();
+        [$donation, $checkout, $token] = $this->begin($campaign);
+        [$other, , $otherToken] = $this->begin($campaign);
+
+        $this->get($checkout)->assertOk()->assertSee('Payment card')->assertSee('Change')
+            ->assertSee('10.00 SDG')->assertDontSee('Visa')->assertDontSee('Mastercard');
+        $summary = $this->get($checkout)->assertOk();
+        $summary->assertSeeInOrder(['summary-heading', 'checkout-campaign', 'payment-heading', 'checkout-total', 'change-method', 'Complete donation'], false)
+            ->assertSee('aria-controls="payment-methods"', false)
+            ->assertSee('<dialog id="payment-methods"', false)
+            ->assertSee('aria-labelledby="method-title"', false)
+            ->assertDontSee('stripe.com')->assertDontSee('paypal.com');
+        $this->get($checkout.'?method=wallet')->assertOk()->assertViewHas('method', 'wallet')
+            ->assertSee('Electronic wallet')->assertSee('aria-current="true"', false)
+            ->assertSee($this->outcome($donation, $token));
+        $arabic = route('donations.checkout', ['locale' => 'ar', 'donation' => $donation, 'capability' => $token, 'method' => 'wallet']);
+        $this->get($arabic)->assertOk()->assertSee('dir="rtl"', false)->assertSee('محفظة إلكترونية');
+        $this->get($checkout.'?step=card')->assertOk()->assertSee('Name on card')
+            ->assertSeeInOrder(['for="card_number"', 'for="expiry_month"', 'for="expiry_year"', 'for="cvv"', 'for="cardholder_name"', 'checkout-card-total', 'Pay now'], false)
+            ->assertSee('role="status" aria-live="polite" aria-atomic="true"', false)
+            ->assertDontSee('name="card_number"', false)->assertDontSee('name="cvv"', false);
+        $this->get($checkout.'?method=unapproved')->assertUnprocessable();
+        $this->get($checkout.'?method=')->assertUnprocessable();
+        $this->get($checkout.'?method=wallet&step=card')->assertUnprocessable();
+        $this->get(str_replace($token, $otherToken, $checkout))->assertNotFound();
+        $other->paymentAttempt()->delete();
+        $this->get(route('donations.checkout', ['locale' => 'en', 'donation' => $other, 'capability' => $otherToken]))->assertNotFound();
+        $this->travel(31)->minutes();
+        $this->get($checkout)->assertNotFound();
+        $this->assertSame(DonationStatus::Pending, $donation->fresh()->status);
+    }
+
+    public function test_fictional_cards_reuse_settlement_and_never_send_an_external_request(): void
+    {
+        Http::fake();
+        $campaign = $this->campaign();
+        foreach (config('donations.test_cards') as $number => $scenario) {
+            [$donation, $checkout, $token] = $this->begin($campaign);
+            $cardUrl = route('donations.card', ['locale' => 'en', 'donation' => $donation, 'capability' => $token]);
+            $input = ['card_number' => implode(' ', str_split($number, 4)), 'expiry_month' => '12', 'expiry_year' => '2099', 'cvv' => '000'];
+            $result = $this->resultUrl($donation, $token);
+            $this->post($cardUrl, $input)->assertRedirect($result);
+            $this->post($cardUrl, $input)->assertRedirect($result);
+            $expected = $scenario === 'success' ? DonationStatus::Succeeded : DonationStatus::Failed;
+            $this->get($result)->assertOk()->assertSee('data-status="'.$expected->value.'"', false)
+                ->assertSee('Browse campaigns')->assertDontSee($donation->reference);
+            $this->get($checkout)->assertRedirect($result);
+            $this->assertSame($expected, $donation->fresh()->status);
+            $this->assertSame($expected, $donation->paymentAttempt()->firstOrFail()->status);
+            foreach (['donations', 'payment_attempts', 'audit_logs'] as $table) {
+                $this->assertStringNotContainsString($number, DB::table($table)->get()->toJson());
+            }
+        }
+        $this->assertSame('10.00', $campaign->fresh()->raised_amount);
+        Http::assertNothingSent();
+    }
+
+    public function test_wallet_and_cancellation_use_the_existing_outcomes(): void
+    {
+        $campaign = $this->campaign();
+        [$wallet, $checkout, $token] = $this->begin($campaign);
+        $walletUrl = $this->outcome($wallet, $token);
+        $this->get($checkout.'?method=wallet')->assertOk()->assertSee($walletUrl);
+        $this->post($walletUrl, ['method' => 'unapproved'])->assertUnprocessable();
+        $this->post($walletUrl)->assertRedirect($this->resultUrl($wallet, $token));
+        $this->assertSame(DonationStatus::Succeeded, $wallet->fresh()->status);
+
+        [$cancelled, $checkout, $token] = $this->begin($campaign);
+        $cancelUrl = $this->outcome($cancelled, $token, 'cancellation');
+        $this->get($checkout.'?step=card')->assertOk()->assertSee($cancelUrl);
+        $this->post($cancelUrl)->assertRedirect($this->resultUrl($cancelled, $token));
+        $this->get($this->resultUrl($cancelled, $token))->assertOk()->assertSee('Donation cancelled')
+            ->assertSee('This donation was cancelled before payment was completed.')->assertDontSee($cancelled->reference);
+        $this->assertSame(DonationStatus::Cancelled, $cancelled->fresh()->status);
+        $this->assertSame('10.00', $campaign->fresh()->raised_amount);
+    }
+
+    public function test_card_validation_rejects_unapproved_inputs_without_echoing_or_flashing_them(): void
+    {
+        $campaign = $this->campaign();
+        [$donation, $checkout, $token] = $this->begin($campaign);
+        $cardUrl = route('donations.card', ['locale' => 'en', 'donation' => $donation, 'capability' => $token]);
+        $input = ['card_number' => 'arbitrary-card-sentinel', 'expiry_month' => '13', 'expiry_year' => 'bad-year', 'cvv' => 'cvv-sentinel', 'cardholder_name' => 'name-sentinel'];
+        Log::spy();
+        $this->post($cardUrl, $input)->assertRedirect($checkout.'?step=card')
+            ->assertSessionHasErrors(['card_number', 'expiry_month', 'expiry_year', 'cvv', 'submission'])
+            ->assertSessionMissing('_old_input');
+        $page = $this->get($checkout.'?step=card')->assertOk()->assertSee('Enter a listed fictional card number.');
+        foreach ($input as $value) {
+            if ($value !== '13') {
+                $page->assertDontSee($value);
+            }
+        }
+        $this->postJson($cardUrl, ['card_number' => ['invalid'], 'method' => 'unapproved'] + $input)
+            ->assertUnprocessable()->assertJsonValidationErrors(['card_number', 'expiry_month', 'expiry_year', 'cvv', 'submission'])
+            ->assertDontSee('cvv-sentinel');
+        $environment = $this->app->environment();
+        $this->app->instance('env', 'csrf-verification');
+        try {
+            $this->post($cardUrl, $input)->assertStatus(419)->assertDontSee('cvv-sentinel');
+        } finally {
+            $this->app->instance('env', $environment);
+        }
+        Log::shouldNotHaveReceived('warning');
+        Log::shouldNotHaveReceived('error');
+        $this->assertSame(DonationStatus::Pending, $donation->fresh()->status);
+        $this->assertSame('0.00', $campaign->fresh()->raised_amount);
+        $this->assertDatabaseCount('audit_logs', 0);
     }
 
     #[DataProvider('invalidInputs')]
@@ -210,11 +324,12 @@ class SandboxDonationTest extends TestCase
             $this->post($this->outcome($donation, $token, $action))->assertRedirect();
         }
         $this->get($url)->assertRedirect($this->resultUrl($donation, $token));
-        $this->get($this->resultUrl($donation, $token))->assertOk()->assertSee('Succeeded');
+        $this->get($this->resultUrl($donation, $token))->assertOk()->assertSee('Donation succeeded');
         $this->assertSame('100.00', $campaign->fresh()->raised_amount);
         $this->assertDatabaseCount('audit_logs', 3);
         $this->assertDatabaseCount('internal_notification_events', 0);
-        foreach (['/en/cases', '/en/cases/'.$campaign->slug, '/en'] as $path) {
+        $this->get('/en/cases')->assertOk()->assertDontSee('data-campaign="'.$campaign->slug.'"', false);
+        foreach (['/en/cases/'.$campaign->slug, '/en'] as $path) {
             $this->get($path)->assertOk()->assertSee('100.00 SDG')->assertSee('Campaign fully funded.')->assertDontSee('/'.$campaign->slug.'/donate');
         }
         $this->post('/en/cases/'.$campaign->slug.'/donate', ['amount' => '0.01'])->assertNotFound();
@@ -251,7 +366,7 @@ class SandboxDonationTest extends TestCase
         $this->assertSame(DonationStatus::Expired, $second->fresh()->status);
         [$third,$url,$token3] = $this->begin($campaign, '40');
         $this->travel(31)->minutes();
-        $this->get($url)->assertOk();
+        $this->get($url)->assertNotFound();
         $this->assertSame(DonationStatus::Pending, $third->fresh()->status);
         $this->post($this->outcome($third, $token3))->assertRedirect();
         $this->assertSame(DonationStatus::Expired, $third->fresh()->status);
@@ -391,7 +506,7 @@ class SandboxDonationTest extends TestCase
         $campaign = $this->campaign();
         [$donation,$url] = $this->begin($campaign);
         $this->post($this->outcome($donation, null))->assertRedirect();
-        $this->get($this->resultUrl($donation, null))->assertOk()->assertSee('Succeeded')->assertDontSee($user->name)->assertDontSee($user->email);
+        $this->get($this->resultUrl($donation, null))->assertOk()->assertSee('Donation succeeded')->assertDontSee($user->name)->assertDontSee($user->email);
         $this->get('/en/my-donations')->assertOk()->assertSee($donation->reference)->assertSee('Succeeded');
         // Existing events require an Application subject. Account confirmation is the private result/history.
         $this->assertDatabaseCount('internal_notification_events', 0);

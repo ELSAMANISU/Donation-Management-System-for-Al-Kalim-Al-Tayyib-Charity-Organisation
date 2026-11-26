@@ -1,5 +1,13 @@
+@php
+    $adminShell = request()->routeIs('admin.*') && auth()->user()?->can('viewAny', \App\Models\User::class);
+    $adminLocale = app()->getLocale() === 'ar' ? 'ar' : 'en';
+@endphp
 <!DOCTYPE html>
+@if ($adminShell)
+<html lang="{{ $adminLocale }}" dir="{{ $adminLocale === 'ar' ? 'rtl' : 'ltr' }}">
+@else
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+@endif
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,8 +21,15 @@
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @if ($adminShell)
+            <link rel="stylesheet" href="{{ asset('css/admin-shell.css') }}">
+            <script src="{{ asset('js/admin-shell.js') }}" defer></script>
+        @endif
     </head>
     <body class="font-sans antialiased">
+        @if ($adminShell)
+            @include('layouts.admin-shell')
+        @else
         <div class="min-h-screen bg-gray-100">
             @include('layouts.navigation')
 
@@ -32,5 +47,6 @@
                 {{ $slot }}
             </main>
         </div>
+        @endif
     </body>
 </html>

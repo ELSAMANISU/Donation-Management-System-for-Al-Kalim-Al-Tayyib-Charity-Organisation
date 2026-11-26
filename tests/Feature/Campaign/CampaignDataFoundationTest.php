@@ -323,8 +323,6 @@ class CampaignDataFoundationTest extends TestCase
             ->assertSee('Published database Campaign')
             ->assertDontSee('Heart Surgery for a Sick Child');
         $this->get(route('cases.show', ['locale' => 'en', 'campaign' => $campaign->slug]))
-            ->assertOk()
-            ->assertSee('Published database Campaign')
-            ->assertDontSee('Heart Surgery for a Sick Child');
+            ->assertRedirect(route('donations.create', ['locale' => 'en', 'campaign' => $campaign->slug]));
     }
 }

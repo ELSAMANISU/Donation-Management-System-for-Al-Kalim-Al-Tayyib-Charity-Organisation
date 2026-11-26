@@ -19,13 +19,25 @@ use App\Http\Controllers\AssistanceCoordinationController;
 use App\Http\Controllers\CategoryImageController;
 use App\Http\Controllers\DonationCaseController;
 use App\Http\Controllers\DonationController;
+use App\Http\Controllers\HomepageBatchController;
 use App\Http\Controllers\HomepageController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\EnsureCoordinationAccount;
+use App\Http\Middleware\EnsureRequiredPasswordHasBeenChanged;
 use App\Http\Middleware\EnsureSandboxDonationsEnabled;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 Route::get('/', HomepageController::class)->name('home');
+Route::get('/{locale}/home/categories', [HomepageBatchController::class, 'categories'])
+    ->whereIn('locale', ['ar', 'en'])->middleware('throttle:public-homepage-batches')->name('home.categories.batch');
+Route::get('/{locale}/home/campaigns', [HomepageBatchController::class, 'campaigns'])
+    ->whereIn('locale', ['ar', 'en'])->middleware('throttle:public-homepage-batches')->name('home.campaigns.batch');
 Route::get('/{locale}/categories/{category}/image', CategoryImageController::class)
     ->whereIn('locale', ['ar', 'en'])->where('category', '[a-z0-9]+(?:-[a-z0-9]+)*')->name('categories.image');
 Route::get('/{locale}', HomepageController::class)->whereIn('locale', ['ar', 'en'])->name('home.localized');
@@ -163,6 +175,17 @@ Route::middleware(['auth', 'role:user'])->prefix('help-applications')->name('hel
 });
 
 Route::get('/{locale}/cases', [DonationCaseController::class, 'index'])->whereIn('locale', ['ar', 'en'])->name('cases.index');
+Route::get('/{locale}/cases/{campaign}/impact', [DonationCaseController::class, 'impact'])
+    ->whereIn('locale', ['ar', 'en'])->where('campaign', '[a-z0-9]+(?:-[a-z0-9]+)*')->name('cases.impact')
+    ->withoutMiddleware([
+        StartSession::class,
+        ShareErrorsFromSession::class,
+        EncryptCookies::class,
+        AddQueuedCookiesToResponse::class,
+        ValidateCsrfToken::class,
+        EnsureAccountIsActive::class,
+        EnsureRequiredPasswordHasBeenChanged::class,
+    ]);
 Route::get('/{locale}/cases/{campaign}/image', [DonationCaseController::class, 'image'])->whereIn('locale', ['ar', 'en'])->where('campaign', '[a-z0-9]+(?:-[a-z0-9]+)*')->name('cases.image');
 Route::get('/{locale}/cases/{campaign}', [DonationCaseController::class, 'show'])->whereIn('locale', ['ar', 'en'])->where('campaign', '[a-z0-9]+(?:-[a-z0-9]+)*')->name('cases.show');
 
@@ -171,6 +194,7 @@ Route::prefix('{locale}')->whereIn('locale', ['ar', 'en'])->name('donations.')->
     Route::get('/cases/{campaign}/donate', 'create')->where('campaign', '[a-z0-9]+(?:-[a-z0-9]+)*')->name('create');
     Route::post('/cases/{campaign}/donate', 'store')->where('campaign', '[a-z0-9]+(?:-[a-z0-9]+)*')->middleware('throttle:donation-entry')->name('store');
     Route::get('/donations/{donation}/checkout/{capability?}', 'checkout')->where('donation', '[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}')->where('capability', '[0-9a-f]{64}')->middleware('throttle:donation-checkout')->name('checkout');
+    Route::post('/donations/{donation}/card/{capability?}', 'payCard')->where('donation', '[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}')->where('capability', '[0-9a-f]{64}')->middleware('throttle:donation-outcome')->name('card');
     Route::post('/donations/{donation}/outcome/{action}/{capability?}', 'outcome')->where('donation', '[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}')->whereIn('action', ['success', 'failure', 'cancellation'])->where('capability', '[0-9a-f]{64}')->middleware('throttle:donation-outcome')->name('outcome');
     Route::get('/donations/{donation}/result/{capability?}', 'show')->where('donation', '[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}')->where('capability', '[0-9a-f]{64}')->middleware('throttle:donation-result')->name('show');
 });

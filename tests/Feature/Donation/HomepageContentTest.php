@@ -10,6 +10,7 @@ use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class HomepageContentTest extends TestCase
@@ -55,6 +56,31 @@ class HomepageContentTest extends TestCase
         }
     }
 
+    public function test_homepage_browsing_order_messages_destinations_and_accessible_hero(): void
+    {
+        foreach (['en', 'ar'] as $locale) {
+            $response = $this->get('/'.$locale)->assertOk();
+            $dom = $this->dom($response->getContent());
+            $response->assertSeeInOrder(['id="mainNav"', 'id="heroCarousel"', 'id="platformMessage"',
+                '<section id="donationCases">', 'campaigns-directory-action', '<section id="publishedImpact"',
+                '<section id="impactAreas">', '<section id="statistics">', '<section id="services">', '<footer>'], false);
+            $this->assertSame($locale === 'ar' ? 'معًا نحوّل العطاء إلى أثر واضح' : 'Together, we turn giving into visible impact.', trim($dom->query('//*[@id="platformMessage"]//p')->item(0)->textContent));
+            $this->assertSame(route('cases.index', ['locale' => $locale]), $dom->query('//*[contains(@class,"campaigns-directory-action")]//a')->item(0)->getAttribute('href'));
+            $banner = $dom->query('//*[@id="publishedImpact"]')->item(0);
+            $this->assertStringContainsString($locale === 'ar' ? 'اكتشف أثر عطائك' : 'Discover the impact of giving', $banner->textContent);
+            $this->assertStringContainsString($locale === 'ar' ? 'استعرض الحملات المكتملة وتقارير الأثر المنشورة.' : 'Explore completed campaigns and their published impact reports.', $banner->textContent);
+            $this->assertSame(route('cases.index', ['locale' => $locale, 'status' => 'completed']), $dom->query('.//a', $banner)->item(0)->getAttribute('href'));
+            $this->assertSame($locale === 'ar' ? 'عرض الأثر المنشور' : 'View published impact', trim($dom->query('.//a', $banner)->item(0)->textContent));
+            $this->assertCount(3, $dom->query('//*[@id="heroCarousel"]//*[@data-bs-slide-to and @aria-label]'));
+            $this->assertCount(2, $dom->query('//*[@id="heroCarousel"]//*[@data-bs-slide and @aria-label]'));
+            $this->assertCount(1, $dom->query('//*[@id="heroCarousel"]//button[@data-hero-playback and @aria-controls="heroCarousel"]'));
+            $this->assertCount(3, $dom->query('//*[@id="heroCarousel"]//img[@alt]'));
+            $this->assertCount(0, $dom->query('//*[@id="heroCarousel"][@data-bs-ride] | //a[contains(@href,"/admin")] | //*[@id="quranSep"]'));
+            $response->assertSee('clamp(360px, 44vh, 480px)', false)->assertSee('@media (prefers-reduced-motion: reduce)', false)
+                ->assertSee('data-wide-page-size="5"', false)->assertDontSee('100vh', false);
+        }
+    }
+
     public function test_fictional_claims_controls_and_placeholder_links_are_removed(): void
     {
         $response = $this->get('/en')->assertOk();
@@ -87,7 +113,7 @@ class HomepageContentTest extends TestCase
         }
     }
 
-    public function test_categories_are_bounded_active_localized_escaped_and_link_to_valid_filters(): void
+    public function test_categories_are_active_localized_escaped_and_link_to_valid_filters(): void
     {
         $first = Category::factory()->atPosition(-1)->create(['name_en' => '<img src=x onerror=alert(1)>', 'name_ar' => 'فئة منشورة']);
         Campaign::factory()->active()->create(['category_id' => $first->id]);
@@ -100,12 +126,12 @@ class HomepageContentTest extends TestCase
         foreach (['en', 'ar'] as $locale) {
             $response = $this->get('/'.$locale)->assertOk();
             $categories = $response->viewData('categories');
-            $this->assertCount(6, $categories);
+            $this->assertCount(8, $categories);
             $dom = $this->dom($response->getContent());
             $links = $dom->query('//*[@id="impactAreas"]//a');
-            $this->assertCount(6, $links);
+            $this->assertCount(8, $links);
             foreach ($categories as $category) {
-                $this->assertSame(['slug', 'name_'.$locale], array_keys($category->getAttributes()));
+                $this->assertSame(array_values(array_unique(['id', 'slug', 'name_'.$locale, 'name_en', 'display_order'])), array_keys($category->getAttributes()));
             }
             foreach ($links as $link) {
                 parse_str(parse_url($link->getAttribute('href'), PHP_URL_QUERY), $query);
@@ -178,6 +204,63 @@ class HomepageContentTest extends TestCase
         $check([$medical->slug]);
         $food->restore();
         $check([$food->slug, $medical->slug]);
+    }
+
+    #[DataProvider('carouselCategoryCounts')]
+    public function test_category_carousel_capacity_order_eligibility_and_progressive_markup(int $count): void
+    {
+        $eligible = [];
+        for ($i = 0; $i < $count; $i++) {
+            $category = Category::factory()->create(['display_order' => $i % 3, 'name_en' => $i % 2 ? 'B category' : 'A category', 'name_ar' => 'Arabic category '.($count - $i)]);
+            $eligible[] = $category;
+            Campaign::factory()->active()->create(['category_id' => $category->id]);
+        }
+        usort($eligible, fn ($a, $b) => ($a->display_order <=> $b->display_order) ?: strcmp($a->name_en, $b->name_en) ?: ($a->id <=> $b->id));
+        $inactive = Category::factory()->inactive()->create();
+        $deleted = Category::factory()->trashed()->create();
+        $draftOnly = Category::factory()->create();
+        $empty = Category::factory()->create();
+        Campaign::factory()->active()->create(['category_id' => $inactive->id]);
+        Campaign::factory()->active()->create(['category_id' => $deleted->id]);
+        Campaign::factory()->create(['category_id' => $draftOnly->id, 'status' => 'draft']);
+        foreach (['en', 'ar'] as $locale) {
+            $response = $this->get('/'.$locale)->assertOk();
+            $expected = array_slice(array_column($eligible, 'slug'), 0, 8);
+            $this->assertSame($expected, $response->viewData('categories')->pluck('slug')->all());
+            $dom = $this->dom($response->getContent());
+            $root = $dom->query('//*[@id="impactAreas"]//*[@data-home-carousel]')->item(0);
+            $this->assertSame('8', $root->getAttribute('data-page-size'));
+            $this->assertSame('8', $root->getAttribute('data-step'));
+            $cards = $dom->query('.//*[@data-carousel-item]', $root);
+            $this->assertCount(min(8, $count), $cards);
+            $this->assertCount(min(8, $count), array_slice(iterator_to_array($cards), 0, 8));
+            $groups = [];
+            foreach ($cards as $index => $card) {
+                $this->assertFalse($card->hasAttribute('hidden'));
+                $link = $dom->query('.//a', $card)->item(0);
+                $this->assertSame(route('cases.index', ['locale' => $locale, 'category' => $expected[$index]]), $link->getAttribute('href'));
+                $this->assertSame(route('categories.image', ['locale' => $locale, 'category' => $expected[$index]]), $dom->query('.//img', $card)->item(0)->getAttribute('src'));
+                $groups[intdiv($index, 8)][] = $expected[$index];
+            }
+            $this->assertSame(array_chunk($expected, 8), $groups);
+            foreach ([$inactive, $deleted, $draftOnly, $empty] as $hidden) {
+                $this->assertNotContains($hidden->slug, $response->viewData('categories')->pluck('slug')->all());
+            }
+            $buttons = $dom->query('.//button', $root);
+            $this->assertCount(2, $buttons);
+            foreach ($buttons as $button) {
+                $this->assertSame('button', $button->getAttribute('type'));
+                $this->assertTrue($button->hasAttribute('hidden'));
+                $this->assertSame('homepage-category-track', $button->getAttribute('aria-controls'));
+                $this->assertStringContainsString(' / ', $button->getAttribute('aria-label'));
+            }
+            $this->assertCount(1, $dom->query('//noscript/style'));
+        }
+    }
+
+    public static function carouselCategoryCounts(): array
+    {
+        return ['none' => [0], 'fewer than eight' => [3], 'exactly eight' => [8], 'multiple pages' => [18]];
     }
 
     public function test_empty_categories_offer_unfiltered_campaigns_and_private_sidebar_is_preserved(): void

@@ -65,8 +65,14 @@ class AdministrativeReportsTest extends TestCase
 
     public function test_empty_report_defaults_and_minimal_audit(): void
     {
+        app()->setLocale('en');
         $actor = $this->admin();
-        $response = $this->get('/admin/reports')->assertOk()->assertSee('التقارير الإدارية')->assertSee('No campaigns on this page');
+        $response = $this->get('/admin/reports')->assertOk()
+            ->assertSee('data-report-label="title">Administrative reports</span>', false)
+            ->assertSee('No campaigns on this page')
+            ->assertSee('<bdi dir="ltr">0.00</bdi>', false)
+            ->assertSee('class="report-zero-bin"', false)
+            ->assertDontSee('class="report-unavailable"', false);
         $this->headers($response);
         $r = $response->viewData('report');
         $this->assertSame('2026-08-24', $r->filters['start_date']);
@@ -80,6 +86,30 @@ class AdministrativeReportsTest extends TestCase
         foreach (['subject_type', 'subject_id', 'old_values', 'new_values', 'ip_address', 'user_agent'] as $field) {
             $this->assertNull($audit->$field);
         }
+    }
+
+    public function test_arabic_report_uses_rtl_and_keeps_all_detail_sections_available_in_the_document(): void
+    {
+        app()->setLocale('ar');
+        $this->admin();
+        Category::factory()->create(['name_en' => 'English category fixture', 'name_ar' => 'فئة للاختبار']);
+
+        $this->get('/admin/reports')->assertOk()
+            ->assertSee('data-admin-reports lang="ar" dir="rtl"', false)
+            ->assertSee('data-report-label="title">التقارير الإدارية</span>', false)
+            ->assertDontSee('data-report-label="title">Administrative reports</span>', false)
+            ->assertSee('>فئة للاختبار</bdi>', false)
+            ->assertDontSee('>English category fixture</bdi>', false)
+            ->assertSeeInOrder([
+                'data-report-metric="period-amount"',
+                'data-report-metric="lifetime-amount"',
+                'data-report-series="amount"',
+                'data-report-series="count"',
+                'id="report-period-caption"',
+                'id="report-category-caption"',
+                'id="report-statuses"',
+                'id="report-campaign-caption"',
+            ], false);
     }
 
     public static function actors(): array
@@ -142,9 +172,17 @@ class AdministrativeReportsTest extends TestCase
         $this->assertSame('0.20', $r->buckets['2026-09-01']['amount']);
         $this->assertSame('0.00', $r->campaigns[0]['difference']);
         $this->assertSame(1, $r->donationStatuses['failed']);
-        $r = $this->report('?start_date=2026-09-01&end_date=2026-09-22&group_by=month');
-        $this->assertSame(['2026-09'], array_keys($r->buckets));
-        $this->assertSame('0.80', $r->buckets['2026-09']['amount']);
+        $monthly = $this->get('/admin/reports?start_date=2026-09-01&end_date=2026-09-22&group_by=month')
+            ->assertOk()
+            ->assertSee('<bdi dir="ltr">0.80</bdi>', false)
+            ->assertSee('<bdi dir="ltr">0.90</bdi>', false)
+            ->assertSee('class="report-positive-bin"', false)
+            ->viewData('report');
+        $this->assertSame(['2026-09'], array_keys($monthly->buckets));
+        $this->assertSame('0.80', $monthly->buckets['2026-09']['amount']);
+        foreach (['lifetime', 'donationStatuses', 'campaignStatuses', 'applicationStatuses', 'campaigns', 'delivery'] as $property) {
+            $this->assertSame($r->$property, $monthly->$property);
+        }
     }
 
     public function test_leap_day_maximum_window_and_utc_independence(): void
@@ -217,7 +255,11 @@ class AdministrativeReportsTest extends TestCase
         $this->admin();
         $c = Campaign::factory()->create();
         $this->donation($c, paid: $paid);
-        $r = $this->report();
+        $r = $this->get('/admin/reports')->assertOk()
+            ->assertSee('class="report-chart-empty"', false)
+            ->assertSee('class="report-unavailable"', false)
+            ->assertSee('class="report-zero-bin"', false)
+            ->viewData('report');
         $this->assertSame('0.10', $r->lifetime['amount']);
         $this->assertNull($r->period['amount']);
         $this->assertTrue($r->period['incomplete']);
@@ -433,7 +475,11 @@ class AdministrativeReportsTest extends TestCase
         $first = $this->report();
         $queries = DB::getQueryLog();
         DB::disableQueryLog();
-        $second = $this->report('?campaign_page=2&category_page=2');
+        $response = $this->get('/admin/reports?campaign_page=2&category_page=2')->assertOk();
+        $second = $response->viewData('report');
+        foreach (['campaign_page' => 'report-campaign-data', 'category_page' => 'report-category-data'] as $parameter => $anchor) {
+            $response->assertSee(route('admin.reports.index', array_replace($second->filters, [$parameter => 1])).'#'.$anchor);
+        }
         $this->assertCount(25, $first->campaigns);
         $this->assertCount(2, $second->campaigns);
         $this->assertCount(25, $first->categories);

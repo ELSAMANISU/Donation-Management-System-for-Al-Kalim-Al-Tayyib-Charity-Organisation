@@ -2,21 +2,22 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Category;
-use App\Services\PublicCampaignQuery;
+use App\Services\PublicHomepageBatchQuery;
 use App\Services\PublicHomepageStatisticsQuery;
 
 class HomepageController extends Controller
 {
-    public function __invoke(PublicCampaignQuery $query, PublicHomepageStatisticsQuery $statisticsQuery, string $locale = 'en')
+    public function __invoke(PublicHomepageBatchQuery $query, PublicHomepageStatisticsQuery $statisticsQuery, string $locale = 'en')
     {
-        $cases = $query->content($locale)->inPriorityOrder()->limit(4)->get();
-        $categories = Category::query()->active()->select(['slug', 'name_'.$locale])
-            ->whereIn('id', $query->visible()->select('category_id'))
-            ->inDisplayOrder()->limit(6)->get();
+        $campaignPage = $query->campaigns($locale);
+        $categoryPage = $query->categories($locale);
+        $cases = $campaignPage->getCollection();
+        $categories = $categoryPage->getCollection();
+        $campaignCursor = $query->nextCursor($campaignPage, 'campaigns', $locale);
+        $categoryCursor = $query->nextCursor($categoryPage, 'categories', $locale);
         $statistics = $statisticsQuery->generate();
 
-        return response()->view('welcome', compact('cases', 'locale', 'categories', 'statistics'))
+        return response()->view('welcome', compact('cases', 'locale', 'categories', 'statistics', 'campaignCursor', 'categoryCursor'))
             ->header('Cache-Control', 'no-store, private');
     }
 }

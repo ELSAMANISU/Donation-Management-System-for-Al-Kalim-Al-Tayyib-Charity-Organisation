@@ -423,9 +423,9 @@ class HelpApplicationReadOnlyReviewTest extends TestCase
         $url = route('admin.help-applications.index');
         foreach ([User::factory()->admin()->create(), User::factory()->superAdmin()->create()] as $actor) {
             $html = $this->actingAs($actor)->get(route('admin.dashboard'))->assertOk()->getContent();
-            $this->assertSame(2, substr_count($html, 'href="'.$url.'"'));
-            $this->assertSame(2, substr_count($html, 'Help Applications'));
-            $this->assertSame(2, substr_count($html, 'طلبات المساعدة'));
+            preg_match('/<nav aria-labelledby="admin-navigation-label">(.*?)<\/nav>/s', $html, $navigation);
+            $this->assertSame(1, substr_count($navigation[1], 'href="'.$url.'"'));
+            $this->assertStringContainsString('data-admin-label="pending"', $navigation[1]);
         }
         $user = User::factory()->user()->create();
         $this->actingAs($user)->get(route('dashboard'))->assertOk()->assertDontSee($url)->assertDontSee('Help Applications');
