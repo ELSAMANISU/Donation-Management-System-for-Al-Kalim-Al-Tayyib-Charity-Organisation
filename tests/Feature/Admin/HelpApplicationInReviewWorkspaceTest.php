@@ -270,12 +270,32 @@ class HelpApplicationInReviewWorkspaceTest extends TestCase
         }
 
         $response = $this->actingAs($admin)->get(route('admin.help-applications.in-review.index'));
-        $response->assertSee('STATUS-under_review');
+        $response->assertOk()->assertSee('STATUS-under_review');
         foreach (HelpApplicationStatus::cases() as $status) {
             if ($status !== HelpApplicationStatus::UnderReview) {
                 $response->assertDontSee('STATUS-'.$status->value);
             }
         }
+    }
+
+    public function test_queue_and_detail_render_missing_legacy_dates_without_inventing_timestamps(): void
+    {
+        $reviewer = User::factory()->admin()->create();
+        $application = HelpApplication::factory()->underReview()->create([
+            'reviewed_by' => $reviewer->id,
+            'submitted_at' => null,
+        ]);
+
+        $this->actingAs($reviewer);
+        foreach ([
+            route('admin.help-applications.in-review.index'),
+            route('admin.help-applications.in-review.show', $application->reference),
+        ] as $url) {
+            $this->get($url)->assertOk()
+                ->assertSee('Unavailable / <span lang="ar" dir="rtl">غير متاح</span>', false)
+                ->assertSee('<time datetime="'.$application->review_started_at->toIso8601String().'">', false);
+        }
+        $this->assertNull($application->fresh()->submitted_at);
     }
 
     public function test_queue_uses_review_started_descending_then_id_descending_order(): void

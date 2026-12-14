@@ -21,8 +21,8 @@
                 <tbody class="divide-y divide-gray-200 bg-white">@foreach ($applications as $application)<tr>
                     <td class="px-6 py-4 text-sm text-gray-900">{{ $application->full_name }}</td>
                     <td class="px-6 py-4 font-mono text-sm text-gray-700">{{ $application->reference }}</td>
-                    <td class="px-6 py-4 text-sm text-gray-700"><time datetime="{{ $application->submitted_at->toIso8601String() }}">{{ $application->submitted_at->format('Y-m-d H:i') }}</time></td>
-                    <td class="px-6 py-4 text-sm text-gray-700"><time datetime="{{ $application->review_started_at->toIso8601String() }}">{{ $application->review_started_at->format('Y-m-d H:i') }}</time></td>
+                    <td class="px-6 py-4 text-sm text-gray-700">@include('admin.help-applications.in-review.timestamp', ['timestamp' => $application->submitted_at])</td>
+                    <td class="px-6 py-4 text-sm text-gray-700">@include('admin.help-applications.in-review.timestamp', ['timestamp' => $application->review_started_at])</td>
                     <td class="px-6 py-4 text-sm text-gray-700">Under review / <span lang="ar" dir="rtl">قيد المراجعة</span></td>
                     @if ($isSuperAdmin)<td class="px-6 py-4 text-sm text-gray-700">{{ $application->reviewer_name ?: 'Reviewer unavailable / المسؤول غير متاح' }}</td>@endif
                     <td class="px-6 py-4 text-sm"><a class="text-indigo-600 hover:text-indigo-800" href="{{ route('admin.help-applications.in-review.show', $application->reference) }}">View / <span lang="ar" dir="rtl">عرض</span></a></td>
