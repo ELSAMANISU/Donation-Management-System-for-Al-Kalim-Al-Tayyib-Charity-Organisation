@@ -147,6 +147,15 @@ test('mobile retains loaded content and a pending fetch cannot hide cards after 
   assert.equal(f.visible().length, 10); assert.equal(f.next.hidden, true);
   f.resize(true); assert.deepEqual(f.visible(), [0,1,2,3,4,5,6,7]);
 });
+test('mobile can load additional enabled categories without hiding the initial cards', async () => {
+  const f = fixture(8, 8, 8, { desktop: false, cursor: 'first' });
+  assert.equal(f.next.hidden, false);
+  const request = f.nextClick();
+  f.respond([8, 9]);
+  await request;
+  assert.equal(f.visible().length, 10);
+  assert.equal(f.next.hidden, true);
+});
 test('initialization failure preserves server-rendered content', () => {
   const f = fixture(20, 4, 1, { cursor: 'first', failInit: true });
   assert.equal(f.visible().length, 20); assert.equal(f.classes.has('is-enhanced'), false);

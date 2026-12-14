@@ -9,6 +9,7 @@
       const wideSize = Number(root.dataset.widePageSize) || baseSize;
       let size = wide.matches ? wideSize : baseSize;
       const step = Number(root.dataset.step);
+      const pagedCategories = step === baseSize;
       const batchSize = Number(root.dataset.batchSize);
       const track = root.querySelector('[data-carousel-track]');
       const previous = root.querySelector('[data-carousel-previous]');
@@ -31,7 +32,8 @@
         root.classList.toggle('has-controls', controls);
         root.setAttribute('aria-busy', String(loading));
         items.forEach((item, index) => { item.hidden = active && (index < start || index >= start + size); });
-        previous.hidden = next.hidden = !controls;
+        previous.hidden = !controls;
+        next.hidden = !controls && !(pagedCategories && !active && cursor);
         previous.disabled = loading || start === 0;
         next.disabled = loading || (start >= last() && cursor === null);
         if (progress) {
@@ -92,6 +94,10 @@
       });
       next.addEventListener('click', async () => {
         if (loading || next.disabled) return;
+        if (!desktop.matches && pagedCategories) {
+          await load();
+          return;
+        }
         const wanted = start + step;
         const needsBatch = step === size ? wanted >= items.length : wanted + size >= items.length;
         if (cursor && needsBatch && !(await load())) return;

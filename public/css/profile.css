@@ -1,0 +1,167 @@
+.profile-shell {
+    --profile-brown: #784621;
+    --profile-brown-dark: #613617;
+    --profile-orange: #f27c31;
+    --profile-ink: #30231c;
+    --profile-muted: #66574d;
+    --profile-border: #e8dcd1;
+    --profile-beige: #f6eade;
+    --profile-danger: #9e3030;
+    background: #faf7f3;
+    color: var(--profile-ink);
+    font: 400 .9375rem/1.6 Montserrat, system-ui, sans-serif;
+}
+
+html[lang="ar"] .profile-shell { font-family: Cairo, system-ui, sans-serif; }
+
+.profile-shell > nav {
+    border-block-end-color: var(--profile-border);
+    box-shadow: 0 2px 10px #30231c08;
+}
+
+.profile-shell > nav > div:first-child { max-inline-size: 74rem; }
+.profile-shell > nav > div:first-child > div { height: auto; min-height: 4.5rem; }
+.profile-shell > nav > div:first-child > div > div:first-child { min-inline-size: 0; }
+.profile-shell > nav [class~="sm:flex"] { flex-wrap: wrap; align-content: center; }
+.profile-shell > nav [class~="space-x-8"] {
+    gap: .2rem 1rem;
+    margin-inline-start: 1.5rem;
+    padding-block: .4rem;
+}
+.profile-shell > nav [class~="space-x-8"] > a { margin-inline: 0; padding-block: .25rem; }
+.profile-shell > nav :is(a, button) { color: var(--profile-muted); }
+.profile-shell > nav :is(a, button):hover { color: var(--profile-brown-dark); }
+
+.profile-brand {
+    display: block;
+    max-inline-size: 13rem;
+    padding-block: .35rem;
+    padding-inline-start: .75rem;
+    border-inline-start: 3px solid var(--profile-orange);
+    color: var(--profile-brown-dark);
+    font-size: .9rem;
+    font-weight: 700;
+    line-height: 1.45;
+}
+
+.profile-page { inline-size: min(100% - 2rem, 66rem); margin-inline: auto; padding-block: clamp(2rem, 5vw, 3.75rem); }
+.profile-heading { margin-block-end: 1.75rem; }
+.profile-heading h1 { font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.2; font-weight: 700; }
+.profile-heading p { margin-block-start: .6rem; color: var(--profile-muted); }
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.55fr);
+    align-items: start;
+    gap: 1.5rem;
+}
+
+.profile-sidebar,
+.profile-panel {
+    min-inline-size: 0;
+    background: white;
+    border: 1px solid var(--profile-border);
+    border-radius: 14px;
+    box-shadow: 0 6px 24px #4d2d1810;
+}
+
+.profile-identity {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    padding: 1.25rem;
+    border-block-end: 1px solid var(--profile-border);
+}
+
+.profile-avatar {
+    display: grid;
+    flex: 0 0 2.85rem;
+    block-size: 2.85rem;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--profile-beige);
+    color: var(--profile-brown-dark);
+    font-weight: 700;
+}
+
+.profile-person { min-inline-size: 0; overflow-wrap: anywhere; }
+.profile-person strong { display: block; font-weight: 700; }
+.profile-person span { color: var(--profile-muted); font-size: .8rem; }
+
+.profile-sections { display: grid; gap: .3rem; padding: .75rem; }
+.profile-sections button {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .7rem .75rem;
+    border-radius: 8px;
+    border-inline-start: 3px solid transparent;
+    color: var(--profile-muted);
+    text-align: start;
+    font-size: .875rem;
+    font-weight: 600;
+}
+.profile-sections button:hover { background: #faf5ef; color: var(--profile-brown-dark); }
+.profile-sections button[aria-pressed="true"] {
+    border-inline-start-color: var(--profile-brown);
+    background: var(--profile-beige);
+    color: var(--profile-brown-dark);
+}
+.profile-sections svg { inline-size: 1.15rem; block-size: 1.15rem; flex: none; }
+
+.profile-panel { padding: clamp(1.25rem, 4vw, 2.25rem); }
+.profile-panel-heading {
+    padding-block-end: 1.1rem;
+    margin-block-end: 1.35rem;
+    border-block-end: 1px solid var(--profile-border);
+}
+.profile-panel h2 { font-size: 1.35rem; font-weight: 700; line-height: 1.4; }
+.profile-panel-heading p,
+.profile-delete-dialog > p { margin-block-start: .35rem; color: var(--profile-muted); }
+
+.profile-form { display: grid; gap: 1.1rem; max-inline-size: 32rem; }
+.profile-form label { color: var(--profile-ink); font-weight: 600; }
+.profile-form input:not([type="hidden"]) {
+    inline-size: 100%;
+    min-block-size: 2.8rem;
+    margin-block-start: .35rem;
+    border: 1px solid #bbaa9b;
+    border-radius: 8px;
+    background: #fffefd;
+    color: var(--profile-ink);
+    box-shadow: none;
+}
+.profile-form input:not([type="hidden"]):focus { border-color: var(--profile-brown); box-shadow: 0 0 0 3px var(--profile-beige); }
+.profile-form input[aria-invalid="true"] { border-color: var(--profile-danger); }
+.profile-form ul { margin-block-start: .4rem; color: var(--profile-danger); }
+.profile-verification { margin-block-start: .75rem; color: var(--profile-muted); font-size: .875rem; }
+.profile-verification button { color: var(--profile-brown-dark); font-weight: 600; text-decoration: underline; }
+.profile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-block-start: .15rem; }
+.profile-feedback { color: #286344; font-size: .875rem; font-weight: 600; }
+
+.profile-button {
+    min-block-size: 2.65rem;
+    padding: .55rem 1.05rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: white;
+    background: var(--profile-brown);
+    font-size: .875rem;
+    font-weight: 700;
+}
+.profile-button:hover { background: var(--profile-brown-dark); }
+.profile-button-danger { border-color: #c78282; color: var(--profile-danger); background: white; }
+.profile-button-danger:hover { background: #fbeaea; }
+.profile-button-neutral { border-color: #bbaa9b; background: white; color: var(--profile-ink); }
+.profile-button-neutral:hover { background: var(--profile-beige); }
+
+.profile-shell :is(a, button):focus-visible { outline: 2px solid var(--profile-brown); outline-offset: 3px; }
+.profile-danger { padding: 1.2rem; border: 1px solid #e6bcbc; border-radius: 10px; background: #fffafa; }
+.profile-danger h3 { color: var(--profile-danger); font-size: 1rem; font-weight: 700; }
+.profile-danger p { margin-block: .35rem 1rem; color: var(--profile-muted); }
+.profile-delete-dialog { padding: clamp(1.25rem, 4vw, 2rem); }
+.profile-delete-dialog .profile-form { margin-block-start: 1.25rem; }
+
+@media (max-width: 44rem) {
+    .profile-grid { grid-template-columns: minmax(0, 1fr); }
+}

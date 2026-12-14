@@ -1,0 +1,134 @@
+.profile-shell > nav [aria-current="page"] {
+    border-block-end-color: var(--profile-brown);
+    color: var(--profile-brown-dark);
+    font-weight: 700;
+}
+
+.personal-page { display: grid; gap: 1.25rem; }
+.personal-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .85rem 1.5rem;
+    margin-block-end: .35rem;
+    overflow-wrap: anywhere;
+}
+
+.personal-panel { padding: clamp(1.15rem, 3vw, 1.75rem); }
+.personal-panel p:not(.personal-status) { color: var(--profile-muted); margin-block-start: .35rem; }
+.personal-panel > .profile-button, .personal-campaign .profile-button { margin-block-start: 1rem; }
+.personal-panel a.profile-button { display: inline-flex; align-items: center; }
+.personal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; margin-block-start: 1rem; }
+.personal-link { color: var(--profile-brown-dark); text-decoration: underline; font-weight: 600; }
+
+.personal-services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.personal-service { display: flex; flex-direction: column; align-items: flex-start; }
+.personal-service .personal-actions { margin-block-start: auto; padding-block-start: .9rem; }
+.personal-service .personal-status { margin-block-start: .7rem; }
+.personal-icon {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    margin-block-end: .7rem;
+    border-radius: 10px;
+    background: var(--profile-beige);
+    color: var(--profile-brown-dark);
+}
+.personal-icon svg { inline-size: 1.35rem; block-size: 1.35rem; }
+
+.personal-status, .personal-notice {
+    background: var(--profile-beige);
+    color: var(--profile-brown-dark);
+    font-weight: 700;
+}
+.personal-status { display: inline-block; padding: .25rem .65rem; font-size: .82rem; border-radius: 8px; }
+.personal-status[data-state="rejected"] { background: #fbeaea; color: var(--profile-danger); }
+.personal-status[data-state="completed"] { background: #e8f2e8; color: #275c40; }
+.personal-notice { border: 1px solid var(--profile-border); border-radius: 10px; padding: .75rem 1rem; }
+
+.personal-tracker {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+    gap: .6rem;
+    margin-block-start: 1rem;
+}
+.personal-tracker li {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: .22rem;
+    padding: .7rem;
+    border-block-start: 2px solid var(--profile-border);
+    background: #faf7f3;
+    border-radius: 6px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+.personal-tracker [data-progress="complete"] { border-block-start-color: #ae805d; }
+.personal-tracker [aria-current="step"] {
+    border-block-start-color: var(--profile-brown);
+    background: var(--profile-beige);
+    color: var(--profile-brown-dark);
+}
+.personal-tracker small { color: var(--profile-muted); font-size: .75rem; font-weight: 400; }
+.personal-step-marker {
+    display: grid;
+    place-items: center;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin-block-end: .2rem;
+    border: 1px solid #a58b78;
+    border-radius: 50%;
+    color: var(--profile-brown-dark);
+}
+[aria-current="step"] .personal-step-marker { border: 5px solid var(--profile-brown); }
+
+.personal-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: .65rem 1.25rem;
+    margin-block: .75rem;
+}
+.personal-facts > div { min-inline-size: 0; padding-block: .5rem; border-block-end: 1px solid var(--profile-border); }
+.personal-facts dt { color: var(--profile-muted); font-size: .86rem; }
+.personal-facts dd { margin-block-start: .15rem; font-weight: 700; overflow-wrap: anywhere; }
+
+.personal-campaign { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); align-items: center; gap: 1.25rem; }
+.personal-campaign-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-block-end: .5rem; color: var(--profile-muted); }
+.personal-media {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--profile-beige);
+    color: var(--profile-brown);
+}
+.personal-media svg { inline-size: 2.5rem; }
+.personal-media img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.personal-media img[hidden] { display: none; }
+.personal-funding { border-block-start: 1px solid var(--profile-border); margin-block-start: 1.25rem; padding-block-start: 1rem; }
+.personal-funding h3 { font-weight: 700; }
+.personal-progress-label { display: flex; justify-content: space-between; gap: .75rem; margin-block: .75rem .35rem; }
+.personal-funding progress {
+    display: block;
+    inline-size: 100%;
+    block-size: .75rem;
+    appearance: none;
+    accent-color: var(--profile-brown);
+    border: 0;
+    border-radius: 1rem;
+    overflow: hidden;
+    background: var(--profile-beige);
+}
+.personal-funding progress::-webkit-progress-bar { background: var(--profile-beige); }
+.personal-funding progress::-webkit-progress-value { background: var(--profile-brown); }
+.personal-funding progress::-moz-progress-bar { background: var(--profile-brown); }
+
+@media (max-width: 44rem) {
+    .personal-services, .personal-campaign { grid-template-columns: minmax(0, 1fr); }
+}

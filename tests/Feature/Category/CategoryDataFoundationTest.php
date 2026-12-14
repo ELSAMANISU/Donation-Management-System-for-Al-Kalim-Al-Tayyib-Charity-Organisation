@@ -132,15 +132,16 @@ class CategoryDataFoundationTest extends TestCase
         $this->assertNull($category->deleted_at);
     }
 
-    public function test_category_data_is_not_exposed_by_any_route_or_the_static_homepage(): void
+    public function test_public_category_names_are_visible_and_management_routes_remain_protected(): void
     {
         $category = Category::factory()->create([
-            'name_en' => 'Foundation Only Private Marker',
-            'name_ar' => 'علامة خاصة بطبقة البيانات',
+            'name_en' => 'English category name',
+            'name_ar' => 'اسم الفئة بالعربية',
+            'description_en' => 'Category description omitted from homepage cards',
         ]);
 
         $categoryRoutes = collect(Route::getRoutes()->getRoutes())
-            ->filter(fn ($route) => str_contains($route->uri(), 'categor'));
+            ->filter(fn ($route) => str_starts_with($route->uri(), 'admin/') && str_contains($route->uri(), 'categor'));
 
         $this->assertCount(11, $categoryRoutes);
         $this->assertTrue($categoryRoutes->every(
@@ -149,9 +150,7 @@ class CategoryDataFoundationTest extends TestCase
                 && in_array('auth', $route->gatherMiddleware(), true)
                 && in_array('role:admin,super_admin', $route->gatherMiddleware(), true)
         ));
-        $this->get('/')
-            ->assertOk()
-            ->assertDontSee($category->name_en)
-            ->assertDontSee($category->name_ar);
+        $this->get('/en')->assertOk()->assertSee($category->name_en)->assertDontSee($category->description_en);
+        $this->get('/ar')->assertOk()->assertSee($category->name_ar);
     }
 }

@@ -233,7 +233,7 @@ class PublicHomepageBatchTest extends TestCase
         }
     }
 
-    public function test_fetched_categories_reapply_activity_deletion_and_public_campaign_eligibility(): void
+    public function test_fetched_categories_reapply_activity_and_deletion_independently_of_campaigns(): void
     {
         $records = $this->categories(18);
         $tokens = [];
@@ -255,7 +255,7 @@ class PublicHomepageBatchTest extends TestCase
             $this->assertStringContainsString('limit 9', $queries[0]['query']);
             $this->assertStringNotContainsString('offset', $queries[0]['query']);
             $this->assertStringNotContainsString('select *', $queries[0]['query']);
-            $this->assertSame(array_column(array_slice($records, 12), 'slug'), $this->keys($response->json('html')));
+            $this->assertSame(array_column(array_slice($records, 10), 'slug'), $this->keys($response->json('html')));
             $response->assertJsonPath('has_more', false)->assertJsonPath('next_cursor', null);
             $html = $response->json('html');
             $this->assertStringNotContainsString('<script>', $html);

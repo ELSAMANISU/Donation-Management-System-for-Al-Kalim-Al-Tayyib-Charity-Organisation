@@ -1,9 +1,18 @@
 @php
     $adminShell = request()->routeIs('admin.*') && auth()->user()?->can('viewAny', \App\Models\User::class);
     $adminLocale = app()->getLocale() === 'ar' ? 'ar' : 'en';
+    $profilePage = request()->routeIs('profile.edit');
+    $personalPage = request()->routeIs('dashboard', 'help-applications.index');
+    $accountShell = $profilePage || $personalPage;
+    $pageTitle = match (true) {
+        $profilePage => __('account_profile.title'),
+        request()->routeIs('dashboard') => __('account_profile.dashboard'),
+        request()->routeIs('help-applications.index') => __('account_services.help.title'),
+        default => null,
+    };
 @endphp
 <!DOCTYPE html>
-@if ($adminShell)
+@if ($adminShell || $accountShell)
 <html lang="{{ $adminLocale }}" dir="{{ $adminLocale === 'ar' ? 'rtl' : 'ltr' }}">
 @else
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -13,7 +22,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>{{ $pageTitle ? $pageTitle.' · '.__('account_profile.brand') : config('app.name', 'Laravel') }}</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -21,6 +30,13 @@
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @if ($accountShell)
+            <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap">
+            <link rel="stylesheet" href="{{ asset('css/profile.css') }}">
+        @endif
+        @if ($personalPage)
+            <link rel="stylesheet" href="{{ asset('css/account-services.css') }}">
+        @endif
         @if ($adminShell)
             <link rel="stylesheet" href="{{ asset('css/admin-shell.css') }}">
             <script src="{{ asset('js/admin-shell.js') }}" defer></script>
@@ -30,7 +46,7 @@
         @if ($adminShell)
             @include('layouts.admin-shell')
         @else
-        <div class="min-h-screen bg-gray-100">
+        <div @class(['min-h-screen', 'profile-shell' => $accountShell, 'bg-gray-100' => ! $accountShell])>
             @include('layouts.navigation')
 
             <!-- Page Heading -->

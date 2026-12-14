@@ -112,7 +112,11 @@ class DonationController extends Controller
     public function index(Request $request, string $locale)
     {
         $donations = Donation::query()->where('donor_id', $request->user()->id)
-            ->select(['reference', 'amount', 'currency', 'status', 'created_at'])->orderByDesc('id')->paginate(15);
+            ->select(['reference', 'campaign_id', 'amount', 'currency', 'status', 'created_at'])
+            ->with(['campaign' => fn ($query) => $query->select(['id', 'title_'.$locale])
+                ->whereIn('id', $this->campaigns->visible()->select('id'))])
+            ->orderByDesc('id')
+            ->paginate(15);
 
         return $this->privateResponse(view('donations.index', compact('locale', 'donations')));
     }

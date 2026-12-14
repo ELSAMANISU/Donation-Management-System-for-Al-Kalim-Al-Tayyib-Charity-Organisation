@@ -26,9 +26,11 @@ use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\EnsureCoordinationAccount;
 use App\Http\Middleware\EnsureRequiredPasswordHasBeenChanged;
 use App\Http\Middleware\EnsureSandboxDonationsEnabled;
+use App\Models\HelpApplication;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
@@ -42,8 +44,13 @@ Route::get('/{locale}/categories/{category}/image', CategoryImageController::cla
     ->whereIn('locale', ['ar', 'en'])->where('category', '[a-z0-9]+(?:-[a-z0-9]+)*')->name('categories.image');
 Route::get('/{locale}', HomepageController::class)->whereIn('locale', ['ar', 'en'])->name('home.localized');
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
+Route::get('/dashboard', function (Request $request) {
+    $user = $request->user();
+    $application = $user->can('viewAny', HelpApplication::class)
+        ? HelpApplication::query()->forApplicant($user)->inApplicantTrackingOrder()->first(['status', 'open_slot'])
+        : null;
+
+    return view('dashboard', ['applicationStatus' => $application?->status, 'hasOpenApplication' => $application?->open_slot === true]);
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::get('/admin/reports', ReportController::class)

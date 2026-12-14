@@ -35,7 +35,11 @@
       @empty
         <div class="empty-state" role="status">
           <h2>{{ $mode === 'completed' ? ($locale === 'ar' ? 'لا توجد حملات مكتملة حالياً' : 'No completed campaigns right now') : ($locale === 'ar' ? 'لا توجد حملات نشطة حالياً' : 'No active campaigns right now') }}</h2>
-          <p>{{ $mode === 'completed' ? ($locale === 'ar' ? 'لا توجد حملات مكتملة في هذه الصفحة أو الفئة حالياً.' : 'There are no completed campaigns on this page or in this category right now.') : ($category ? ($locale === 'ar' ? 'لا توجد حملات متاحة للتبرع في هذه الفئة حالياً.' : 'There are no campaigns accepting donations in this category right now.') : ($locale === 'ar' ? 'لم يتم العثور على حملات في هذه الصفحة. يرجى العودة لاحقاً أو تصفح الصفحة الأولى.' : 'No campaigns were found on this page. Please check back later or browse the first page.')) }}</p>
+          @if($category && $cases->total() === 0)
+            <p>{{ $locale === 'ar' ? 'لا توجد حملات متاحة حالياً في هذه الفئة.' : 'No campaigns are currently available in this category.' }}</p>
+          @else
+            <p>{{ $locale === 'ar' ? 'لم يتم العثور على حملات في هذه الصفحة. يرجى العودة لاحقاً أو تصفح الصفحة الأولى.' : 'No campaigns were found on this page. Please check back later or browse the first page.' }}</p>
+          @endif
           @if($category || $cases->currentPage() > 1)<a href="{{ route('cases.index', array_filter(['locale'=>$locale, 'status'=>$mode === 'completed' ? $mode : null])) }}">{{ $locale === 'ar' ? 'عرض جميع الحملات' : 'View all campaigns' }}</a>@endif
         </div>
       @endforelse

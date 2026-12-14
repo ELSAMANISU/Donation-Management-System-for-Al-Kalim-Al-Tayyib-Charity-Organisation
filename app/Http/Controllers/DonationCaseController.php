@@ -45,7 +45,7 @@ class DonationCaseController extends Controller
             $cases->appends(['category' => $category->slug]);
         }
         $categories = Category::query()->active()->select(['id', 'slug', 'name_'.$locale])
-            ->whereIn('id', ($mode === 'completed' ? $public->completed() : $public->acceptingDonations())->select('category_id'))->inDisplayOrder()->get();
+            ->inDisplayOrder()->get();
 
         return view('cases.index', compact('cases', 'category', 'categories', 'locale', 'mode'));
     }

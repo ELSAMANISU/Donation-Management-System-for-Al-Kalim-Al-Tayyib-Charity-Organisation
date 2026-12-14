@@ -1,15 +1,11 @@
 <style>
-  /* A separate, in-flow navigation bar keeps the first viewport useful. */
-  #mainNav { position: relative; background: var(--white); padding: 14px 0; border-bottom: 1px solid var(--mid-gray); }
-  #mainNav .brand-main, #mainNav .nav-link { color: var(--navy) !important; }
-  #mainNav .brand-sub { color: var(--primary-dark); }
-  #mainNav .lang-switcher, #mainNav .btn-user-menu { background: var(--light-gray); border-color: var(--mid-gray); color: var(--navy); }
-  #mainNav .lang-btn { color: var(--navy); }
-  #mainNav .navbar-toggler-icon { filter: none; }
   a:focus-visible, button:focus-visible { outline: 3px solid var(--primary-dark); outline-offset: 4px; }
-  #mainNav .navbar-toggler:focus-visible { outline: 3px solid var(--primary-dark); }
   #heroCarousel { background: var(--navy); }
-  #heroCarousel .carousel-item img { object-position: center 42%; filter: brightness(.72); }
+  #heroCarousel .carousel-item img { object-position: center; filter: brightness(.72); }
+  #heroCarousel .carousel-item:first-child img { object-position: center 42%; }
+  @media (min-width: 992px) {
+    #heroCarousel .hero-content { padding-block-start: 7.5rem; }
+  }
   .hero-overlay { background: linear-gradient(100deg, rgba(13,43,69,.88), rgba(13,43,69,.42) 65%, rgba(13,43,69,.2)); }
   html[dir="rtl"] .hero-overlay { background: linear-gradient(260deg, rgba(13,43,69,.88), rgba(13,43,69,.42) 65%, rgba(13,43,69,.2)); }
   .hero-content { padding: 28px 12% 48px; }
@@ -28,8 +24,13 @@
   .section-title { font-size: clamp(1.5rem, 2.2vw, 2rem); }
   .section-label { letter-spacing: 1.5px; }
   .section-divider { margin-bottom: 12px; }
-  #donationCases .section-intro { margin-bottom: 18px; }
-  .campaigns-directory-action { margin-top: 24px; }
+  #donationCases .section-intro, #impactAreas .section-intro { margin: 0 auto 22px; }
+  #donationCases .section-intro > .text-muted, #impactAreas .section-intro > .text-muted {
+    max-width: 540px;
+    margin: 0 auto;
+    font-size: .9rem;
+  }
+  .campaigns-directory-action { margin-top: 18px; }
   .campaigns-directory-action .btn-details { padding: 12px 26px; font-size: .9rem; }
   #publishedImpact { padding: 42px 0; background: radial-gradient(ellipse at 90% 130%, rgba(99,193,231,.25), transparent 60%), linear-gradient(110deg, var(--navy), var(--navy-light)); color: white; border-block: 1px solid var(--navy-light); }
   .impact-banner-content { display: flex; align-items: center; justify-content: space-between; gap: 30px; }
@@ -82,14 +83,49 @@
   #donationCases .compact-details:focus-visible, #donationCases .case-title a:focus-visible { outline-offset: -2px; }
   /* Content remains visible if animation or any unrelated script fails. */
   .fade-up { opacity: 1; transform: none; }
+  @media (max-width: 1199px) {
+    #impactAreas .homepage-carousel .carousel-next {
+      position: static;
+      transform: none;
+      display: block;
+      margin: 0 auto 16px;
+    }
+  }
+  @media (width > 480px) {
+    #impactAreas .impact-grid {
+      --category-columns: 2;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+    #impactAreas .impact-grid > [data-carousel-item] {
+      flex: 0 0 calc((100% + 20px) / var(--category-columns) - 20px);
+      min-width: 0;
+    }
+  }
+  @media (min-width: 992px) {
+    #impactAreas .impact-grid { --category-columns: 3; }
+  }
   @media (min-width: 1200px) {
-    #donationCases .is-enhanced .case-card { max-width: none; }
-    #donationCases .is-enhanced .cases-row { gap: 20px; }
+    #impactAreas .impact-grid { --category-columns: 4; }
     #impactAreas .impact-tile { aspect-ratio: 4 / 3; }
+    #donationCases .is-enhanced .cases-row {
+      --campaign-columns: 4;
+      width: 100%;
+      justify-content: center;
+      gap: 20px;
+    }
+    #donationCases .is-enhanced .case-card {
+      flex: 0 0 calc((100% + 20px) / var(--campaign-columns) - 20px);
+      width: auto;
+      min-width: 0;
+    }
+    #donationCases .is-enhanced .cases-scroll-wrapper { padding-bottom: 12px; }
   }
   @media (min-width: 1800px) {
     #donationCases > .container { max-width: 1640px; }
-    #donationCases .is-enhanced .cases-row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    #donationCases .is-enhanced .cases-row { --campaign-columns: 5; }
   }
   @media (max-width: 991px) {
     .hero-content { padding-inline: 12%; }

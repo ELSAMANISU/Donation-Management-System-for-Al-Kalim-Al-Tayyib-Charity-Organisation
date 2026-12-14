@@ -29,6 +29,10 @@ class PasswordUpdateTest extends TestCase
             ->assertRedirect('/profile');
 
         $this->assertTrue(Hash::check('new-password', $user->refresh()->password));
+
+        $this->get('/profile')
+            ->assertSee('aria-controls="profile-security" aria-pressed="true"', false)
+            ->assertSee(__('account_profile.password_saved'));
     }
 
     public function test_correct_password_must_be_provided_to_update_password(): void
@@ -47,5 +51,9 @@ class PasswordUpdateTest extends TestCase
         $response
             ->assertSessionHasErrorsIn('updatePassword', 'current_password')
             ->assertRedirect('/profile');
+
+        $this->get('/profile')
+            ->assertSee('aria-controls="profile-security" aria-pressed="true"', false)
+            ->assertSee('aria-invalid="true" aria-describedby="profile-current_password-errors"', false);
     }
 }

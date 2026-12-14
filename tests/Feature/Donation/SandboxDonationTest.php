@@ -565,7 +565,56 @@ class SandboxDonationTest extends TestCase
         $page = $this->get('/en/my-donations')->assertOk();
         $this->assertCount(15, $page->viewData('donations'));
         $this->assertSame(16, $page->viewData('donations')->total());
-        $this->get('/en/my-donations?page=2')->assertOk()->assertViewHas('donations', fn ($items) => $items->count() === 1);
+        $page->assertSee('Showing 1–15 of 16 donations')->assertSee('rel="next"', false);
+        $this->get('/en/my-donations?page=2')->assertOk()
+            ->assertViewHas('donations', fn ($items) => $items->count() === 1)
+            ->assertSee('Showing 16–16 of 16 donations')
+            ->assertSee('rel="prev"', false)
+            ->assertDontSee('rel="next"', false);
+        $this->get('/en/my-donations?page=3')->assertOk()
+            ->assertSee('No donations on this page.')
+            ->assertSee('Back to first page')
+            ->assertDontSee('No donations yet.');
+    }
+
+    public function test_private_history_displays_localized_public_campaign_and_exact_donation_details(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $campaign = $this->campaign(['title_en' => 'History English title', 'title_ar' => 'حملة سجل التبرعات']);
+        $archived = $this->campaign(['title_en' => 'Hidden campaign title']);
+        [$donation] = $this->begin($campaign, '10.25');
+        [$archivedDonation] = $this->begin($archived);
+        $archived->delete();
+
+        $this->get('/en/my-donations')->assertOk()
+            ->assertHeader('Cache-Control', 'no-store, private')
+            ->assertHeader('Referrer-Policy', 'no-referrer')
+            ->assertSeeInOrder([$archivedDonation->reference, $donation->reference])
+            ->assertSee('History English title')
+            ->assertSee('Campaign unavailable')
+            ->assertDontSee('Hidden campaign title')
+            ->assertSee('datetime="'.$donation->created_at->toAtomString().'"', false)
+            ->assertSee('<bdi dir="ltr">10.25</bdi>', false)
+            ->assertSee('Pending')
+            ->assertSee($this->resultUrl($donation, null));
+
+        $this->get('/ar/my-donations')->assertOk()
+            ->assertSee('<html lang="ar" dir="rtl">', false)
+            ->assertSee('حملة سجل التبرعات')
+            ->assertSee('ج.س')
+            ->assertDontSee('History English title')
+            ->assertSee(route('donations.show', ['locale' => 'ar', 'donation' => $donation->reference]));
+    }
+
+    public function test_private_history_empty_state_links_to_campaigns(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $this->get('/en/my-donations')->assertOk()
+            ->assertSee('No donations yet.')
+            ->assertSee('Browse campaigns')
+            ->assertSee(route('cases.index', ['locale' => 'en']))
+            ->assertDontSee('Academic sandbox demonstration only.')
+            ->assertDontSee('class="history-table"', false);
     }
 
     public function test_csrf_and_entry_and_outcome_rate_limits(): void

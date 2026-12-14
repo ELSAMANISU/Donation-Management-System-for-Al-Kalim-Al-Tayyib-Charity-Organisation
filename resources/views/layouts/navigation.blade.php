@@ -6,61 +6,65 @@
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
+                        @if ($accountShell)
+                            <span class="profile-brand">{{ __('account_profile.brand') }}</span>
+                        @else
+                            <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
+                        @endif
                     </a>
                 </div>
 
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        {{ __('Dashboard') }}
+                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" :aria-current="$personalPage && request()->routeIs('dashboard') ? 'page' : null">
+                        {{ $accountShell ? __('account_profile.dashboard') : __('Dashboard') }}
                     </x-nav-link>
                     @can('viewAny', \App\Models\HelpApplication::class)
-                        <x-nav-link :href="route('help-applications.index')" :active="request()->routeIs('help-applications.*')">
-                            My Help Application / <span lang="ar" dir="rtl">طلب المساعدة الخاص بي</span>
+                        <x-nav-link :href="route('help-applications.index')" :active="request()->routeIs('help-applications.*')" :aria-current="$personalPage && request()->routeIs('help-applications.index') ? 'page' : null">
+                            @if ($accountShell) {{ __('account_profile.help') }} @else My Help Application / <span lang="ar" dir="rtl">طلب المساعدة الخاص بي</span> @endif
                         </x-nav-link>
                     @endcan
                     @can('viewAny', \App\Models\User::class)
                         <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
-                            Administration Dashboard / <span lang="ar" dir="rtl">لوحة الإدارة</span>
+                            @if ($accountShell) {{ __('account_profile.admin_dashboard') }} @else Administration Dashboard / <span lang="ar" dir="rtl">لوحة الإدارة</span> @endif
                         </x-nav-link>
                         <x-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
-                            Users / <span lang="ar" dir="rtl">المستخدمون</span>
+                            @if ($accountShell) {{ __('account_profile.users') }} @else Users / <span lang="ar" dir="rtl">المستخدمون</span> @endif
                         </x-nav-link>
                     @endcan
                     @can('reviewPendingAny', \App\Models\HelpApplication::class)
                         <x-nav-link :href="route('admin.help-applications.index')" :active="request()->routeIs('admin.help-applications.index', 'admin.help-applications.show', 'admin.help-applications.start-review')">
-                            Help Applications / <span lang="ar" dir="rtl">طلبات المساعدة</span>
+                            @if ($accountShell) {{ __('account_profile.applications') }} @else Help Applications / <span lang="ar" dir="rtl">طلبات المساعدة</span> @endif
                         </x-nav-link>
                     @endcan
                     @can('reviewInProgressAny', \App\Models\HelpApplication::class)
                         <x-nav-link :href="route('admin.help-applications.in-review.index')" :active="request()->routeIs('admin.help-applications.in-review.*')">
-                            In-review Applications / <span lang="ar" dir="rtl">الطلبات قيد المراجعة</span>
+                            @if ($accountShell) {{ __('account_profile.in_review') }} @else In-review Applications / <span lang="ar" dir="rtl">الطلبات قيد المراجعة</span> @endif
                         </x-nav-link>
                     @endcan
                     @can('viewDecidedAny', \App\Models\HelpApplication::class)
                         <x-nav-link :href="route('admin.help-applications.decided.index')" :active="request()->routeIs('admin.help-applications.decided.*')">
-                            Decided Applications / <span lang="ar" dir="rtl">الطلبات المحسومة</span>
+                            @if ($accountShell) {{ __('account_profile.decided') }} @else Decided Applications / <span lang="ar" dir="rtl">الطلبات المحسومة</span> @endif
                         </x-nav-link>
                     @endcan
                     @can('viewAny', \App\Models\Category::class)
                         <x-nav-link :href="route('admin.categories.index')" :active="request()->routeIs('admin.categories.*')">
-                            Categories / <span lang="ar" dir="rtl">الفئات</span>
+                            @if ($accountShell) {{ __('account_profile.categories') }} @else Categories / <span lang="ar" dir="rtl">الفئات</span> @endif
                         </x-nav-link>
                     @endcan
                     @can('viewAny', \App\Models\Campaign::class)
                         <x-nav-link :href="route('admin.campaigns.index')" :active="request()->routeIs('admin.campaigns.*')">
-                            Campaigns / <span lang="ar" dir="rtl">الحملات</span>
+                            @if ($accountShell) {{ __('account_profile.campaigns') }} @else Campaigns / <span lang="ar" dir="rtl">الحملات</span> @endif
                         </x-nav-link>
                     @endcan
                     @can('viewReports')
                         <x-nav-link :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.*')">
-                            Reports / <span lang="ar" dir="rtl">التقارير</span>
+                            @if ($accountShell) {{ __('account_profile.reports') }} @else Reports / <span lang="ar" dir="rtl">التقارير</span> @endif
                         </x-nav-link>
                     @endcan
                     @can('manageAdministrators', \App\Models\User::class)
                         <x-nav-link :href="route('admin.administrators.index')" :active="request()->routeIs('admin.administrators.*')">
-                            Administrators / <span lang="ar" dir="rtl">المسؤولون</span>
+                            @if ($accountShell) {{ __('account_profile.administrators') }} @else Administrators / <span lang="ar" dir="rtl">المسؤولون</span> @endif
                         </x-nav-link>
                     @endcan
                 </div>
@@ -84,11 +88,11 @@
                     <x-slot name="content">
                         @can('viewAny', \App\Models\HelpApplication::class)
                             <x-dropdown-link :href="route('help-applications.index')">
-                                My Help Application / <span lang="ar" dir="rtl">طلب المساعدة الخاص بي</span>
+                                @if ($accountShell) {{ __('account_profile.help') }} @else My Help Application / <span lang="ar" dir="rtl">طلب المساعدة الخاص بي</span> @endif
                             </x-dropdown-link>
                         @endcan
                         <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
+                            {{ $accountShell ? __('account_profile.title') : __('Profile') }}
                         </x-dropdown-link>
 
                         <!-- Authentication -->
@@ -98,7 +102,7 @@
                             <x-dropdown-link :href="route('logout')"
                                     onclick="event.preventDefault();
                                                 this.closest('form').submit();">
-                                {{ __('Log Out') }}
+                                {{ $accountShell ? __('account_profile.logout') : __('Log Out') }}
                             </x-dropdown-link>
                         </form>
                     </x-slot>
@@ -107,7 +111,7 @@
 
             <!-- Hamburger -->
             <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
+                <button @if ($accountShell) aria-label="{{ __('account_profile.toggle_navigation') }}" x-bind:aria-expanded="open.toString()" @endif @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                         <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -120,55 +124,55 @@
     <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                {{ __('Dashboard') }}
+            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')" :aria-current="$personalPage && request()->routeIs('dashboard') ? 'page' : null">
+                {{ $accountShell ? __('account_profile.dashboard') : __('Dashboard') }}
             </x-responsive-nav-link>
             @can('viewAny', \App\Models\HelpApplication::class)
-                <x-responsive-nav-link :href="route('help-applications.index')" :active="request()->routeIs('help-applications.*')">
-                    My Help Application / <span lang="ar" dir="rtl">طلب المساعدة الخاص بي</span>
+                <x-responsive-nav-link :href="route('help-applications.index')" :active="request()->routeIs('help-applications.*')" :aria-current="$personalPage && request()->routeIs('help-applications.index') ? 'page' : null">
+                    @if ($accountShell) {{ __('account_profile.help') }} @else My Help Application / <span lang="ar" dir="rtl">طلب المساعدة الخاص بي</span> @endif
                 </x-responsive-nav-link>
             @endcan
             @can('viewAny', \App\Models\User::class)
                 <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
-                    Administration Dashboard / <span lang="ar" dir="rtl">لوحة الإدارة</span>
+                    @if ($accountShell) {{ __('account_profile.admin_dashboard') }} @else Administration Dashboard / <span lang="ar" dir="rtl">لوحة الإدارة</span> @endif
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
-                    Users / <span lang="ar" dir="rtl">المستخدمون</span>
+                    @if ($accountShell) {{ __('account_profile.users') }} @else Users / <span lang="ar" dir="rtl">المستخدمون</span> @endif
                 </x-responsive-nav-link>
             @endcan
             @can('reviewPendingAny', \App\Models\HelpApplication::class)
                 <x-responsive-nav-link :href="route('admin.help-applications.index')" :active="request()->routeIs('admin.help-applications.index', 'admin.help-applications.show', 'admin.help-applications.start-review')">
-                    Help Applications / <span lang="ar" dir="rtl">طلبات المساعدة</span>
+                    @if ($accountShell) {{ __('account_profile.applications') }} @else Help Applications / <span lang="ar" dir="rtl">طلبات المساعدة</span> @endif
                 </x-responsive-nav-link>
             @endcan
             @can('reviewInProgressAny', \App\Models\HelpApplication::class)
                 <x-responsive-nav-link :href="route('admin.help-applications.in-review.index')" :active="request()->routeIs('admin.help-applications.in-review.*')">
-                    In-review Applications / <span lang="ar" dir="rtl">الطلبات قيد المراجعة</span>
+                    @if ($accountShell) {{ __('account_profile.in_review') }} @else In-review Applications / <span lang="ar" dir="rtl">الطلبات قيد المراجعة</span> @endif
                 </x-responsive-nav-link>
             @endcan
             @can('viewDecidedAny', \App\Models\HelpApplication::class)
                 <x-responsive-nav-link :href="route('admin.help-applications.decided.index')" :active="request()->routeIs('admin.help-applications.decided.*')">
-                    Decided Applications / <span lang="ar" dir="rtl">الطلبات المحسومة</span>
+                    @if ($accountShell) {{ __('account_profile.decided') }} @else Decided Applications / <span lang="ar" dir="rtl">الطلبات المحسومة</span> @endif
                 </x-responsive-nav-link>
             @endcan
             @can('viewAny', \App\Models\Category::class)
                 <x-responsive-nav-link :href="route('admin.categories.index')" :active="request()->routeIs('admin.categories.*')">
-                    Categories / <span lang="ar" dir="rtl">الفئات</span>
+                    @if ($accountShell) {{ __('account_profile.categories') }} @else Categories / <span lang="ar" dir="rtl">الفئات</span> @endif
                 </x-responsive-nav-link>
             @endcan
             @can('viewAny', \App\Models\Campaign::class)
                 <x-responsive-nav-link :href="route('admin.campaigns.index')" :active="request()->routeIs('admin.campaigns.*')">
-                    Campaigns / <span lang="ar" dir="rtl">الحملات</span>
+                    @if ($accountShell) {{ __('account_profile.campaigns') }} @else Campaigns / <span lang="ar" dir="rtl">الحملات</span> @endif
                 </x-responsive-nav-link>
             @endcan
             @can('viewReports')
                 <x-responsive-nav-link :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.*')">
-                    Reports / <span lang="ar" dir="rtl">التقارير</span>
+                    @if ($accountShell) {{ __('account_profile.reports') }} @else Reports / <span lang="ar" dir="rtl">التقارير</span> @endif
                 </x-responsive-nav-link>
             @endcan
             @can('manageAdministrators', \App\Models\User::class)
                 <x-responsive-nav-link :href="route('admin.administrators.index')" :active="request()->routeIs('admin.administrators.*')">
-                    Administrators / <span lang="ar" dir="rtl">المسؤولون</span>
+                    @if ($accountShell) {{ __('account_profile.administrators') }} @else Administrators / <span lang="ar" dir="rtl">المسؤولون</span> @endif
                 </x-responsive-nav-link>
             @endcan
         </div>
@@ -183,11 +187,11 @@
             <div class="mt-3 space-y-1">
                 @can('viewAny', \App\Models\HelpApplication::class)
                     <x-responsive-nav-link :href="route('help-applications.index')">
-                        My Help Application / <span lang="ar" dir="rtl">طلب المساعدة الخاص بي</span>
+                        @if ($accountShell) {{ __('account_profile.help') }} @else My Help Application / <span lang="ar" dir="rtl">طلب المساعدة الخاص بي</span> @endif
                     </x-responsive-nav-link>
                 @endcan
                 <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('Profile') }}
+                    {{ $accountShell ? __('account_profile.title') : __('Profile') }}
                 </x-responsive-nav-link>
 
                 <!-- Authentication -->
@@ -197,7 +201,7 @@
                     <x-responsive-nav-link :href="route('logout')"
                             onclick="event.preventDefault();
                                         this.closest('form').submit();">
-                        {{ __('Log Out') }}
+                        {{ $accountShell ? __('account_profile.logout') : __('Log Out') }}
                     </x-responsive-nav-link>
                 </form>
             </div>

@@ -18,7 +18,6 @@ class PublicHomepageBatchQuery
 
         return Category::query()->active()
             ->select(array_unique(['id', 'slug', 'name_'.$locale, 'name_en', 'display_order']))
-            ->whereIn('id', $this->campaigns->visible()->select('category_id'))
             ->inDisplayOrder()->cursorPaginate(8, ['*'], 'cursor', $cursor ?? '');
     }
 

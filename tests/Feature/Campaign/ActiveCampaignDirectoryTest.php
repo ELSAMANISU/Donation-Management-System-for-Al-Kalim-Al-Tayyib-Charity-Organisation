@@ -95,7 +95,7 @@ class ActiveCampaignDirectoryTest extends TestCase
             'summary_en' => 'English summary', 'summary_ar' => 'ملخص عربي',
             'target_amount' => '123.45', 'raised_amount' => '23.45', 'story_en' => 'PRIVATE_DIRECTORY_STORY',
             'image_path' => 'PRIVATE_IMAGE_PATH', 'pause_reason' => 'PRIVATE_INTERNAL_NOTE']);
-        Category::factory()->create(['name_en' => 'Unused category']);
+        $emptyCategory = Category::factory()->create(['name_en' => 'Unused category']);
         $completedCategory = Category::factory()->create(['name_en' => 'Completed only']);
         Campaign::factory()->completed()->create(['category_id' => $completedCategory->id]);
         foreach (['en', 'ar'] as $locale) {
@@ -113,7 +113,7 @@ class ActiveCampaignDirectoryTest extends TestCase
                 ->assertSee('class="details-link" href="'.route('donations.create', ['locale' => $locale, 'campaign' => $case->slug]).'"', false)
                 ->assertSee(route('cases.image', ['locale' => $locale, 'campaign' => $case->slug]))
                 ->assertSee('this.onerror=null; this.hidden=true;', false)
-                ->assertDontSee('Sandbox')->assertDontSee('تجريبية')->assertDontSee('Unused category')->assertDontSee('Completed only')
+                ->assertDontSee('Sandbox')->assertDontSee('تجريبية')->assertSee($emptyCategory->{'name_'.$locale})->assertSee($completedCategory->{'name_'.$locale})
                 ->assertDontSee('PRIVATE_')->assertDontSee($application->reference)->assertDontSee('name="amount"', false);
             $campaignQueries = array_filter($queries, fn ($query) => str_contains($query['query'], 'campaigns'));
             foreach ($campaignQueries as $query) {
@@ -143,7 +143,7 @@ class ActiveCampaignDirectoryTest extends TestCase
         foreach (['en', 'ar'] as $locale) {
             $this->get('/'.$locale.'/cases')->assertOk()->assertSee($locale === 'ar' ? 'لا توجد حملات نشطة حالياً' : 'No active campaigns right now');
             $this->get('/'.$locale.'/cases?category='.$category->slug)->assertOk()
-                ->assertSee($locale === 'ar' ? 'لا توجد حملات متاحة للتبرع في هذه الفئة حالياً.' : 'There are no campaigns accepting donations in this category right now.');
+                ->assertSee($locale === 'ar' ? 'لا توجد حملات متاحة حالياً في هذه الفئة.' : 'No campaigns are currently available in this category.');
         }
     }
 }

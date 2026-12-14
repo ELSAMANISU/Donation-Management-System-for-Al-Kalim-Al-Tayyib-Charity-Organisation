@@ -62,7 +62,7 @@ class CompletedCampaignBrowsingTest extends TestCase
                 ->assertSee('lang="'.$locale.'" dir="'.($locale === 'ar' ? 'rtl' : 'ltr').'"', false)
                 ->assertSee($locale === 'ar' ? 'الحملات المكتملة' : 'Completed campaigns');
             $this->assertSame([$completed->id], $response->viewData('cases')->pluck('id')->all());
-            $this->assertSame([$category->id], $response->viewData('categories')->pluck('id')->all());
+            $this->assertContains($category->id, $response->viewData('categories')->pluck('id')->all());
             $this->assertSame([$active->id], $this->get('/'.$locale.'/cases?status=active')->assertOk()->viewData('cases')->pluck('id')->all());
             foreach (['status[]=completed', 'status=unknown', 'status=Completed', 'status=', 'status=%20completed', 'status=completed&category[]=x', 'status=completed&category=absent'] as $invalid) {
                 $this->get('/'.$locale.'/cases?'.$invalid)->assertNotFound();

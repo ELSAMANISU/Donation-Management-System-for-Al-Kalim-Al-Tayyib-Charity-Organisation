@@ -166,6 +166,16 @@ class HelpApplication extends Model
         ));
     }
 
+    /** Prefer the open application, then the most recently changed terminal application. */
+    public function scopeInApplicantTrackingOrder(Builder $query): void
+    {
+        $query->where(fn (Builder $application) => $application->where('open_slot', true)
+            ->orWhere(fn (Builder $history) => $history->terminal()))
+            ->orderByDesc('open_slot')
+            ->latest('status_changed_at')
+            ->latest('id');
+    }
+
     /** @param Builder<HelpApplication> $query */
     public function scopeForApplicant(Builder $query, User|int $applicant): void
     {

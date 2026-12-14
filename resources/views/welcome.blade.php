@@ -28,7 +28,7 @@
     :root {
       --primary:       #63C1E7;
       --primary-dark:  #3a9dc7;
-      --accent:        #F27C31;
+      --accent:        #F4773F;
       --accent-dark:   #d4611a;
       --navy:          #0d2b45;
       --navy-light:    #163d60;
@@ -68,300 +68,12 @@
     body * { transition: font-family 0.2s; }
 
     /* ╔══════════════════════════════════════╗
-       ║           LANGUAGE SWITCHER          ║
-       ╚══════════════════════════════════════╝ */
-    .lang-switcher {
-      display: flex;
-      align-items: center;
-      background: rgba(255,255,255,0.12);
-      border-radius: 100px;
-      padding: 3px;
-      border: 1px solid rgba(255,255,255,0.25);
-      backdrop-filter: blur(6px);
-      transition: background 0.4s;
-      gap: 2px;
-    }
-    #mainNav.scrolled .lang-switcher {
-      background: rgba(13,43,69,0.08);
-      border-color: var(--mid-gray);
-    }
-    .lang-btn {
-      background: transparent;
-      border: none;
-      color: rgba(255,255,255,0.75);
-      font-family: var(--font-main);
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 5px 13px;
-      border-radius: 100px;
-      cursor: pointer;
-      transition: all 0.25s;
-      letter-spacing: 0.5px;
-    }
-    #mainNav.scrolled .lang-btn { color: var(--text-muted); }
-    .lang-btn.active {
-      background: var(--accent);
-      color: var(--white) !important;
-      box-shadow: 0 2px 10px rgba(242,124,49,0.4);
-    }
-
-    /* ╔══════════════════════════════════════╗
-       ║              NAVBAR                  ║
-       ╚══════════════════════════════════════╝ */
-    #mainNav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 1050;
-      transition: background 0.4s ease, box-shadow 0.4s ease, padding 0.4s ease;
-      padding: 16px 0;
-    }
-    #mainNav.scrolled {
-      background: rgba(255,255,255,0.97) !important;
-      box-shadow: 0 2px 28px rgba(0,0,0,0.08);
-      padding: 10px 0;
-    }
-    .navbar-brand { max-width: min(42vw, 250px); white-space: normal; }
-    .navbar-brand .brand-main {
-      font-family: var(--font-display);
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--white);
-      line-height: 1.2;
-      transition: color 0.4s;
-      display: block;
-    }
-    .navbar-brand .brand-sub {
-      font-size: 0.65rem;
-      color: var(--primary);
-      display: block;
-      letter-spacing: 1.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-    }
-    #mainNav.scrolled .brand-main { color: var(--navy); }
-    #mainNav .nav-link {
-      color: rgba(255,255,255,0.9) !important;
-      font-weight: 600;
-      font-size: 0.88rem;
-      padding: 6px 13px !important;
-      border-radius: 7px;
-      transition: all 0.25s;
-    }
-    #mainNav.scrolled .nav-link { color: var(--navy) !important; }
-    #mainNav .nav-link:hover {
-      color: var(--accent) !important;
-      background: rgba(242,124,49,0.08);
-    }
-    .btn-donate-nav {
-      background: var(--accent) !important;
-      color: var(--white) !important;
-      border-radius: 9px;
-      padding: 8px 22px !important;
-      font-weight: 700;
-      font-size: 0.88rem;
-      box-shadow: 0 4px 18px rgba(242,124,49,0.38);
-      transition: all 0.25s !important;
-    }
-    .btn-donate-nav:hover {
-      background: var(--accent-dark) !important;
-      transform: translateY(-2px);
-      box-shadow: 0 7px 24px rgba(242,124,49,0.48) !important;
-    }
-    #mainNav .navbar-toggler { border: none; outline: none; box-shadow: none; }
-    #mainNav .navbar-toggler-icon { filter: invert(1) brightness(2); }
-    #mainNav.scrolled .navbar-toggler-icon { filter: none; }
-
-    /* ╔══════════════════════════════════════╗
-       ║          USER AUTH MENU              ║
-       ╚══════════════════════════════════════╝ */
-    .btn-user-menu {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(255,255,255,0.25);
-      border-radius: 100px;
-      padding: 6px 14px 6px 6px;
-      color: var(--white);
-      font-family: var(--font-main);
-      font-weight: 600;
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: all 0.25s;
-      backdrop-filter: blur(6px);
-    }
-    #mainNav.scrolled .btn-user-menu {
-      background: rgba(13,43,69,0.08);
-      border-color: var(--mid-gray);
-      color: var(--navy);
-    }
-    .btn-user-menu:hover {
-      background: rgba(242,124,49,0.15);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-    .btn-user-menu .user-avatar {
-      width: 30px;
-      height: 30px;
-      background: var(--accent);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--white);
-      flex-shrink: 0;
-    }
-    .btn-user-menu .user-name-label {
-      max-width: 110px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .btn-user-menu .hamburger-lines {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      margin-left: 4px;
-    }
-    .btn-user-menu .hamburger-lines span {
-      display: block;
-      width: 16px;
-      height: 2px;
-      background: currentColor;
-      border-radius: 2px;
-    }
-
-    /* ╔══════════════════════════════════════╗
-       ║         SLIDE-OUT SIDEBAR            ║
-       ╚══════════════════════════════════════╝ */
-    #userSidebar {
-      width: 290px;
-      background: var(--navy);
-      border-right: none;
-      z-index: 1055;
-    }
-    html[dir="rtl"] #userSidebar {
-      border-left: none;
-    }
-    .sidebar-header {
-      background: var(--navy-light);
-      padding: 28px 22px 22px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      position: relative;
-    }
-    .sidebar-avatar {
-      width: 54px;
-      height: 54px;
-      background: var(--accent);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.4rem;
-      font-weight: 700;
-      color: var(--white);
-      margin-bottom: 12px;
-    }
-    .sidebar-user-name {
-      font-family: var(--font-main);
-      font-weight: 700;
-      font-size: 1rem;
-      color: var(--white);
-      margin-bottom: 3px;
-      line-height: 1.3;
-    }
-    .sidebar-user-email {
-      font-size: 0.76rem;
-      color: rgba(255,255,255,0.45);
-      font-family: var(--font-main);
-      word-break: break-all;
-    }
-    .sidebar-close-btn {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      background: rgba(255,255,255,0.1);
-      border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 50%;
-      width: 30px;
-      height: 30px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: rgba(255,255,255,0.7);
-      font-size: 0.75rem;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    html[dir="rtl"] .sidebar-close-btn { right: auto; left: 14px; }
-    .sidebar-close-btn:hover {
-      background: rgba(242,124,49,0.25);
-      border-color: var(--accent);
-      color: var(--white);
-    }
-    .sidebar-nav-list {
-      list-style: none;
-      padding: 10px 0;
-      margin: 0;
-    }
-    .sidebar-nav-list li a {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 14px 24px;
-      color: rgba(255,255,255,0.78);
-      font-family: var(--font-main);
-      font-weight: 600;
-      font-size: 0.92rem;
-      transition: all 0.2s;
-      border-left: 3px solid transparent;
-      text-decoration: none;
-    }
-    html[dir="rtl"] .sidebar-nav-list li a {
-      border-left: none;
-      border-right: 3px solid transparent;
-    }
-    .sidebar-nav-list li a:hover {
-      background: rgba(99,193,231,0.1);
-      color: var(--primary);
-      border-left-color: var(--primary);
-    }
-    html[dir="rtl"] .sidebar-nav-list li a:hover {
-      border-left-color: transparent;
-      border-right-color: var(--primary);
-    }
-    .sidebar-nav-list li a i {
-      width: 20px;
-      text-align: center;
-      font-size: 0.95rem;
-      opacity: 0.85;
-      flex-shrink: 0;
-    }
-    .sidebar-divider {
-      border: none;
-      border-top: 1px solid rgba(255,255,255,0.1);
-      margin: 6px 20px;
-    }
-    .sidebar-logout-item a {
-      color: rgba(242,124,49,0.85) !important;
-    }
-    .sidebar-logout-item a:hover {
-      background: rgba(242,124,49,0.1) !important;
-      color: var(--accent) !important;
-      border-left-color: var(--accent) !important;
-    }
-    html[dir="rtl"] .sidebar-logout-item a:hover {
-      border-right-color: var(--accent) !important;
-    }
-
-    /* ╔══════════════════════════════════════╗
        ║            HERO SLIDER               ║
        ╚══════════════════════════════════════╝ */
-    #heroCarousel { height: clamp(360px, 44vh, 480px); }
-    #heroCarousel .carousel-item {
-      height: clamp(360px, 44vh, 480px);
+    #heroCarousel { --hero-height: clamp(360px, 44vh, 480px); }
+    #heroCarousel, #heroCarousel .carousel-item { height: var(--hero-height); }
+    @media (min-width: 992px) {
+      #heroCarousel { --hero-height: max(580px, 100vh); }
     }
     #heroCarousel .carousel-item img {
       width: 100%; height: 100%;
@@ -500,7 +212,7 @@
     .cases-scroll-wrapper::-webkit-scrollbar-thumb {
       background: var(--primary); border-radius: 4px;
     }
-    .cases-row { display: flex; gap: 22px; width: max-content; }
+    .cases-row { display: flex; gap: 22px; width: max-content; margin-inline: auto; }
 
     .case-card {
       background: var(--white);
@@ -636,6 +348,8 @@
       cursor: pointer;
       box-shadow: 0 4px 22px rgba(0,0,0,0.1);
     }
+    .impact-tile > a { position: absolute; inset: 0; }
+    .impact-tile > a { position: absolute; inset: 0; }
     .impact-tile img {
       width: 100%; height: 100%;
       object-fit: cover;
@@ -861,7 +575,6 @@
        ║           RESPONSIVE                 ║
        ╚══════════════════════════════════════╝ */
     @media (max-width: 767px) {
-      .impact-grid { grid-template-columns: 1fr 1fr; }
       .footer-bottom { flex-direction: column; text-align: center; }
       .footer-about { max-width: 100%; }
       .footer-heading::after { display: none; }
@@ -889,13 +602,11 @@
     #donationCases .homepage-carousel-position { text-align: center; font-size: 0.8rem; color: var(--text-muted); margin: 8px 0 0; }
     @media (min-width: 1200px) {
       #impactAreas .has-controls, #donationCases .has-controls { padding-inline: 48px; }
-      #impactAreas .is-enhanced .impact-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      #donationCases .is-enhanced .cases-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
-      #donationCases .is-enhanced .case-card { width: 100%; max-width: 295px; min-width: 0; }
       #donationCases .is-enhanced .case-body { overflow-wrap: anywhere; }
     }
   </style>
   @include('homepage.layout-styles')
+  <link rel="stylesheet" href="{{ asset('css/public-navigation.css') }}">
   <noscript><style>#impactAreas .fade-up, #donationCases .fade-up { opacity: 1; transform: none; }</style></noscript>
 </head>
 
@@ -904,79 +615,7 @@
 <!-- ═══════════════════════════════════════
      SECTION: NAVBAR
 ═══════════════════════════════════════ -->
-<nav id="mainNav" class="navbar navbar-expand-lg">
-  <div class="container">
-
-    <!-- Brand -->
-    <a class="navbar-brand" href="{{ route('home.localized', ['locale' => $locale]) }}">
-      <span class="brand-main" data-en="Al-Kalim Al-Tayyib Donation Platform" data-ar="جمعية الكلم الطيب الخيرية">{{ $locale === 'ar' ? 'جمعية الكلم الطيب الخيرية' : 'Al-Kalim Al-Tayyib Donation Platform' }}</span>
-      <span class="brand-sub" data-en="For Good &amp; Giving" data-ar="للخير والعطاء">{{ $locale === 'ar' ? 'للخير والعطاء' : 'For Good & Giving' }}</span>
-    </a>
-
-    <!-- Toggler -->
-    <button class="navbar-toggler" type="button"
-            data-bs-toggle="collapse" data-bs-target="#navMain" aria-controls="navMain" aria-expanded="false" aria-label="{{ $locale === 'ar' ? 'قائمة التنقل' : 'Toggle navigation' }}">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-
-    <!-- Nav Links -->
-    <div class="collapse navbar-collapse" id="navMain">
-      <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-1">
-        <li class="nav-item">
-          <a class="nav-link" href="{{ route('home.localized', ['locale' => $locale]) }}"
-             data-en="Home" data-ar="الرئيسية">{{ $locale === 'ar' ? 'الرئيسية' : 'Home' }}</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="#donationCases"
-             data-en="Donation Cases" data-ar="حالات التبرع">{{ $locale === 'ar' ? 'حالات التبرع' : 'Donation Cases' }}</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="#services"
-             data-en="How the Platform Works" data-ar="كيف تعمل المنصة؟">{{ $locale === 'ar' ? 'كيف تعمل المنصة؟' : 'How the Platform Works' }}</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="#impactAreas"
-             data-en="Campaign categories" data-ar="فئات الحملات">{{ $locale === 'ar' ? 'فئات الحملات' : 'Campaign categories' }}</a>
-        </li>
-        @guest
-        <li class="nav-item">
-          <a class="nav-link" href="{{ route('login') }}"
-             data-en="Login" data-ar="تسجيل الدخول">{{ $locale === 'ar' ? 'تسجيل الدخول' : 'Login' }}</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="{{ route('register') }}"
-             data-en="Register" data-ar="إنشاء حساب">{{ $locale === 'ar' ? 'إنشاء حساب' : 'Register' }}</a>
-        </li>
-        @endguest
-      </ul>
-
-      <!-- Right Controls -->
-      <div class="d-flex align-items-center gap-3 mt-3 mt-lg-0">
-        <!-- Language Switcher -->
-        <div class="lang-switcher">
-          <button class="lang-btn active" id="btnEN" onclick="setLang('en')">EN</button>
-          <button class="lang-btn" id="btnAR" onclick="setLang('ar')">عر</button>
-        </div>
-        @auth
-        <!-- Authenticated User Menu Trigger -->
-        <button class="btn-user-menu" type="button"
-                data-bs-toggle="offcanvas" data-bs-target="#userSidebar"
-                aria-controls="userSidebar">
-          <span class="user-avatar">{{ strtoupper(mb_substr(Auth::user()->name, 0, 1)) }}</span>
-          <span class="user-name-label">{{ Auth::user()->name }}</span>
-          <span class="hamburger-lines">
-            <span></span><span></span><span></span>
-          </span>
-        </button>
-        @endauth
-        <!-- Donate Button -->
-        <a href="#donationCases"
-           class="nav-link btn-donate-nav"
-           data-en="Donate Now ♥" data-ar="تبرع الآن ♥">Donate Now ♥</a>
-      </div>
-    </div>
-  </div>
-</nav>
+@include('homepage.navigation', ['overHero' => true])
 
 @auth
 <!-- ═══════════════════════════════════════
@@ -988,29 +627,29 @@
     <div class="sidebar-avatar">{{ strtoupper(mb_substr(Auth::user()->name, 0, 1)) }}</div>
     <div class="sidebar-user-name" id="userSidebarLabel">{{ Auth::user()->name }}</div>
     <div class="sidebar-user-email">{{ Auth::user()->email }}</div>
-    <button type="button" class="sidebar-close-btn" data-bs-dismiss="offcanvas" aria-label="Close">
-      <i class="fas fa-times"></i>
+    <button type="button" class="sidebar-close-btn" data-bs-dismiss="offcanvas" aria-label="{{ $locale === 'ar' ? 'إغلاق' : 'Close' }}">
+      @include('homepage.navigation-icon', ['icon' => 'close'])
     </button>
   </div>
 
   <!-- Sidebar Navigation -->
   <ul class="sidebar-nav-list">
     <li>
-      <a href="{{ route('donations.index', ['locale'=>$locale]) }}"><i class="fa-solid fa-heart"></i><span data-en="My Donations" data-ar="تبرعاتي">My Donations</span>
+      <a href="{{ route('donations.index', ['locale'=>$locale]) }}">@include('homepage.navigation-icon', ['icon' => 'hand-heart'])<span data-en="My Donations" data-ar="تبرعاتي">{{ $locale === 'ar' ? 'تبرعاتي' : 'My Donations' }}</span>
       </a>
     </li>
     @can('viewAny', \App\Models\HelpApplication::class)
     <li>
       <a href="{{ route('help-applications.index') }}">
-        <i class="fas fa-paper-plane"></i>
-        <span data-en="My Help Application" data-ar="طلب المساعدة الخاص بي">My Help Application</span>
+        @include('homepage.navigation-icon', ['icon' => 'document'])
+        <span data-en="My Help Application" data-ar="طلب المساعدة الخاص بي">{{ $locale === 'ar' ? 'طلب المساعدة الخاص بي' : 'My Help Application' }}</span>
       </a>
     </li>
     @endcan
     <li>
       <a href="{{ route('profile.edit') }}">
-        <i class="fas fa-user-circle"></i>
-        <span data-en="Profile" data-ar="الملف الشخصي">Profile</span>
+        @include('homepage.navigation-icon', ['icon' => 'circle-user'])
+        <span data-en="Profile" data-ar="الملف الشخصي">{{ $locale === 'ar' ? 'الملف الشخصي' : 'Profile' }}</span>
       </a>
     </li>
     <li><hr class="sidebar-divider"></li>
@@ -1019,8 +658,8 @@
         @csrf
         <a href="{{ route('logout') }}"
            onclick="event.preventDefault(); document.getElementById('sidebar-logout-form').submit();">
-          <i class="fas fa-sign-out-alt"></i>
-          <span data-en="Logout" data-ar="تسجيل الخروج">Logout</span>
+          @include('homepage.navigation-icon', ['icon' => 'log-out'])
+          <span data-en="Logout" data-ar="تسجيل الخروج">{{ $locale === 'ar' ? 'تسجيل الخروج' : 'Logout' }}</span>
         </a>
       </form>
     </li>
@@ -1110,7 +749,6 @@
           data-ar="حالات التبرع">{{ $locale === 'ar' ? 'حالات التبرع' : 'Donation Cases' }}</h2>
       <div class="section-divider"></div>
       <p class="text-muted"
-         style="max-width:540px;margin:0 auto;font-size:0.9rem;"
          data-en="View published campaign information and progress before making a simulated donation."
          data-ar="استعرض معلومات الحملات المنشورة وتقدمها قبل تقديم تبرع تجريبي.">
         {{ $locale === 'ar' ? 'استعرض معلومات الحملات المنشورة وتقدمها قبل تقديم تبرع تجريبي.' : 'View published campaign information and progress before making a simulated donation.' }}
@@ -1391,5 +1029,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <script src="{{ asset('js/homepage-carousels.js') }}" defer></script>
 <script src="{{ asset('js/homepage-hero.js') }}" defer></script>
+<script src="{{ asset('js/public-navigation.js') }}" defer></script>
 </body>
 </html>

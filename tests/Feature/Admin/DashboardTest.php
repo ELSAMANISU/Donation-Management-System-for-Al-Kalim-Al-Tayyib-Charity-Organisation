@@ -130,8 +130,16 @@ class DashboardTest extends TestCase
             ->get('/dashboard')
             ->assertOk()
             ->assertSee('Administration Dashboard')
-            ->assertSee('لوحة الإدارة')
+            ->assertDontSee('لوحة الإدارة')
             ->assertDontSee('data-admin-shell', false);
+
+        app()->setLocale('ar');
+        $this->get('/dashboard')
+            ->assertOk()
+            ->assertSee('لوحة الإدارة')
+            ->assertDontSee('Administration Dashboard')
+            ->assertDontSee('data-admin-shell', false);
+        app()->setLocale('en');
 
         $this->actingAs($user)
             ->get('/dashboard')

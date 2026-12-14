@@ -28,6 +28,40 @@ class HomepageContentTest extends TestCase
         return new DOMXPath($dom);
     }
 
+    public function test_public_header_preserves_localized_destinations_and_account_controls(): void
+    {
+        foreach (['en' => ['How It Works', 'Categories'], 'ar' => ['آلية العمل', 'الفئات']] as $locale => $labels) {
+            $page = $this->get(route('home.localized', $locale))->assertOk();
+            $dom = $this->dom($page->getContent());
+            $nav = '//*[@id="mainNav"]';
+            $links = $dom->query($nav.'//ul//a');
+            $this->assertSame([route('home.localized', $locale), '#donationCases', '#services', '#impactAreas'],
+                array_map(fn ($link) => $link->getAttribute('href'), iterator_to_array($links)));
+            $this->assertSame($labels, [trim($links->item(2)->textContent), trim($links->item(3)->textContent)]);
+            $this->assertCount(0, $dom->query($nav.'//a//svg'));
+            $this->assertCount(1, $dom->query($nav.'//span[@class="public-nav-indicator"][@aria-hidden="true"]'));
+
+            $actions = $dom->query($nav.'//div[@class="public-nav-actions"]/a');
+            $this->assertSame([route('login'), route('register'), '#donationCases'],
+                array_map(fn ($link) => $link->getAttribute('href'), iterator_to_array($actions)));
+            $this->assertCount(0, $dom->query('//*[@id="userSidebar"]'));
+            $this->assertSame('btn'.strtoupper($locale), $dom->query($nav.'//button[@aria-pressed="true"]')->item(0)->getAttribute('id'));
+            $this->assertSame("setLang('$locale')", $dom->query($nav.'//button[@aria-pressed="true"]')->item(0)->getAttribute('onclick'));
+        }
+
+        $user = User::factory()->user()->create();
+        $dom = $this->dom($this->actingAs($user)->get('/ar')->assertOk()->getContent());
+        $this->assertCount(1, $dom->query('//*[@id="mainNav"]//button[@data-bs-toggle="offcanvas"][@data-bs-target="#userSidebar"]'));
+        $this->assertCount(1, $dom->query('//*[@id="mainNav"]//div[@class="public-nav-actions"]/a'));
+        $sidebar = $dom->query('//*[@id="userSidebar"]//a');
+        $this->assertSame([route('donations.index', 'ar'), route('help-applications.index'), route('profile.edit'), route('logout')],
+            array_map(fn ($link) => $link->getAttribute('href'), iterator_to_array($sidebar)));
+        $form = $dom->query('//*[@id="sidebar-logout-form"]')->item(0);
+        $this->assertSame('POST', $form->getAttribute('method'));
+        $this->assertSame(route('logout'), $form->getAttribute('action'));
+        $this->assertCount(1, $dom->query('.//input[@name="_token"]', $form));
+    }
+
     public function test_approved_localized_content_and_existing_visual_classes(): void
     {
         $copy = [
@@ -50,7 +84,7 @@ class HomepageContentTest extends TestCase
             foreach (['hero-overlay', 'hero-content', 'service-icon', 'service-title', 'service-desc', 'section-divider', 'fade-up', 'footer-about'] as $class) {
                 $response->assertSee($class);
             }
-            $response->assertSee('--primary:       #63C1E7', false)->assertSee('--accent:        #F27C31', false)->assertSee('--navy:          #0d2b45', false);
+            $response->assertSee('--primary:       #63C1E7', false)->assertSee('--accent:        #F4773F', false)->assertSee('--navy:          #0d2b45', false);
             $response->assertSee('photo-1488521787991-ed7bbaae773c')->assertSee('photo-1542810634-71277d95dcbb')->assertSee('photo-1509099836639-18ba1795216d');
             $response->assertSee("window.location.assign('/' + lang)", false)->assertSee('bootstrap.rtl.min.css');
         }
@@ -76,8 +110,8 @@ class HomepageContentTest extends TestCase
             $this->assertCount(1, $dom->query('//*[@id="heroCarousel"]//button[@data-hero-playback and @aria-controls="heroCarousel"]'));
             $this->assertCount(3, $dom->query('//*[@id="heroCarousel"]//img[@alt]'));
             $this->assertCount(0, $dom->query('//*[@id="heroCarousel"][@data-bs-ride] | //a[contains(@href,"/admin")] | //*[@id="quranSep"]'));
-            $response->assertSee('clamp(360px, 44vh, 480px)', false)->assertSee('@media (prefers-reduced-motion: reduce)', false)
-                ->assertSee('data-wide-page-size="5"', false)->assertDontSee('100vh', false);
+            $response->assertSee('clamp(360px, 44vh, 480px)', false)->assertSee('max(580px, 100vh)', false)->assertSee('@media (prefers-reduced-motion: reduce)', false)
+                ->assertSee('data-wide-page-size="5"', false)->assertSee('object-fit: cover;', false);
         }
     }
 
@@ -197,9 +231,12 @@ class HomepageContentTest extends TestCase
         $food->forceFill(['is_active' => false])->save();
         $check([$medical->slug]);
         $food->forceFill(['is_active' => true])->save();
-        $foodCampaign->forceFill(['status' => 'paused'])->save();
-        $check([$medical->slug]);
-        $foodCampaign->forceFill(['status' => 'active'])->save();
+        $foodCampaign->forceFill(['expires_at' => now()->subDay()])->save();
+        $check([$food->slug, $medical->slug]);
+        $foodCampaign->forceFill(['status' => 'completed'])->save();
+        $check([$food->slug, $medical->slug]);
+        $foodCampaign->delete();
+        $check([$food->slug, $medical->slug]);
         $food->delete();
         $check([$medical->slug]);
         $food->restore();
@@ -218,11 +255,8 @@ class HomepageContentTest extends TestCase
         usort($eligible, fn ($a, $b) => ($a->display_order <=> $b->display_order) ?: strcmp($a->name_en, $b->name_en) ?: ($a->id <=> $b->id));
         $inactive = Category::factory()->inactive()->create();
         $deleted = Category::factory()->trashed()->create();
-        $draftOnly = Category::factory()->create();
-        $empty = Category::factory()->create();
         Campaign::factory()->active()->create(['category_id' => $inactive->id]);
         Campaign::factory()->active()->create(['category_id' => $deleted->id]);
-        Campaign::factory()->create(['category_id' => $draftOnly->id, 'status' => 'draft']);
         foreach (['en', 'ar'] as $locale) {
             $response = $this->get('/'.$locale)->assertOk();
             $expected = array_slice(array_column($eligible, 'slug'), 0, 8);
@@ -243,7 +277,7 @@ class HomepageContentTest extends TestCase
                 $groups[intdiv($index, 8)][] = $expected[$index];
             }
             $this->assertSame(array_chunk($expected, 8), $groups);
-            foreach ([$inactive, $deleted, $draftOnly, $empty] as $hidden) {
+            foreach ([$inactive, $deleted] as $hidden) {
                 $this->assertNotContains($hidden->slug, $response->viewData('categories')->pluck('slug')->all());
             }
             $buttons = $dom->query('.//button', $root);

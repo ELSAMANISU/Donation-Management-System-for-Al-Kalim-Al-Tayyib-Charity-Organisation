@@ -618,9 +618,18 @@ class CampaignPublicationTest extends TestCase
     public function test_applicant_status_presentation_supports_campaign_activation(): void
     {
         [$actor, $campaign, $application] = $this->fixture(true);
-        app(CampaignPublicationService::class)->publish($actor, $campaign, now()->addDay()->toImmutable());
         $this->actingAs(User::findOrFail($application->applicant_id))->get(route('help-applications.index'))
-            ->assertOk()->assertSee('Campaign active / الحملة نشطة')->assertDontSee($campaign->slug)->assertDontSee('Confidential decision note');
+            ->assertOk()->assertDontSee($campaign->slug)->assertDontSee('Confidential decision note');
+
+        app(CampaignPublicationService::class)->publish($actor, $campaign, now()->addDay()->toImmutable());
+        $this->get(route('help-applications.index'))->assertOk()
+            ->assertSeeText('Campaign active')->assertDontSee('الحملة نشطة')
+            ->assertSee(route('cases.show', ['en', $campaign->slug]))->assertDontSee('Confidential decision note');
+
+        app()->setLocale('ar');
+        $this->get(route('help-applications.index'))->assertOk()
+            ->assertSeeText('الحملة نشطة')->assertDontSee('Campaign active')
+            ->assertSee(route('cases.show', ['ar', $campaign->slug]))->assertDontSee('Confidential decision note');
     }
 
     public function test_activation_payload_rejects_extra_or_wrong_status_fields(): void
