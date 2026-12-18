@@ -2,19 +2,20 @@
 <html lang="{{ $locale }}" dir="{{ $locale === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ $mode === 'completed' ? ($locale === 'ar' ? 'الحملات المكتملة' : 'Completed campaigns') : ($locale === 'ar' ? 'الحملات النشطة' : 'Active Campaigns') }} — {{ config('app.public_brand.'.$locale) }}</title>
+  <title>{{ $mode === 'completed' ? ($locale === 'ar' ? 'الحملات المكتملة' : 'Completed Campaigns') : ($locale === 'ar' ? 'الحملات النشطة' : 'Active Campaigns') }} — {{ config('app.public_brand.'.$locale) }}</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;family=Montserrat:wght@400;600;700&amp;display=swap" rel="stylesheet">
   @include('cases.public-styles')
+  @auth
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  @endauth
 </head>
 <body>
-<nav class="directory-nav" aria-label="{{ $locale === 'ar' ? 'التنقل' : 'Navigation' }}"><div class="container">
-  <a class="brand" href="{{ route('home.localized', ['locale'=>$locale]) }}">{{ config('app.public_brand.'.$locale) }}</a>
-  <div class="language-links"><a href="{{ route('cases.index', array_filter(['locale'=>'en', 'status'=>$mode === 'completed' ? $mode : null, 'category'=>$category?->slug])) }}" lang="en" @if($locale === 'en') aria-current="page" @endif>English</a><a href="{{ route('cases.index', array_filter(['locale'=>'ar', 'status'=>$mode === 'completed' ? $mode : null, 'category'=>$category?->slug])) }}" lang="ar" @if($locale === 'ar') aria-current="page" @endif>العربية</a></div>
-</div></nav>
+@include('cases.navigation')
 <main>
   <header id="pageHeader"><div class="container">
-    <h1 class="header-title">{{ $mode === 'completed' ? ($locale === 'ar' ? 'الحملات المكتملة' : 'Completed campaigns') : ($locale === 'ar' ? 'الحملات النشطة' : 'Active Campaigns') }}</h1>
-    <p class="header-subtitle">{{ $mode === 'completed' ? ($locale === 'ar' ? 'استعرض الحملات المكتملة وتقارير الأثر المنشورة.' : 'Explore completed campaigns and their published impact reports.') : ($locale === 'ar' ? 'اختر حملة وساهم في تقديم المساعدة لمن يحتاجها.' : 'Explore active campaigns and help bring assistance to those who need it.') }}</p>
+    <h1 class="header-title">{{ $mode === 'completed' ? ($locale === 'ar' ? 'الحملات المكتملة' : 'Completed Campaigns') : ($locale === 'ar' ? 'الحملات النشطة' : 'Active Campaigns') }}</h1>
+    <p class="header-subtitle">{{ $mode === 'completed' ? ($locale === 'ar' ? 'اكتشف الحملات التي بلغت أهدافها وتعرّف على أثر عطائك.' : 'Discover the campaigns that reached their goals and explore the impact of your generosity.') : ($locale === 'ar' ? 'اختر قضية تهمّك وساهم في إحداث فرق حقيقي.' : 'Choose a cause that matters to you and help make a meaningful difference.') }}</p>
     <div class="brand-accent" aria-hidden="true"></div>
   </div></header>
   <section id="casesSection" aria-label="{{ $locale === 'ar' ? 'تصفح الحملات' : 'Browse campaigns' }}"><div class="container">
@@ -44,7 +45,7 @@
         </div>
       @endforelse
     </div>
-    {{ $cases->onEachSide(1)->links('cases.pagination', ['locale'=>$locale]) }}
+    {{ $cases->links('cases.pagination', ['locale'=>$locale]) }}
   </div></section>
 </main>
 </body>

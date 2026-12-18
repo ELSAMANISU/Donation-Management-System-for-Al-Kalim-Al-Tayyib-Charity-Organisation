@@ -239,6 +239,6 @@ class PublicCampaignDisplayTest extends TestCase
             $this->assertDoesNotMatchRegularExpression('/stripe|paypal|handleDonate|name="amount"/i', $source);
         }
         $campaign = $this->campaign(['status' => 'funded']);
-        $this->get('/en/cases/'.$campaign->slug)->assertDontSee('Donate Now')->assertDontSee('handleDonate')->assertDontSee('name="amount"', false);
+        $this->get('/en/cases/'.$campaign->slug)->assertSee('Donate Now')->assertDontSee('/'.$campaign->slug.'/donate')->assertDontSee('handleDonate')->assertDontSee('name="amount"', false);
     }
 }

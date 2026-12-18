@@ -1,0 +1,23 @@
+.review-desk { padding:clamp(14px,3vw,40px); max-width:1500px; margin:auto; font-size:14px; color:#223d51 }
+.review-desk h1 { font-size:24px; font-weight:700 }
+.review-summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:16px; margin:20px 0 }
+.review-summary div,.review-table,.review-filter { background:white; border:1px solid #dfe7ed; border-radius:12px; padding:16px }
+.review-summary strong { display:block; font-size:26px; color:#116e63 }
+.review-desk form { display:flex; flex-wrap:wrap; gap:8px; align-items:end }
+.review-filter :is(select,input) { display:block; max-width:100%; border:1px solid #cbd5df; border-radius:6px; min-width:140px; margin-top:5px }
+.review-desk button { color:white; background:#12675e; border-radius:6px; padding:7px 10px }
+.review-filter button { padding:10px 24px }
+.review-table { overflow:auto; margin:16px 0; padding:0 }
+.review-table table { width:100%; min-width:820px; text-align:start }
+.review-table :is(th,td) { text-align:start; padding:14px; border-bottom:1px solid #edf1f4 }
+.review-table th { background:#f4f8fc }
+.review-table td:first-child { max-width:175px; overflow-wrap:anywhere }
+.review-table td:nth-child(3) { width:32%; overflow-wrap:anywhere }
+.review-table td:last-child { width:23% }
+.review-table p { white-space:pre-wrap }
+.review-rating { color:#925400; white-space:nowrap }
+.review-badge { padding:5px 9px; border-radius:16px; background:#fff3cd; white-space:nowrap }
+.review-badge.approved { background:#d9f5e7 }
+.review-badge.hidden,.review-desk button[value=hidden] { background:#e4edf6; color:#274763 }
+.review-badge.rejected,.review-desk :is(button[value=delete],button[value=rejected]) { background:#fff0ef; color:#a72b29 }
+.review-desk :is(summary,a) { cursor:pointer; color:#10685b; text-decoration:underline }

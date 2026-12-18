@@ -1,0 +1,60 @@
+#mainNav {
+    box-shadow: 0 4px 22px #0d2b4510;
+}
+#mainNav a { text-decoration: none; }
+#mainNav .public-nav-inner, #navMain, .public-nav-links {
+    display: flex;
+    align-items: center;
+}
+#mainNav .public-nav-inner { justify-content: space-between; width: 100%; }
+#navMain { flex: 1; }
+.public-nav-links { margin: 0; padding-inline-start: 0; list-style: none; }
+#mainNav .navbar-toggler { display: none; }
+#mainNav .lang-btn { display: inline-flex; align-items: center; }
+#mainNav .lang-btn.active { text-decoration: underline; }
+.back-row { width: min(100% - 32px, 1140px); margin: 0 auto 12px; }
+.campaign-back, .pagination > :is(a,button) {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid #e2e8f0;
+    color: #0d2b45;
+    background: white;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 3px 10px #0d2b4512;
+    transition: background .2s, transform .2s;
+}
+.pagination button:disabled { background: #edf1f5; color: #98a6b5; box-shadow: none; }
+:is(.campaign-back, .pagination a):is(:hover,:focus-visible,:active) {
+    background: #F4773F;
+    transform: translateY(-2px);
+}
+@media (max-width: 991.98px) {
+    #mainNav .public-nav-inner { flex-wrap: wrap; }
+    #mainNav .navbar-brand { max-width: calc(100% - 50px); }
+    #mainNav .navbar-toggler {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        background: transparent;
+        border: 0;
+        color: var(--nav-label);
+    }
+    #mainNav .navbar-toggler-icon {
+        width: 21px;
+        height: 2px;
+        background: currentColor;
+        box-shadow: 0 -6px, 0 6px;
+    }
+    #navMain { flex-basis: 100%; }
+    #navMain:not(.show,.collapsing) { display: none; }
+    #navMain, .public-nav-links { flex-direction: column; align-items: start; }
+}
+@media print { .no-print { display: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+    .campaign-back, .pagination a { transition: none; }
+}

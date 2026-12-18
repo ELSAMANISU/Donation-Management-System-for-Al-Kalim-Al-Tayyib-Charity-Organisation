@@ -39,6 +39,8 @@ class ActiveCampaignDirectoryTest extends TestCase
             $excluded[] = Campaign::factory()->active()->create(['category_id' => $category->id]);
         }
         foreach (['en', 'ar'] as $locale) {
+            $home = $this->get('/'.$locale)->assertOk();
+            $this->assertSame([$eligible->id], $home->viewData('cases')->pluck('id')->all());
             $response = $this->get('/'.$locale.'/cases')->assertOk();
             $this->assertSame([$eligible->id], $response->viewData('cases')->pluck('id')->all());
             $this->get(route('donations.create', ['locale' => $locale, 'campaign' => $eligible->slug]))->assertOk();
@@ -72,6 +74,13 @@ class ActiveCampaignDirectoryTest extends TestCase
                 $cases = $response->viewData('cases');
                 $this->assertCount($count, $cases);
                 $this->assertSame(array_column(array_slice($records, ($page - 1) * 9, 9), 'id'), $cases->pluck('id')->all());
+                $response->assertSee('class="campaign-back"', false)
+                    ->assertSee(route('home.localized', $locale).'#services', false)
+                    ->assertSee(route('home.localized', $locale).'#impactAreas', false);
+                $pagination = str($response->getContent())->after('<nav class="pagination"')->before('</nav>');
+                $this->assertSame(2, $pagination->substrCount('<svg'));
+                $this->assertSame('', trim(strip_tags('<nav'.$pagination.'</nav>')));
+                $this->assertSame($page === 2 ? 0 : 1, $pagination->substrCount('disabled'));
                 $seen = [...$seen, ...$cases->pluck('id')->all()];
                 $this->assertStringContainsString('category=food', $cases->url(2));
                 $this->assertStringNotContainsString('private_story', $cases->url(2));

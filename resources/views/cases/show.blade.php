@@ -76,37 +76,6 @@
       box-shadow: 0 2px 10px rgba(242,124,49,0.4);
     }
 
-    /* ─── Navbar ─── */
-    #mainNav {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 1050;
-      transition: background 0.4s ease, box-shadow 0.4s ease, padding 0.4s ease;
-      padding: 16px 0;
-    }
-    #mainNav.scrolled {
-      background: rgba(255,255,255,0.97) !important;
-      box-shadow: 0 2px 28px rgba(0,0,0,0.08);
-      padding: 10px 0;
-    }
-    .navbar-brand .brand-main {
-      font-family: var(--font-display); font-size: 1.35rem; font-weight: 700;
-      color: var(--white); line-height: 1.2; transition: color 0.4s; display: block;
-    }
-    .navbar-brand .brand-sub {
-      font-size: 0.65rem; color: var(--primary); display: block;
-      letter-spacing: 1.5px; font-weight: 600; text-transform: uppercase;
-    }
-    #mainNav.scrolled .brand-main { color: var(--navy); }
-    #mainNav .nav-link {
-      color: rgba(255,255,255,0.9) !important; font-weight: 600;
-      font-size: 0.88rem; padding: 6px 13px !important;
-      border-radius: 7px; transition: all 0.25s;
-    }
-    #mainNav.scrolled .nav-link { color: var(--navy) !important; }
-    #mainNav .nav-link:hover { color: var(--accent) !important; background: rgba(242,124,49,0.08); }
-    #mainNav .navbar-toggler { border: none; outline: none; box-shadow: none; }
-    #mainNav .navbar-toggler-icon { filter: invert(1) brightness(2); }
-    #mainNav.scrolled .navbar-toggler-icon { filter: none; }
-
     /* ─── Cinematic Page Header ─── */
     #pageHeader {
       position: relative;
@@ -395,10 +364,12 @@
       .footer-heading::after { display: none; }
     }
   </style>
+  @auth
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  @endauth
 </head>
 <body>
-<nav class="navbar"><div class="container"><a href="{{ route('cases.index', ['locale'=>$locale]) }}">{{ $locale === 'ar' ? 'جميع الحملات' : 'All Campaigns' }}</a>
-<div><a href="{{ route('cases.show', ['locale'=>'en', 'campaign'=>$case->slug]) }}" lang="en">English</a> | <a href="{{ route('cases.show', ['locale'=>'ar', 'campaign'=>$case->slug]) }}" lang="ar">العربية</a></div></div></nav>
+@include('cases.navigation')
 <main>
 <section id="pageHeader"><div class="header-bg" aria-hidden="true"></div><div class="header-overlay"></div><div class="header-content"><h1 class="header-title">{{ $case->{'title_'.$locale} }}</h1><p class="header-subtitle">{{ $case->category->{'name_'.$locale} }}</p></div></section>
 <section id="casesSection"><div class="container"><div class="row g-4">

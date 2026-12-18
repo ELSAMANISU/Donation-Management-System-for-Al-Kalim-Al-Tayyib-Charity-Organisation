@@ -329,9 +329,8 @@ class SandboxDonationTest extends TestCase
         $this->assertDatabaseCount('audit_logs', 3);
         $this->assertDatabaseCount('internal_notification_events', 0);
         $this->get('/en/cases')->assertOk()->assertDontSee('data-campaign="'.$campaign->slug.'"', false);
-        foreach (['/en/cases/'.$campaign->slug, '/en'] as $path) {
-            $this->get($path)->assertOk()->assertSee('100.00 SDG')->assertSee('Campaign fully funded.')->assertDontSee('/'.$campaign->slug.'/donate');
-        }
+        $this->get('/en')->assertOk()->assertDontSee($campaign->slug);
+        $this->get('/en/cases/'.$campaign->slug)->assertOk()->assertSee('100.00 SDG')->assertSee('Campaign fully funded.')->assertDontSee('/'.$campaign->slug.'/donate');
         $this->post('/en/cases/'.$campaign->slug.'/donate', ['amount' => '0.01'])->assertNotFound();
     }
 

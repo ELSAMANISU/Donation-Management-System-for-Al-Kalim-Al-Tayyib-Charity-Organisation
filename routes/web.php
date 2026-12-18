@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\HelpApplicationDecisionController;
 use App\Http\Controllers\Admin\HelpApplicationDuplicateWarningController;
 use App\Http\Controllers\Admin\InReviewHelpApplicationController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\ReviewController as ModerationController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AidDeliveryController;
 use App\Http\Controllers\Applicant\HelpApplicationController;
@@ -22,11 +23,13 @@ use App\Http\Controllers\DonationController;
 use App\Http\Controllers\HomepageBatchController;
 use App\Http\Controllers\HomepageController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\EnsureCoordinationAccount;
 use App\Http\Middleware\EnsureRequiredPasswordHasBeenChanged;
 use App\Http\Middleware\EnsureSandboxDonationsEnabled;
 use App\Models\HelpApplication;
+use App\Models\Review;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -243,3 +246,16 @@ foreach (['admin' => ['admin/assistance-coordination', 'admin.coordination.', 'a
 require __DIR__.'/auth.php';
 
 // Enhanced modern Islamic Glassmorphism UI routes integrated successfully.
+
+Route::prefix('{locale}/reviews')->whereIn('locale', ['en', 'ar'])->name('reviews.')->group(function () {
+    Route::get('login', [ReviewController::class, 'login'])->middleware('guest')->name('login');
+    Route::middleware(['auth', 'throttle:8,1'])->group(function () {
+        Route::post('/', [ReviewController::class, 'save'])->name('store');
+        Route::put('{review}', [ReviewController::class, 'save'])->name('update');
+        Route::delete('{review}', [ReviewController::class, 'destroy'])->name('destroy');
+    });
+});
+Route::middleware(['auth', 'role:admin,super_admin', 'can:moderate,'.Review::class])->group(function () {
+    Route::get('admin/reviews', [ModerationController::class, 'index'])->name('admin.reviews.index');
+    Route::post('admin/reviews/{review}', [ModerationController::class, 'moderate'])->middleware('throttle:60,1')->name('admin.reviews.moderate');
+});

@@ -10,15 +10,18 @@ function fixture(count, size, step, { dir = 'ltr', desktop = true, cursor = null
     addEventListener(name, fn) { this.listeners[name] = fn; } });
   const card = id => {
     const classes = new Set(size === 8 ? ['fade-up'] : []);
-    return { ...element(), id, dataset: { carouselKey: String(id) }, matches: () => true,
+    return { ...element(), id, offsetLeft: id * (dir === 'rtl' ? -300 : 300), dataset: { carouselKey: String(id) }, matches: () => true,
       classList: { contains: name => classes.has(name), add: name => classes.add(name) } };
   };
   const items = Array.from({ length: count }, (_, id) => card(id));
-  const previous = element(), next = element(), progress = element(), position = element(), status = element();
+  const previous = element(), next = element(), position = element(), status = element();
   status.dataset = { loadingText: 'Loading', errorText: 'Retry' };
-  const track = { append(item) { items.push(item); } };
+  const scroller = { ...element(), scrollLeft: 0, clientWidth: 300,
+    get scrollWidth() { return items.length * 300; },
+    scrollBy({ left }) { this.scrollLeft += left; this.listeners.scroll(); } };
+  const track = { parentElement: scroller, append(item) { items.push(item); } };
   const nodes = { '[data-carousel-item]': items, '[data-carousel-previous]': previous, '[data-carousel-next]': next,
-    '[data-carousel-progress]': size === 4 ? progress : null, '[data-carousel-position]': size === 4 ? position : null,
+    '[data-carousel-position]': size === 4 ? position : null,
     '[data-carousel-status]': status, '[data-carousel-track]': track, button: [previous, next] };
   const classes = new Set();
   const root = { ...element(), dir, dataset: { pageSize: String(size), widePageSize: size === 4 ? '5' : String(size), step: String(step), batchSize: size === 8 ? '8' : '20',
@@ -38,7 +41,8 @@ function fixture(count, size, step, { dir = 'ltr', desktop = true, cursor = null
         this.content.children = [...html.matchAll(/data-carousel-key="([^"]+)"/g)].map(match => card(Number(match[1])));
       } };
     }
-  }, window: { location: { href: 'https://example.test/en' }, matchMedia(query) {
+  }, window: { addEventListener() {}, location: { href: 'https://example.test/en' }, matchMedia(query) {
+    if (query === '(prefers-reduced-motion: reduce)') return { matches: false };
     if (query === '(min-width: 1800px)') return wideMedia;
     assert.equal(query, '(min-width: 1200px)'); return media;
   } }, URL,
@@ -46,7 +50,7 @@ function fixture(count, size, step, { dir = 'ltr', desktop = true, cursor = null
     requests.push({ url: String(url), options });
     return new Promise((resolve, reject) => pending.push({ resolve, reject }));
   }, setInterval() { throw new Error('Autoplay forbidden'); }, setTimeout() { throw new Error('Autoplay forbidden'); } });
-  return { previous, next, progress, position, status, classes, requests, root,
+  return { scroller, previous, next, position, status, classes, requests, root,
     visible: () => items.filter(item => !item.hidden).map(item => item.id),
     all: () => items.map(item => item.id),
     nextClick: () => next.listeners.click(), previousClick: () => previous.listeners.click(),
@@ -99,13 +103,13 @@ for (const dir of ['ltr', 'rtl']) {
     assert.equal(f.requests.length, 1);
     f.respond(Array.from({ length: 20 }, (_, i) => i + 20), 'second'); await loading; await fast;
     assert.deepEqual(f.visible(), [16,17,18,19]); assert.equal(f.position.textContent, '17–20 / 40+');
-    assert.equal(f.progress.value, 17); assert.equal(f.progress.max, 37);
+
     for (let i = 0; i < 19; i++) await f.nextClick();
     assert.deepEqual(f.visible(), [35,36,37,38]); assert.equal(f.requests.length, 1);
     const final = f.nextClick(); f.respond([40,41]); await final;
     assert.deepEqual(f.visible(), [36,37,38,39]); assert.equal(f.position.textContent, '37–40 / 42');
     await f.nextClick(); await f.nextClick(); assert.deepEqual(f.visible(), [38,39,40,41]);
-    assert.equal(f.next.disabled, true); assert.equal(f.progress.value, f.progress.max);
+    assert.equal(f.next.disabled, true);
     await f.nextClick(); assert.equal(f.requests.length, 2);
     f.previousClick(); assert.deepEqual(f.visible(), [37,38,39,40]);
     for (let i = 0; i < 37; i++) f.previousClick();
@@ -135,7 +139,7 @@ test('exact capacity, fewer items and empty carousels without a cursor reserve n
   for (const size of [4,8]) for (const count of [0,1,size]) {
     const f = fixture(count, size, size === 8 ? 8 : 1);
     assert.equal(f.previous.hidden, true); assert.equal(f.next.hidden, true);
-    if (size === 4) { assert.equal(f.progress.hidden, true); assert.equal(f.position.hidden, true); }
+    if (size === 4) { assert.equal(f.position.hidden, true); }
     assert.equal(f.classes.has('has-controls'), false); assert.equal(f.visible().length, count);
   }
 });
@@ -163,7 +167,7 @@ test('initialization failure preserves server-rendered content', () => {
 });
 test('local initializer targets only the homepage carousels and never autoplays', () => {
   assert.ok(source.includes('#impactAreas [data-home-carousel], #donationCases [data-home-carousel]'));
-  assert.doesNotMatch(source, /setInterval|setTimeout|scrollLeft|keydown/);
+  assert.doesNotMatch(source, /setInterval|setTimeout|keydown/);
 });
 
 for (const dir of ['ltr', 'rtl']) {
@@ -183,5 +187,21 @@ for (const dir of ['ltr', 'rtl']) {
     await f.nextClick(); assert.deepEqual(f.visible(), [18,19,20,21]);
     f.resizeWide(true); assert.deepEqual(f.visible(), [17,18,19,20,21]);
     assert.equal(f.requests.length, 1);
+  });
+}
+
+for (const dir of ['ltr', 'rtl']) {
+  test('mobile arrows scroll and request the next batch at the edge (' + dir + ')', async () => {
+    const f = fixture(2, 4, 1, { dir, desktop: false, cursor: 'first' });
+    assert.equal(f.previous.disabled, true);
+    await f.nextClick();
+    assert.equal(f.scroller.scrollLeft, dir === 'rtl' ? -300 : 300);
+    const request = f.nextClick();
+    f.respond([1, 2]);
+    await request;
+    assert.deepEqual(f.all(), [0, 1, 2]);
+    assert.equal(f.next.disabled, true);
+    f.previousClick();
+    assert.equal(f.next.disabled, false);
   });
 }

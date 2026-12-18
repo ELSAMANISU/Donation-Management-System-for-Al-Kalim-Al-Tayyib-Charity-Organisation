@@ -58,10 +58,14 @@
     <script src="{{ asset('js/donation-entry.js') }}" defer></script>
 </head>
 <body>
+@guest
+@include('cases.navigation')
+@else
 <header class="entry-header"><nav class="entry-nav" aria-label="{{ $locale === 'ar' ? 'التنقل' : 'Navigation' }}">
     <a class="entry-brand" href="{{ route('home.localized', ['locale'=>$locale]) }}">{{ $locale === 'ar' ? 'جمعية الكلم الطيب الخيرية' : 'Al-Kalim Al-Tayyib Donation Platform' }}</a>
     <div class="entry-nav-links"><a href="{{ route('cases.index', ['locale'=>$locale]) }}">{{ $locale === 'ar' ? 'الحملات' : 'Campaigns' }}</a>@auth<a href="{{ route('donations.index', ['locale'=>$locale]) }}">{{ $locale === 'ar' ? 'تبرعاتي' : 'My donations' }}</a>@endauth<a href="{{ route('donations.create', ['locale'=>$locale === 'ar' ? 'en' : 'ar', 'campaign'=>$case->slug]) }}" lang="{{ $locale === 'ar' ? 'en' : 'ar' }}">{{ $locale === 'ar' ? 'English' : 'العربية' }}</a></div>
 </nav></header>
+@endguest
 <main>@yield('content')</main>
 </body>
 </html>

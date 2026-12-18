@@ -115,7 +115,13 @@ class PublicCategoryImageTest extends TestCase
     public function test_admin_replacement_and_removal_are_visible_without_stale_caching(): void
     {
         $admin = User::factory()->admin()->create();
-        $category = Category::factory()->create();
+        $path = 'categories/original.png';
+        Storage::disk('public')->put($path, UploadedFile::fake()->image('original.png')->getContent());
+        config(['homepage_categories.food-assistance.original_path_hash' => hash('sha256', $path)]);
+        $category = Category::factory()->create(['slug' => 'food-assistance', 'image_path' => $path]);
+        $this->get('/en/categories/food-assistance/image')->assertOk()->assertHeader('Content-Type', 'image/webp')
+            ->assertContent(file_get_contents(resource_path('images/categories/food-assistance.webp')));
+
         foreach ([21, 37] as $width) {
             $file = UploadedFile::fake()->image('upload.png', $width, 20);
             $bytes = $file->getContent();

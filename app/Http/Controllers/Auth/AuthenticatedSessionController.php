@@ -37,6 +37,10 @@ class AuthenticatedSessionController extends Controller
             return redirect()->route('admin.dashboard');
         }
 
+        if ($locale = $request->session()->pull('review_locale')) {
+            return redirect(route('home.localized', $locale).'#reviews');
+        }
+
         return redirect('/');
     }
 

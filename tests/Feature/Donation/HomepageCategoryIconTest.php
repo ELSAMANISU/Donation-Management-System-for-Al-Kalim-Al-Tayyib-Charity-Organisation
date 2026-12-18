@@ -2,7 +2,6 @@
 
 namespace Tests\Feature\Donation;
 
-use App\Models\Campaign;
 use App\Models\Category;
 use DOMDocument;
 use DOMXPath;
@@ -13,18 +12,17 @@ class HomepageCategoryIconTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_initial_and_batch_cards_have_no_icons_and_preserve_images_and_localized_text(): void
+    public function test_initial_and_batch_cards_use_safe_icons_and_localized_copy_without_campaigns(): void
     {
         $slugs = ['food-assistance', 'medical-assistance', 'education-support', 'shelter-and-housing',
             'clean-water', 'emergency-relief', 'family-and-orphan-care', 'livelihood-support', 'new-category'];
         foreach ($slugs as $index => $slug) {
-            $category = Category::factory()->create([
+            Category::factory()->create([
                 'slug' => $slug, 'display_order' => $index,
                 'image_path' => 'categories/unchanged-'.$index.'.png',
                 'icon' => '<svg onload="alert(1)">UNTRUSTED_ICON</svg>',
                 'name_en' => 'English '.$slug, 'name_ar' => 'العربية '.$slug,
             ]);
-            Campaign::factory()->active()->create(['category_id' => $category->id]);
         }
         foreach (['en', 'ar'] as $locale) {
             $home = $this->get('/'.$locale)->assertOk();
@@ -50,14 +48,22 @@ class HomepageCategoryIconTest extends TestCase
         foreach ($cards as $card) {
             $slug = $card->getAttribute('data-carousel-key');
             $actual[] = $slug;
-            $this->assertCount(0, $xpath->query('.//svg | .//i | .//*[@data-category-icon or contains(@class, "impact-tile-icon")]', $card));
-            $overlay = $xpath->query('.//*[@class="impact-tile-overlay"]', $card)->item(0);
-            $children = $xpath->query('./*', $overlay);
-            $this->assertCount(2, $children);
-            $this->assertSame('impact-tile-title', $children->item(0)->getAttribute('class'));
-            $this->assertSame(($locale === 'ar' ? 'العربية ' : 'English ').$slug, $children->item(0)->textContent);
-            $this->assertSame('impact-tile-desc', $children->item(1)->getAttribute('class'));
-            $this->assertSame($locale === 'ar' ? 'استعرض الحملات المنشورة' : 'View published campaigns', $children->item(1)->textContent);
+            $icons = [
+                'food-assistance' => 'utensils', 'medical-assistance' => 'heart-pulse',
+                'education-support' => 'graduation-cap', 'shelter-and-housing' => 'house',
+                'clean-water' => 'droplet', 'emergency-relief' => 'first-aid',
+                'family-and-orphan-care' => 'heart', 'livelihood-support' => 'briefcase',
+            ];
+            $badge = $xpath->query('.//*[@data-category-icon]', $card)->item(0);
+            $this->assertSame($icons[$slug] ?? 'community', $badge->getAttribute('data-category-icon'));
+            $this->assertCount(2, $xpath->query('.//svg[@aria-hidden="true"]', $card));
+            $this->assertCount(1, $xpath->query('.//a', $card));
+            $link = $xpath->query('.//a', $card)->item(0);
+            $this->assertSame(route('cases.index', ['locale' => $locale, 'category' => $slug]), $link->getAttribute('href'));
+            $this->assertSame(($locale === 'ar' ? 'العربية ' : 'English ').$slug, $xpath->query('.//h3', $link)->item(0)->textContent);
+            $key = isset($icons[$slug]) ? $slug : 'other';
+            $this->assertSame(__('homepage_categories.descriptions.'.$key, [], $locale), $xpath->query('.//p', $link)->item(0)->textContent);
+            $this->assertStringContainsString($locale === 'ar' ? 'استعرض الحملات' : 'Explore campaigns', $link->textContent);
             $image = $xpath->query('.//img', $card)->item(0);
             $this->assertSame(route('categories.image', ['locale' => $locale, 'category' => $slug]), $image->getAttribute('src'));
             $this->assertSame('', $image->getAttribute('alt'));
@@ -66,11 +72,19 @@ class HomepageCategoryIconTest extends TestCase
         $this->assertStringNotContainsString('UNTRUSTED_ICON', $html);
     }
 
-    public function test_overlay_centers_remaining_text_without_reserved_icon_space(): void
+    public function test_all_bundled_category_photos_are_distinct_landscape_webps(): void
     {
-        $template = file_get_contents(resource_path('views/welcome.blade.php'));
-        $this->assertStringNotContainsString('.impact-tile-icon', $template);
-        $this->assertMatchesRegularExpression('/\.impact-tile-overlay\s*\{[^}]*display:\s*flex;[^}]*flex-direction:\s*column;[^}]*align-items:\s*center;[^}]*justify-content:\s*center;/s', $template);
-        $this->assertFileDoesNotExist(resource_path('views/homepage/category-icon.blade.php'));
+        $hashes = [];
+        foreach (config('homepage_categories') as $slug => $design) {
+            $path = resource_path("images/categories/$slug.webp");
+            $this->assertFileExists($path);
+            [$width, $height, $type] = getimagesize($path);
+            $this->assertSame(IMAGETYPE_WEBP, $type);
+            $this->assertGreaterThanOrEqual(1200, $width);
+            $this->assertGreaterThanOrEqual(800, $height);
+            $this->assertGreaterThan($height, $width);
+            $hashes[] = hash_file('sha256', $path);
+        }
+        $this->assertCount(8, array_unique($hashes));
     }
 }

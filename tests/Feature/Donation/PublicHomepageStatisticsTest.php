@@ -35,7 +35,7 @@ class PublicHomepageStatisticsTest extends TestCase
             $this->assertSame('0.00', $stats->donationAmount);
             $this->assertSame(0, $stats->donationCount);
             $this->assertSame(0, $stats->completedCampaignCount);
-            $response->assertSee('0.00 '.($locale === 'ar' ? 'ج.س' : 'SDG'));
+            $response->assertDontSee('0.00 '.($locale === 'ar' ? 'ج.س' : 'SDG'));
         }
     }
 
@@ -80,7 +80,7 @@ class PublicHomepageStatisticsTest extends TestCase
         $this->donation($campaign, $amount, currency: $currency);
         $this->donation($campaign, '2.00');
         foreach (['en' => 'Unavailable', 'ar' => 'غير متاح'] as $locale => $message) {
-            $response = $this->get('/'.$locale)->assertOk()->assertSee($message)->assertDontSee('<script>alert(1)</script>', false);
+            $response = $this->get('/'.$locale)->assertOk()->assertDontSee($message)->assertDontSee('<script>alert(1)</script>', false);
             $stats = $response->viewData('statistics');
             $this->assertNull($stats->donationAmount);
             $this->assertSame(2, $stats->donationCount);
@@ -182,12 +182,11 @@ class PublicHomepageStatisticsTest extends TestCase
         }
     }
 
-    public function test_metric_output_is_escaped_outside_translation_attributes(): void
+    public function test_metric_values_are_absent_from_the_homepage_markup(): void
     {
         $response = $this->view('welcome', ['locale' => 'en', 'cases' => collect(), 'categories' => collect(), 'statistics' => new PublicHomepageStatistics('<img src=x onerror=alert(1)>', 1, 0)]);
-        $response->assertSee('&lt;img src=x onerror=alert(1)&gt;', false)->assertDontSee('<img src=x onerror=alert(1)>', false);
-        preg_match('/<section id="statistics">(.*?)<\/section>/s', (string) $response, $matches);
-        $this->assertStringNotContainsString('data-en=', $matches[1]);
-        $this->assertStringNotContainsString('data-ar=', $matches[1]);
+        $response->assertDontSee('onerror=alert(1)', false)
+            ->assertDontSee('id="statistics"', false)
+            ->assertDontSee('stat-number', false);
     }
 }

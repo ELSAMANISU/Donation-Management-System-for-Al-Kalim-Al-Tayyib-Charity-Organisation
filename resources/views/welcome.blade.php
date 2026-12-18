@@ -2,6 +2,8 @@
 <html lang="{{ $locale }}" dir="{{ $locale === 'ar' ? 'rtl' : 'ltr' }}" id="htmlRoot">
 <head>
   <meta charset="UTF-8"/>
+  <link rel="preload" as="image" href="{{ asset('images/hero/education.webp') }}" fetchpriority="high">
+  <link rel="stylesheet" href="{{ asset('css/homepage-hero.css') }}">
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>{{ $locale === 'ar' ? 'جمعية الكلم الطيب الخيرية' : 'Al-Kalim Al-Tayyib Donation Platform' }}</title>
 
@@ -68,109 +70,6 @@
     body * { transition: font-family 0.2s; }
 
     /* ╔══════════════════════════════════════╗
-       ║            HERO SLIDER               ║
-       ╚══════════════════════════════════════╝ */
-    #heroCarousel { --hero-height: clamp(360px, 44vh, 480px); }
-    #heroCarousel, #heroCarousel .carousel-item { height: var(--hero-height); }
-    @media (min-width: 992px) {
-      #heroCarousel { --hero-height: max(580px, 100vh); }
-    }
-    #heroCarousel .carousel-item img {
-      width: 100%; height: 100%;
-      object-fit: cover;
-      object-position: center;
-      filter: brightness(0.5);
-    }
-    .hero-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(140deg,
-        rgba(13,43,69,0.6) 0%,
-        rgba(99,193,231,0.15) 100%);
-    }
-    .hero-content {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 20px 24px;
-    }
-    .hero-badge {
-      display: inline-block;
-      background: rgba(99,193,231,0.18);
-      border: 1px solid rgba(99,193,231,0.45);
-      color: #a8dff5;
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      padding: 6px 22px;
-      border-radius: 100px;
-      margin-bottom: 18px;
-      backdrop-filter: blur(6px);
-    }
-    html[lang="ar"] .hero-badge { letter-spacing: 0; text-transform: none; font-size: 0.85rem; }
-    .hero-title {
-      font-family: var(--font-display);
-      font-size: clamp(2rem, 5vw, 3.7rem);
-      color: var(--white);
-      font-weight: 700;
-      line-height: 1.42;
-      text-shadow: 0 2px 22px rgba(0,0,0,0.3);
-      margin-bottom: 14px;
-      max-width: 820px;
-    }
-    .hero-subtitle {
-      font-size: clamp(0.95rem, 2.2vw, 1.18rem);
-      color: rgba(255,255,255,0.8);
-      margin-bottom: 36px;
-      max-width: 580px;
-      font-weight: 300;
-      line-height: 1.7;
-    }
-    .btn-hero {
-      background: var(--accent);
-      color: var(--white);
-      font-family: var(--font-main);
-      font-weight: 700;
-      font-size: 1rem;
-      padding: 14px 46px;
-      border-radius: 12px;
-      border: none;
-      box-shadow: 0 6px 28px rgba(242,124,49,0.45);
-      cursor: pointer;
-      transition: all 0.3s;
-    }
-    .btn-hero:hover {
-      background: var(--accent-dark);
-      transform: translateY(-3px);
-      box-shadow: 0 10px 36px rgba(242,124,49,0.55);
-    }
-    .carousel-indicators [data-bs-target] {
-      width: 10px; height: 10px;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.45);
-      border: none;
-      margin: 0 5px;
-      transition: all 0.3s;
-    }
-    .carousel-indicators .active {
-      background: var(--accent);
-      width: 28px;
-      border-radius: 6px;
-    }
-    .carousel-control-prev-icon,
-    .carousel-control-next-icon {
-      background-color: rgba(255,255,255,0.12);
-      border-radius: 50%;
-      padding: 22px;
-      backdrop-filter: blur(4px);
-    }
-
-    /* ╔══════════════════════════════════════╗
        ║           SECTION COMMON             ║
        ╚══════════════════════════════════════╝ */
     .section-label {
@@ -205,13 +104,9 @@
     .cases-scroll-wrapper {
       overflow-x: auto;
       padding: 10px 4px 22px;
-      scrollbar-width: thin;
-      scrollbar-color: var(--primary) var(--mid-gray);
+      scrollbar-width: none;
     }
-    .cases-scroll-wrapper::-webkit-scrollbar { height: 5px; }
-    .cases-scroll-wrapper::-webkit-scrollbar-thumb {
-      background: var(--primary); border-radius: 4px;
-    }
+    .cases-scroll-wrapper::-webkit-scrollbar { display: none; }
     .cases-row { display: flex; gap: 22px; width: max-content; margin-inline: auto; }
 
     .case-card {
@@ -331,59 +226,6 @@
     .btn-case:hover { background: var(--accent-dark); transform: scale(1.04); }
 
     /* ╔══════════════════════════════════════╗
-       ║          IMPACT AREAS GRID           ║
-       ╚══════════════════════════════════════╝ */
-    #impactAreas { padding: 80px 0; background: var(--white); }
-    .impact-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
-      gap: 20px;
-    }
-    .impact-tile {
-      position: relative;
-      border-radius: 18px;
-      overflow: hidden;
-      aspect-ratio: 1/1;
-      background: linear-gradient(135deg, var(--primary), var(--navy));
-      cursor: pointer;
-      box-shadow: 0 4px 22px rgba(0,0,0,0.1);
-    }
-    .impact-tile > a { position: absolute; inset: 0; }
-    .impact-tile > a { position: absolute; inset: 0; }
-    .impact-tile img {
-      width: 100%; height: 100%;
-      object-fit: cover;
-      transition: transform 0.6s;
-    }
-    .impact-tile:hover img { transform: scale(1.08); }
-    .impact-tile-overlay {
-      position: absolute; inset: 0;
-      background: linear-gradient(160deg,
-        rgba(99,193,231,0.68) 0%,
-        rgba(13,43,69,0.68) 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      transition: background 0.35s;
-    }
-    .impact-tile:hover .impact-tile-overlay {
-      background: linear-gradient(160deg,
-        rgba(99,193,231,0.82) 0%,
-        rgba(13,43,69,0.8) 100%);
-    }
-    .impact-tile-title {
-      font-size: 1.15rem; font-weight: 800;
-      color: var(--white); margin-bottom: 7px; text-align: center;
-    }
-    .impact-tile-desc {
-      font-size: 0.8rem;
-      color: rgba(255,255,255,0.85);
-      text-align: center; line-height: 1.6;
-    }
-
-    /* ╔══════════════════════════════════════╗
        ║              SERVICES                ║
        ╚══════════════════════════════════════╝ */
     #services { background: var(--light-gray); padding: 80px 0; }
@@ -427,113 +269,6 @@
     .service-link:hover { gap: 10px; color: var(--accent-dark); }
 
     /* ╔══════════════════════════════════════╗
-       ║            STATISTICS                ║
-       ╚══════════════════════════════════════╝ */
-    #statistics {
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-      padding: 80px 0;
-      position: relative;
-      overflow: hidden;
-    }
-    #statistics::before {
-      content: '';
-      position: absolute;
-      width: 600px; height: 600px;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.05);
-      top: -200px; left: -200px;
-      pointer-events: none;
-    }
-    .stat-item { text-align: center; padding: 18px; }
-    .stat-icon { font-size: 1.8rem; color: rgba(255,255,255,0.3); margin-bottom: 10px; }
-    .stat-number {
-      font-size: clamp(2.4rem, 5vw, 3.8rem);
-      font-weight: 900;
-      color: var(--accent);
-      line-height: 1;
-      margin-bottom: 8px;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.12);
-    }
-    .stat-label { font-size: 0.95rem; color: rgba(255,255,255,0.88); font-weight: 600; }
-
-
-
-    /* ╔══════════════════════════════════════╗
-       ║               FOOTER                 ║
-       ╚══════════════════════════════════════╝ */
-    footer {
-      background: var(--navy);
-      color: rgba(255,255,255,0.7);
-      padding: 60px 0 0;
-    }
-    .footer-brand-main {
-      font-family: var(--font-display);
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--white);
-    }
-    .footer-brand-sub {
-      font-size: 0.65rem;
-      color: var(--primary);
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      font-weight: 600;
-    }
-    .footer-about {
-      font-size: 0.84rem;
-      line-height: 1.82;
-      color: rgba(255,255,255,0.55);
-      margin-top: 12px;
-      max-width: 300px;
-    }
-    .footer-heading {
-      color: var(--white);
-      font-weight: 700;
-      font-size: 0.98rem;
-      margin-bottom: 16px;
-      position: relative;
-      padding-bottom: 10px;
-    }
-    .footer-heading::after {
-      content: '';
-      position: absolute;
-      bottom: 0; left: 0;
-      width: 34px; height: 3px;
-      background: var(--accent);
-      border-radius: 2px;
-    }
-    html[dir="rtl"] .footer-heading::after { left: auto; right: 0; }
-    .footer-links { list-style: none; padding: 0; margin: 0; }
-    .footer-links li { margin-bottom: 9px; }
-    .footer-links a {
-      color: rgba(255,255,255,0.55);
-      font-size: 0.86rem;
-      display: flex; align-items: center; gap: 8px;
-      transition: color 0.25s, gap 0.25s;
-    }
-    .footer-links a:hover { color: var(--primary); gap: 12px; }
-    .footer-links a i { color: var(--accent); font-size: 0.65rem; }
-    .footer-contact-item {
-      display: flex; align-items: flex-start; gap: 11px;
-      margin-bottom: 13px;
-      font-size: 0.84rem;
-      color: rgba(255,255,255,0.55);
-    }
-    .footer-contact-item i { color: var(--primary); margin-top: 2px; flex-shrink: 0; }
-    .footer-bottom {
-      border-top: 1px solid rgba(255,255,255,0.08);
-      padding: 18px 0;
-      margin-top: 48px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .footer-bottom p { margin: 0; font-size: 0.78rem; color: rgba(255,255,255,0.4); }
-    .footer-bottom a { color: var(--primary); }
-
-    /* ╔══════════════════════════════════════╗
        ║           BACK TO TOP BTN            ║
        ╚══════════════════════════════════════╝ */
     #backToTop {
@@ -555,36 +290,15 @@
     #backToTop.visible { opacity: 1; pointer-events: all; }
     #backToTop:hover { background: var(--accent-dark); transform: translateY(-3px); }
 
-    /* ╔══════════════════════════════════════╗
-       ║         SCROLL ANIMATIONS            ║
-       ╚══════════════════════════════════════╝ */
-    .fade-up {
-      opacity: 0;
-      transform: translateY(28px);
-      transition: opacity 0.65s ease, transform 0.65s ease;
-    }
-    .fade-up.visible { opacity: 1; transform: translateY(0); }
-    .delay-1 { transition-delay: 0.1s; }
-    .delay-2 { transition-delay: 0.2s; }
-    .delay-3 { transition-delay: 0.3s; }
-    .delay-4 { transition-delay: 0.4s; }
-    .delay-5 { transition-delay: 0.5s; }
-    .delay-6 { transition-delay: 0.6s; }
 
     /* ╔══════════════════════════════════════╗
        ║           RESPONSIVE                 ║
        ╚══════════════════════════════════════╝ */
     @media (max-width: 767px) {
-      .footer-bottom { flex-direction: column; text-align: center; }
-      .footer-about { max-width: 100%; }
-      .footer-heading::after { display: none; }
     }
     @media (max-width: 480px) {
-      .impact-grid { grid-template-columns: 1fr; }
       .case-card { width: 268px; }
     }
-    #impactAreas .delay-7 { transition-delay: 0.7s; }
-    #impactAreas .delay-8 { transition-delay: 0.8s; }
     /* Desktop homepage carousels; unenhanced content keeps its existing layout. */
     #impactAreas .homepage-carousel, #donationCases .homepage-carousel { position: relative; min-width: 0; }
     #impactAreas [hidden], #donationCases [hidden] { display: none !important; }
@@ -597,17 +311,19 @@
     #impactAreas .carousel-next, #donationCases .carousel-next { inset-inline-end: 0; }
     #impactAreas .homepage-carousel-arrow:disabled, #donationCases .homepage-carousel-arrow:disabled { opacity: 0.4; cursor: default; }
     #impactAreas .homepage-carousel-arrow:focus-visible, #donationCases .homepage-carousel-arrow:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-    #donationCases .homepage-carousel-progress { display: block; width: 140px; height: 6px; margin: 12px auto 0; accent-color: var(--primary); }
     #impactAreas .homepage-carousel-status, #donationCases .homepage-carousel-status { text-align: center; color: var(--text-muted); font-size: 0.85rem; }
-    #donationCases .homepage-carousel-position { text-align: center; font-size: 0.8rem; color: var(--text-muted); margin: 8px 0 0; }
     @media (min-width: 1200px) {
       #impactAreas .has-controls, #donationCases .has-controls { padding-inline: 48px; }
       #donationCases .is-enhanced .case-body { overflow-wrap: anywhere; }
     }
   </style>
   @include('homepage.layout-styles')
+  <link rel="stylesheet" href="{{ asset('css/homepage-categories.css') }}">
   <link rel="stylesheet" href="{{ asset('css/public-navigation.css') }}">
-  <noscript><style>#impactAreas .fade-up, #donationCases .fade-up { opacity: 1; transform: none; }</style></noscript>
+  @include('homepage.reveal')
+  <link rel="stylesheet" href="{{ asset('css/homepage-mission.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/reviews.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/homepage-footer.css') }}">
 </head>
 
 <body>
@@ -617,120 +333,12 @@
 ═══════════════════════════════════════ -->
 @include('homepage.navigation', ['overHero' => true])
 
-@auth
-<!-- ═══════════════════════════════════════
-     USER SIDEBAR (authenticated users)
-═══════════════════════════════════════ -->
-<div class="offcanvas offcanvas-start" tabindex="-1" id="userSidebar" aria-labelledby="userSidebarLabel">
-  <!-- Sidebar Header -->
-  <div class="sidebar-header">
-    <div class="sidebar-avatar">{{ strtoupper(mb_substr(Auth::user()->name, 0, 1)) }}</div>
-    <div class="sidebar-user-name" id="userSidebarLabel">{{ Auth::user()->name }}</div>
-    <div class="sidebar-user-email">{{ Auth::user()->email }}</div>
-    <button type="button" class="sidebar-close-btn" data-bs-dismiss="offcanvas" aria-label="{{ $locale === 'ar' ? 'إغلاق' : 'Close' }}">
-      @include('homepage.navigation-icon', ['icon' => 'close'])
-    </button>
-  </div>
-
-  <!-- Sidebar Navigation -->
-  <ul class="sidebar-nav-list">
-    <li>
-      <a href="{{ route('donations.index', ['locale'=>$locale]) }}">@include('homepage.navigation-icon', ['icon' => 'hand-heart'])<span data-en="My Donations" data-ar="تبرعاتي">{{ $locale === 'ar' ? 'تبرعاتي' : 'My Donations' }}</span>
-      </a>
-    </li>
-    @can('viewAny', \App\Models\HelpApplication::class)
-    <li>
-      <a href="{{ route('help-applications.index') }}">
-        @include('homepage.navigation-icon', ['icon' => 'document'])
-        <span data-en="My Help Application" data-ar="طلب المساعدة الخاص بي">{{ $locale === 'ar' ? 'طلب المساعدة الخاص بي' : 'My Help Application' }}</span>
-      </a>
-    </li>
-    @endcan
-    <li>
-      <a href="{{ route('profile.edit') }}">
-        @include('homepage.navigation-icon', ['icon' => 'circle-user'])
-        <span data-en="Profile" data-ar="الملف الشخصي">{{ $locale === 'ar' ? 'الملف الشخصي' : 'Profile' }}</span>
-      </a>
-    </li>
-    <li><hr class="sidebar-divider"></li>
-    <li class="sidebar-logout-item">
-      <form method="POST" action="{{ route('logout') }}" id="sidebar-logout-form">
-        @csrf
-        <a href="{{ route('logout') }}"
-           onclick="event.preventDefault(); document.getElementById('sidebar-logout-form').submit();">
-          @include('homepage.navigation-icon', ['icon' => 'log-out'])
-          <span data-en="Logout" data-ar="تسجيل الخروج">{{ $locale === 'ar' ? 'تسجيل الخروج' : 'Logout' }}</span>
-        </a>
-      </form>
-    </li>
-  </ul>
-</div>
-@endauth
+@include('homepage.sidebar')
 
 <!-- ═══════════════════════════════════════
      SECTION: HERO SLIDER
 ═══════════════════════════════════════ -->
-<div id="heroCarousel" class="carousel slide" data-bs-interval="7000" data-bs-keyboard="true" role="region" aria-roledescription="{{ $locale === 'ar' ? 'عرض شرائح' : 'carousel' }}" aria-label="{{ $locale === 'ar' ? 'رسائل المنصة' : 'Platform highlights' }}">
-
-  <div class="carousel-indicators">
-    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" aria-label="{{ $locale === 'ar' ? 'الشريحة 1' : 'Slide 1' }}" aria-current="true" class="active"></button>
-    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="{{ $locale === 'ar' ? 'الشريحة 2' : 'Slide 2' }}"></button>
-    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2" aria-label="{{ $locale === 'ar' ? 'الشريحة 3' : 'Slide 3' }}"></button>
-  </div>
-
-  <div class="carousel-inner">
-
-    <!-- Slide 1: Aid / Children -->
-    <div class="carousel-item active">
-      <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=1600&q=80"
-           alt="{{ $locale === 'ar' ? 'أطفال — صورة توضيحية' : 'Children — illustrative photograph' }}"/>
-      <div class="hero-overlay"></div>
-      <div class="hero-content">
-        <span class="hero-badge">{{ $locale === 'ar' ? 'جمعية الكلم الطيب الخيرية' : 'Al-Kalim Al-Tayyib Donation Platform' }}</span>
-        <h1 class="hero-title">{{ $locale === 'ar' ? 'استعرض الحملات بثقة' : 'Explore campaigns with confidence' }}</h1>
-        <p class="hero-subtitle">{{ $locale === 'ar' ? 'اطّلع على حملات المساعدة المنشورة عبر منصة تحفظ خصوصية المستفيدين وكرامتهم.' : 'View published assistance campaigns through a platform that protects beneficiaries’ privacy and dignity.' }}</p>
-        <a class="btn-hero" href="{{ route('cases.index', ['locale' => $locale]) }}">{{ $locale === 'ar' ? 'استعرض الحملات' : 'Explore campaigns' }}</a>
-      </div>
-    </div>
-
-    <!-- Slide 2: Mosque Construction -->
-    <div class="carousel-item">
-      <img src="https://images.unsplash.com/photo-1542810634-71277d95dcbb?w=1600&q=80"
-           alt="{{ $locale === 'ar' ? 'مسجد — صورة توضيحية' : 'Mosque — illustrative photograph' }}"/>
-      <div class="hero-overlay"></div>
-      <div class="hero-content">
-        <span class="hero-badge">{{ $locale === 'ar' ? 'حملات المساعدة' : 'Assistance campaigns' }}</span>
-        <h1 class="hero-title">{{ $locale === 'ar' ? 'اختر حملة متاحة' : 'Choose an available campaign' }}</h1>
-        <p class="hero-subtitle">{{ $locale === 'ar' ? 'استعرض معلومات الحملة وتقدمها قبل استخدام مسار التبرع التجريبي.' : 'Explore campaign information and progress before using the simulated donation flow.' }}</p>
-        <a class="btn-hero" href="{{ route('cases.index', ['locale' => $locale]) }}">{{ $locale === 'ar' ? 'استعرض الحملات' : 'Explore campaigns' }}</a>
-      </div>
-    </div>
-
-    <!-- Slide 3: Clean Water -->
-    <div class="carousel-item">
-      <img src="https://images.unsplash.com/photo-1509099836639-18ba1795216d?w=1600&q=80"
-           alt="{{ $locale === 'ar' ? 'مياه — صورة توضيحية' : 'Water — illustrative photograph' }}"/>
-      <div class="hero-overlay"></div>
-      <div class="hero-content">
-        <span class="hero-badge">{{ $locale === 'ar' ? 'التقدم والأثر المنشور' : 'Progress and published impact' }}</span>
-        <h1 class="hero-title">{{ $locale === 'ar' ? 'تابع تقدم كل حملة' : 'Follow each campaign’s progress' }}</h1>
-        <p class="hero-subtitle">{{ $locale === 'ar' ? 'تابع تقدم الحملات واطّلع على تحديثات الأثر المراجعة عندما ينشرها المسؤولون.' : 'View campaign progress and reviewed impact updates when administrators publish them.' }}</p>
-        <a class="btn-hero" href="{{ route('cases.index', ['locale' => $locale]) }}">{{ $locale === 'ar' ? 'استعرض الحملات' : 'Explore campaigns' }}</a>
-      </div>
-    </div>
-
-  </div><!-- /.carousel-inner -->
-
-  <button class="carousel-control-prev" type="button"
-          data-bs-target="#heroCarousel" data-bs-slide="prev" aria-label="{{ $locale === 'ar' ? 'الشريحة السابقة' : 'Previous slide' }}">
-    <span class="carousel-control-prev-icon"></span>
-  </button>
-  <button class="carousel-control-next" type="button"
-          data-bs-target="#heroCarousel" data-bs-slide="next" aria-label="{{ $locale === 'ar' ? 'الشريحة التالية' : 'Next slide' }}">
-    <span class="carousel-control-next-icon"></span>
-  </button>
-  <button class="hero-playback" type="button" data-hero-playback hidden aria-pressed="false" data-play="{{ $locale === 'ar' ? 'تشغيل الشرائح' : 'Play slides' }}" data-pause="{{ $locale === 'ar' ? 'إيقاف الشرائح مؤقتًا' : 'Pause slides' }}" aria-controls="heroCarousel">{{ $locale === 'ar' ? 'تشغيل الشرائح' : 'Play slides' }}</button>
-</div><!-- /#heroCarousel -->
+@include('homepage.hero')
 <section id="platformMessage" aria-label="{{ $locale === 'ar' ? 'رسالتنا' : 'Our message' }}"><div class="container"><p>{{ $locale === 'ar' ? 'معًا نحوّل العطاء إلى أثر واضح' : 'Together, we turn giving into visible impact.' }}</p></div></section>
 
 
@@ -759,6 +367,7 @@
       @include('homepage-carousel-controls', ['track' => 'homepage-campaign-track'])
       <p class="homepage-carousel-status" data-carousel-status hidden role="status" aria-live="polite" aria-atomic="true" data-loading-text="{{ $locale === 'ar' ? 'جارٍ التحميل…' : 'Loading…' }}" data-error-text="{{ $locale === 'ar' ? 'تعذر التحميل. اضغط التالي للمحاولة مجدداً.' : 'Could not load more. Select Next to retry.' }}"></p>
     <div class="cases-scroll-wrapper">
+      <span class="visually-hidden" data-carousel-position hidden aria-live="polite"></span>
       <div class="cases-row" id="homepage-campaign-track" data-carousel-track>
 
         @forelse($cases as $case)
@@ -768,8 +377,6 @@
         @endforelse
       </div><!-- /.cases-row -->
     </div><!-- /.cases-scroll-wrapper -->
-      <progress class="homepage-carousel-progress" data-carousel-progress hidden max="1" value="1" aria-label="{{ $locale === 'ar' ? 'موضع الحملات' : 'Campaign position' }}"></progress>
-      <p class="homepage-carousel-position" data-carousel-position hidden role="status" aria-live="polite" aria-atomic="true"></p>
     </div>
     <div class="text-center campaigns-directory-action"><a class="btn-details" href="{{ route('cases.index', ['locale' => $locale]) }}">{{ $locale === 'ar' ? 'عرض جميع الحملات' : 'View all campaigns' }}</a></div>
   </div>
@@ -780,12 +387,15 @@
      SECTION: PUBLISHED IMPACT
 ═══════════════════════════════════════ -->
 <section id="publishedImpact" aria-labelledby="published-impact-title">
-  <div class="container impact-banner-content">
-    <div><p class="section-label">{{ $locale === 'ar' ? 'الحملات المكتملة والأثر المنشور' : 'Completed campaigns & published impact' }}</p>
-    <h2 id="published-impact-title">{{ $locale === 'ar' ? 'اكتشف أثر عطائك' : 'Discover the impact of giving' }}</h2>
-    <p>{{ $locale === 'ar' ? 'استعرض الحملات المكتملة وتقارير الأثر المنشورة.' : 'Explore completed campaigns and their published impact reports.' }}</p></div>
-    <a class="btn-details" href="{{ route('cases.index', ['locale' => $locale, 'status' => 'completed']) }}">{{ $locale === 'ar' ? 'عرض الأثر المنشور' : 'View published impact' }}</a>
+  <div class="impact-banner-content">
+    <div>
+      <h2 id="published-impact-title">{{ $locale === 'ar' ? 'أثر العطاء' : 'The Impact of Giving' }}</h2>
+      <p>{{ $locale === 'ar' ? 'عطاؤك يصنع الفرق ويزرع الأمل في نفوس المحتاجين.' : 'Your generosity makes a difference and brings hope to those who need it most.' }}</p>
+      <a class="btn-details" href="{{ route('cases.index', ['locale' => $locale, 'status' => 'completed']) }}">{{ $locale === 'ar' ? 'استعرض أثر التبرعات' : 'View published impact' }}</a>
+    </div>
   </div>
+    <img src="{{ asset('impact-seedling.webp') }}" alt="" loading="lazy" width="1100" height="550">
+
 </section>
 
 
@@ -795,12 +405,10 @@
 <section id="impactAreas">
   <div class="container">
     <div class="text-center section-intro">
-      <p class="section-label">{{ $locale === 'ar' ? 'استعرض المساعدة' : 'Explore assistance' }}</p>
-      <h2 class="section-title">{{ $locale === 'ar' ? 'فئات الحملات' : 'Campaign categories' }}</h2>
-      <div class="section-divider"></div>
-      <p class="text-muted">{{ $locale === 'ar' ? 'اختر فئة لاستعراض حملات المساعدة المنشورة.' : 'Choose a category to explore published assistance campaigns.' }}</p>
+      <h2>{{ __('homepage_categories.heading', [], $locale) }}</h2>
+      <p>{{ __('homepage_categories.intro', [], $locale) }}</p>
     </div>
-    <div class="homepage-carousel" data-home-carousel data-page-size="8" data-step="8" data-batch-size="8" data-batch-url="{{ route('home.categories.batch', ['locale' => $locale]) }}" data-next-cursor="{{ $categoryCursor ?? '' }}" role="region" aria-roledescription="{{ $locale === 'ar' ? 'عرض شرائح' : 'carousel' }}" aria-label="{{ $locale === 'ar' ? 'فئات الحملات' : 'Campaign categories' }}">
+    <div class="homepage-carousel" data-home-carousel data-page-size="8" data-step="8" data-batch-size="8" data-batch-url="{{ route('home.categories.batch', ['locale' => $locale]) }}" data-next-cursor="{{ $categoryCursor ?? '' }}" role="region" aria-roledescription="{{ $locale === 'ar' ? 'عرض شرائح' : 'carousel' }}" aria-label="{{ __('homepage_categories.heading', [], $locale) }}">
       @include('homepage-carousel-controls', ['track' => 'homepage-category-track'])
       <p class="homepage-carousel-status" data-carousel-status hidden role="status" aria-live="polite" aria-atomic="true" data-loading-text="{{ $locale === 'ar' ? 'جارٍ التحميل…' : 'Loading…' }}" data-error-text="{{ $locale === 'ar' ? 'تعذر التحميل. اضغط التالي للمحاولة مجدداً.' : 'Could not load more. Select Next to retry.' }}"></p>
     <div class="impact-grid" id="homepage-category-track" data-carousel-track>
@@ -815,49 +423,8 @@
 </section>
 
 
-<!-- ═══════════════════════════════════════
-     SECTION: SERVICES
-═══════════════════════════════════════ -->
-
-
-
-<!-- ═══════════════════════════════════════
-     SECTION: STATISTICS
-═══════════════════════════════════════ -->
-<section id="statistics">
-  <div class="container" style="position:relative;z-index:1;">
-    <div class="text-center section-intro">
-      <p class="section-label" style="color:rgba(255,255,255,0.55);">{{ $locale === 'ar' ? 'إحصاءات المنصة' : 'Platform statistics' }}</p>
-      <h2 class="section-title" style="color:var(--white);">{{ $locale === 'ar' ? 'الحملات والتبرعات التجريبية' : 'Campaigns and simulated donations' }}</h2>
-      <div class="section-divider" style="background:var(--accent)"></div>
-      <p style="color:var(--white);">{{ $locale === 'ar' ? 'بيئة أكاديمية تجريبية — لم يحدث أي تحويل مالي حقيقي.' : 'Academic sandbox — no real money transfer occurred.' }}</p>
-      <p style="color:var(--white);">{{ $locale === 'ar' ? 'تشمل إجماليات التبرعات كامل تاريخ المنصة، بما فيه الحملات التي لم تعد منشورة. ويعكس عدد الحملات المكتملة ظهورها العام الحالي.' : 'Donation totals cover the platform’s lifetime, including campaigns no longer public. Completed campaigns reflect current public visibility.' }}</p>
-    </div>
-    <div class="row g-4 justify-content-center">
-      <div class="col-6 col-md-4 fade-up delay-1">
-        <div class="stat-item">
-          <div class="stat-icon"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i></div>
-          <div class="stat-number" dir="ltr" style="overflow-wrap:anywhere;">{{ ($statistics->donationAmount ?? null) === null ? ($locale === 'ar' ? 'غير متاح' : 'Unavailable') : $statistics->donationAmount.' '.($locale === 'ar' ? 'ج.س' : 'SDG') }}</div>
-          <div class="stat-label">{{ $locale === 'ar' ? 'إجمالي قيمة التبرعات التجريبية الناجحة' : 'Successful simulated donation amount' }}</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-4 fade-up delay-2">
-        <div class="stat-item">
-          <div class="stat-icon"><i class="fa-solid fa-heart" aria-hidden="true"></i></div>
-          <div class="stat-number" dir="ltr" style="overflow-wrap:anywhere;">{{ $statistics->donationCount ?? ($locale === 'ar' ? 'غير متاح' : 'Unavailable') }}</div>
-          <div class="stat-label">{{ $locale === 'ar' ? 'عدد التبرعات التجريبية الناجحة' : 'Successful simulated donation count' }}</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-4 fade-up delay-3">
-        <div class="stat-item">
-          <div class="stat-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
-          <div class="stat-number" dir="ltr" style="overflow-wrap:anywhere;">{{ $statistics->completedCampaignCount ?? ($locale === 'ar' ? 'غير متاح' : 'Unavailable') }}</div>
-          <div class="stat-label">{{ $locale === 'ar' ? 'عدد الحملات المكتملة المنشورة' : 'Publicly completed campaign count' }}</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+@include('homepage.mission')
+@include('homepage.reviews')
 
 <section id="services">
   <div class="container">
@@ -867,7 +434,7 @@
       <div class="section-divider"></div>
     </div>
     <div class="row g-4">
-      <div class="col-md-4 col-sm-6 fade-up delay-1">
+      <div class="col-md-4 col-sm-6 fade-up">
         <div class="service-card">
           <div class="service-icon"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></div>
           <h5 class="service-title">{{ $locale === 'ar' ? 'استعرض حملات المساعدة' : 'Explore assistance campaigns' }}</h5>
@@ -875,7 +442,7 @@
           <a class="service-link" href="{{ route('cases.index', ['locale' => $locale]) }}">{{ $locale === 'ar' ? 'استعرض الحملات' : 'Explore campaigns' }}</a>
         </div>
       </div>
-      <div class="col-md-4 col-sm-6 fade-up delay-2">
+      <div class="col-md-4 col-sm-6 fade-up">
         <div class="service-card">
           <div class="service-icon"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i></div>
           <h5 class="service-title">{{ $locale === 'ar' ? 'قدّم تبرعًا' : 'Make a donation' }}</h5>
@@ -883,7 +450,7 @@
           <a class="service-link" href="{{ route('cases.index', ['locale' => $locale]) }}">{{ $locale === 'ar' ? 'اختر حملة' : 'Choose a campaign' }}</a>
         </div>
       </div>
-      <div class="col-md-4 col-sm-6 fade-up delay-3">
+      <div class="col-md-4 col-sm-6 fade-up">
         <div class="service-card">
           <div class="service-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></div>
           <h5 class="service-title">{{ $locale === 'ar' ? 'تابع التقدم والأثر المنشور' : 'Follow progress and published impact' }}</h5>
@@ -899,39 +466,7 @@
 <!-- ═══════════════════════════════════════
      SECTION: FOOTER
 ═══════════════════════════════════════ -->
-<footer>
-  <div class="container">
-    <div class="row g-5">
-      <div class="col-lg-4">
-        <div class="footer-brand-main">{{ $locale === 'ar' ? 'جمعية الكلم الطيب الخيرية' : 'Al-Kalim Al-Tayyib Donation Platform' }}</div>
-        <p class="footer-about">{{ $locale === 'ar' ? 'جمعية الكلم الطيب الخيرية منصة إنسانية تهدف إلى تنظيم حملات التبرع، ودعم الأسر المحتاجة، ومتابعة وصول المساعدات بطريقة واضحة وموثوقة تحفظ خصوصية المستفيدين وكرامتهم.' : 'Al-Kalim Al-Tayyib Donation Platform is a humanitarian platform dedicated to organizing donation campaigns, supporting families in need, and following the delivery of assistance through a clear and reliable process that protects beneficiaries’ privacy and dignity.' }}</p>
-      </div>
-      <div class="col-6 col-lg-2">
-        <h6 class="footer-heading">{{ $locale === 'ar' ? 'روابط سريعة' : 'Quick Links' }}</h6>
-        <ul class="footer-links">
-          <li><a href="{{ route('home.localized', ['locale' => $locale]) }}"><i class="fa-solid fa-chevron-{{ $locale === 'ar' ? 'left' : 'right' }}" aria-hidden="true"></i> {{ $locale === 'ar' ? 'الرئيسية' : 'Home' }}</a></li>
-          <li><a href="{{ route('cases.index', ['locale' => $locale]) }}"><i class="fa-solid fa-chevron-{{ $locale === 'ar' ? 'left' : 'right' }}" aria-hidden="true"></i> {{ $locale === 'ar' ? 'الحملات' : 'Campaigns' }}</a></li>
-          <li><a href="#services"><i class="fa-solid fa-chevron-{{ $locale === 'ar' ? 'left' : 'right' }}" aria-hidden="true"></i> {{ $locale === 'ar' ? 'كيف تعمل المنصة؟' : 'How the Platform Works' }}</a></li>
-          <li><a href="#impactAreas"><i class="fa-solid fa-chevron-{{ $locale === 'ar' ? 'left' : 'right' }}" aria-hidden="true"></i> {{ $locale === 'ar' ? 'فئات الحملات' : 'Campaign categories' }}</a></li>
-        </ul>
-      </div>
-      <div class="col-6 col-lg-2">
-        @guest
-        <h6 class="footer-heading">{{ $locale === 'ar' ? 'الحساب' : 'Account' }}</h6>
-        <ul class="footer-links">
-          <li><a href="{{ route('login') }}"><i class="fa-solid fa-chevron-{{ $locale === 'ar' ? 'left' : 'right' }}" aria-hidden="true"></i> {{ $locale === 'ar' ? 'تسجيل الدخول' : 'Login' }}</a></li>
-          <li><a href="{{ route('register') }}"><i class="fa-solid fa-chevron-{{ $locale === 'ar' ? 'left' : 'right' }}" aria-hidden="true"></i> {{ $locale === 'ar' ? 'إنشاء حساب' : 'Register' }}</a></li>
-        </ul>
-        @endguest
-      </div>
-      <div class="col-lg-4">
-        <h6 class="footer-heading">{{ $locale === 'ar' ? 'الموقع' : 'Location' }}</h6>
-        <div class="footer-contact-item"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>{{ $locale === 'ar' ? 'الرياض، المملكة العربية السعودية' : 'Riyadh, Saudi Arabia' }}</span></div>
-      </div>
-    </div>
-    <div class="footer-bottom"><p>© {{ now()->year }} {{ $locale === 'ar' ? 'جمعية الكلم الطيب الخيرية' : 'Al-Kalim Al-Tayyib Donation Platform' }}. {{ $locale === 'ar' ? 'جميع الحقوق محفوظة.' : 'All Rights Reserved.' }}</p></div>
-  </div>
-</footer>
+@include('homepage.footer')
 
 <!-- Back to Top -->
 <button id="backToTop" onclick="window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'})" title="{{ $locale === 'ar' ? 'العودة إلى الأعلى' : 'Back to top' }}">
@@ -988,13 +523,6 @@ function setLang(lang) {
   // 5. Update lang switcher button states
   document.getElementById('btnEN').classList.toggle('active', lang === 'en');
   document.getElementById('btnAR').classList.toggle('active', lang === 'ar');
-
-  // 6. Update footer chevron direction for links
-  document.querySelectorAll('.footer-links a i').forEach(icon => {
-    icon.className = lang === 'ar'
-      ? 'fa-solid fa-chevron-left'
-      : 'fa-solid fa-chevron-right';
-  });
 }
 
 // ════════════════════════════════════════════════════════════
@@ -1003,20 +531,6 @@ function setLang(lang) {
 window.addEventListener('scroll', () => {
   document.getElementById('backToTop').classList.toggle('visible', window.scrollY > 420);
 }, { passive: true });
-
-// ════════════════════════════════════════════════════════════
-// SCROLL ANIMATIONS: IntersectionObserver for .fade-up
-// ════════════════════════════════════════════════════════════
-const fadeObserver = typeof IntersectionObserver === 'function' ? new IntersectionObserver((entries) => {
-  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
-}, { threshold: 0.10 }) : null;
-
-document.querySelectorAll('.fade-up').forEach(el => fadeObserver?.observe(el));
-
-// ════════════════════════════════════════════════════════════
-// DONATION BUTTON: feedback on click
-// ════════════════════════════════════════════════════════════
-
 
 // ════════════════════════════════════════════════════════════
 // INIT: Apply persisted language on page load

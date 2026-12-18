@@ -12,9 +12,9 @@
       const pagedCategories = step === baseSize;
       const batchSize = Number(root.dataset.batchSize);
       const track = root.querySelector('[data-carousel-track]');
+      const scroller = !pagedCategories && track?.parentElement;
       const previous = root.querySelector('[data-carousel-previous]');
       const next = root.querySelector('[data-carousel-next]');
-      const progress = root.querySelector('[data-carousel-progress]');
       const position = root.querySelector('[data-carousel-position]');
       const status = root.querySelector('[data-carousel-status]');
       if (!track || !previous || !next || !status || !size || !step || !batchSize) return;
@@ -25,21 +25,35 @@
       const last = () => step === size
         ? Math.floor(Math.max(0, items.length - 1) / size) * size
         : Math.max(0, items.length - size);
+      const mobile = () => scroller && !desktop.matches;
+      const atEnd = () => Math.abs(scroller.scrollLeft) + scroller.clientWidth >= scroller.scrollWidth - 1;
+      const slide = direction => {
+        if (items.length < 2) return;
+        const distance = items[1].offsetLeft - items[0].offsetLeft;
+        scroller.scrollBy({
+          left: direction * distance,
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        });
+      };
       const render = () => {
         const active = desktop.matches;
-        const controls = active && (items.length > size || cursor !== null);
+        const controls = mobile()
+          ? (items.length > 1 && scroller.scrollWidth > scroller.clientWidth) || cursor !== null
+          : active && (items.length > size || cursor !== null);
         root.classList.toggle('is-enhanced', active);
         root.classList.toggle('has-controls', controls);
         root.setAttribute('aria-busy', String(loading));
-        items.forEach((item, index) => { item.hidden = active && (index < start || index >= start + size); });
+        items.forEach((item, index) => {
+          const hidden = active && (index < start || index >= start + size);
+          if (item.hidden && !hidden && !item.dataset.reveal) item.dataset.carouselReturn = '';
+          item.hidden = hidden;
+        });
         previous.hidden = !controls;
         next.hidden = !controls && !(pagedCategories && !active && cursor);
-        previous.disabled = loading || start === 0;
-        next.disabled = loading || (start >= last() && cursor === null);
-        if (progress) {
-          progress.hidden = position.hidden = !controls;
-          progress.max = Math.max(1, last() + 1);
-          progress.value = start + 1;
+        previous.disabled = loading || (mobile() ? Math.abs(scroller.scrollLeft) < 1 : start === 0);
+        next.disabled = loading || ((mobile() ? atEnd() : start >= last()) && cursor === null);
+        if (position) {
+          position.hidden = !controls || !active;
           position.textContent = `${start + 1}–${Math.min(start + size, items.length)} / ${items.length}${cursor ? '+' : ''}`;
         }
       };
@@ -68,11 +82,6 @@
               keys.add(card.dataset.carouselKey);
               track.append(card);
               items.push(card);
-              if (card.classList.contains('fade-up')) {
-                // Reuse the homepage observer for the newly appended category cards.
-                if (typeof fadeObserver !== 'undefined' && fadeObserver) fadeObserver.observe(card);
-                else card.classList.add('visible');
-              }
             }
           });
           cursor = data.next_cursor;
@@ -88,12 +97,18 @@
       };
       previous.addEventListener('click', () => {
         if (loading) return;
+        if (mobile()) return slide(-1);
         start = Math.max(0, start - step);
         status.hidden = true;
         render();
       });
       next.addEventListener('click', async () => {
         if (loading || next.disabled) return;
+        if (mobile()) {
+          if (atEnd() && cursor && !(await load())) return;
+          if (!atEnd()) slide(1);
+          return;
+        }
         if (!desktop.matches && pagedCategories) {
           await load();
           return;
@@ -105,6 +120,14 @@
         status.hidden = true;
         render();
       });
+      if (scroller) {
+        scroller.addEventListener('scroll', () => {
+          if (!mobile()) return;
+          previous.disabled = loading || Math.abs(scroller.scrollLeft) < 1;
+          next.disabled = loading || (atEnd() && !cursor);
+        }, { passive: true });
+        window.addEventListener('resize', render);
+      }
       desktop.addEventListener('change', () => { start = 0; render(); });
       wide.addEventListener('change', () => {
         size = wide.matches ? wideSize : baseSize;

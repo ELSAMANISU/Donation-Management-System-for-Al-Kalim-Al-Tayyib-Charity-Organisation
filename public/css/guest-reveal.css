@@ -1,0 +1,27 @@
+/* The server renders visible content. Only observed, offscreen elements wait. */
+@media screen and (prefers-reduced-motion: no-preference) {
+    #publishedImpact { overflow: clip; }
+
+    [data-reveal] {
+        --reveal-offset: 0 24px;
+        --reveal-time: 680ms;
+        --reveal-ease: cubic-bezier(.22, 1, .36, 1);
+    }
+    :is(.section-intro, .header-title, .formal-report-header, .suggestions h2)[data-reveal] {
+        --reveal-offset: 0 16px;
+        --reveal-time: 560ms;
+    }
+    #publishedImpact img[data-reveal] { --reveal-offset: 26px 0; }
+    [dir="rtl"] #publishedImpact img[data-reveal] { --reveal-offset: -26px 0; }
+
+    [data-reveal="waiting"]:not(:focus-within) {
+        opacity: 0;
+        translate: var(--reveal-offset);
+        transition: none;
+    }
+    [data-reveal="entering"]:not(:focus-within) {
+        transition: opacity var(--reveal-time) var(--reveal-ease) var(--reveal-delay),
+                    translate var(--reveal-time) var(--reveal-ease) var(--reveal-delay),
+                    transform .3s, box-shadow .3s;
+    }
+}

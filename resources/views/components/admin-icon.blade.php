@@ -23,6 +23,9 @@
         @case('shield')
             <path d="m12 3 8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6zm-3 9 2 2 4-4"/>
             @break
+        @case('reviews')
+            <path d="m12 2 3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5 1.2-7-5-5 7-1Z"/>
+            @break
         @case('reports')
             <path d="M4 3v17h17M9 16v-4m5 4V8m5 8V5"/>
             @break

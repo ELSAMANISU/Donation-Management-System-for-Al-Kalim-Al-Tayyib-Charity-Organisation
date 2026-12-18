@@ -1,27 +1,15 @@
 @if($paginator->hasPages())
 <nav class="pagination" aria-label="{{ $locale === 'ar' ? 'صفحات الحملات' : 'Campaign pages' }}">
-  @if($paginator->onFirstPage())
-    <span aria-disabled="true">{{ $locale === 'ar' ? 'السابق' : 'Previous' }}</span>
-  @else
-    <a href="{{ $paginator->previousPageUrl() }}" rel="prev">{{ $locale === 'ar' ? 'السابق' : 'Previous' }}</a>
-  @endif
-  @foreach($elements as $element)
-    @if(is_string($element))
-      <span class="ellipsis">{{ $element }}</span>
+  @foreach(['prev' => $paginator->previousPageUrl(), 'next' => $paginator->nextPageUrl()] as $rel => $url)
+    @php
+      $next = $rel === 'next';
+      $label = $next ? ($locale === 'ar' ? 'الصفحة التالية' : 'Next page') : ($locale === 'ar' ? 'الصفحة السابقة' : 'Previous page');
+    @endphp
+    @if($url)
+      <a href="{{ $url }}" rel="{{ $rel }}" aria-label="{{ $label }}">@include('cases.chevron')</a>
     @else
-      @foreach($element as $page => $url)
-        @if($page === $paginator->currentPage())
-          <span aria-current="page">{{ $page }}</span>
-        @else
-          <a href="{{ $url }}" aria-label="{{ $locale === 'ar' ? 'الصفحة '.$page : 'Page '.$page }}">{{ $page }}</a>
-        @endif
-      @endforeach
+      <button type="button" disabled aria-label="{{ $label }}">@include('cases.chevron')</button>
     @endif
   @endforeach
-  @if($paginator->hasMorePages())
-    <a href="{{ $paginator->nextPageUrl() }}" rel="next">{{ $locale === 'ar' ? 'التالي' : 'Next' }}</a>
-  @else
-    <span aria-disabled="true">{{ $locale === 'ar' ? 'التالي' : 'Next' }}</span>
-  @endif
 </nav>
 @endif

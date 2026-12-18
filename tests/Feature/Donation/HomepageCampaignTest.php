@@ -80,7 +80,7 @@ class HomepageCampaignTest extends TestCase
     }
 
     #[DataProvider('cardLocales')]
-    public function test_progress_items_and_funded_status_precede_details_without_donation(string $locale, string $direction, string $progressLabel, string $fundedMessage, string $detailsLabel): void
+    public function test_only_eligible_campaigns_show_progress_and_donation_details(string $locale, string $direction, string $progressLabel, string $detailsLabel): void
     {
         $funded = Campaign::factory()->funded()->create(['title_en' => 'Funded presentation fixture', 'title_ar' => 'حملة مكتملة للعرض']);
         $active = $this->campaign(['title_en' => 'Active presentation fixture', 'title_ar' => 'حملة نشطة للعرض']);
@@ -95,37 +95,31 @@ class HomepageCampaignTest extends TestCase
         }
         $xpath = new \DOMXPath($document);
         $cards = $xpath->query('//section[@id="donationCases"]//article');
-        $this->assertCount(2, $cards);
+        $this->assertCount(1, $cards);
+        $response->assertDontSee($funded->slug);
         foreach ($cards as $card) {
             $title = trim($xpath->query('.//h3', $card)->item(0)->textContent);
-            $isFunded = $title === $funded->{'title_'.$locale};
+            $this->assertSame($active->{'title_'.$locale}, $title);
             $bar = $xpath->query('.//*[@role="progressbar"]', $card)->item(0);
             $this->assertSame($progressLabel, $bar->getAttribute('aria-label'));
-            $this->assertSame($isFunded ? '100' : '25', $bar->getAttribute('aria-valuenow'));
+            $this->assertSame('25', $bar->getAttribute('aria-valuenow'));
             $percentage = $xpath->query('.//span[@class="compact-percentage"]', $card)->item(0);
-            $this->assertSame($isFunded ? '100%' : '25%', trim($percentage->textContent));
+            $this->assertSame('25%', trim($percentage->textContent));
             $actions = $xpath->query('.//div[@class="compact-donation"]', $card)->item(0);
             $details = $xpath->query('.//a[@class="compact-details"]', $card);
             $this->assertCount(1, $details);
             $this->assertSame($detailsLabel, trim($details->item(0)->textContent));
-            $this->assertSame(route($isFunded ? 'cases.show' : 'donations.create', ['locale' => $locale, 'campaign' => $isFunded ? $funded->slug : $active->slug]), $details->item(0)->getAttribute('href'));
+            $this->assertSame(route('donations.create', ['locale' => $locale, 'campaign' => $active->slug]), $details->item(0)->getAttribute('href'));
             $status = $xpath->query('.//p[@role="status"]', $card);
-            if ($isFunded) {
-                $this->assertCount(1, $status);
-                $this->assertSame($fundedMessage, trim($status->item(0)->textContent));
-                $this->assertSame($actions, $status->item(0)->parentNode);
-                $this->assertCount(0, $xpath->query('./a', $actions));
-                $this->assertCount(0, $xpath->query('.//a[contains(@href, "/donate")]', $card));
-            } else {
-                $this->assertCount(0, $status);
-                $this->assertCount(1, $xpath->query('./a', $actions));
-            }
+            $this->assertCount(0, $status);
+            $this->assertCount(1, $xpath->query('./a', $actions));
+
         }
     }
 
     public static function cardLocales(): array
     {
-        return [['en', 'ltr', 'Campaign progress', 'Campaign fully funded.', 'View details'], ['ar', 'rtl', 'تقدم الحملة', 'اكتمل تمويل الحملة.', 'عرض التفاصيل']];
+        return [['en', 'ltr', 'Campaign progress', 'View details'], ['ar', 'rtl', 'تقدم الحملة', 'عرض التفاصيل']];
     }
 
     public function test_compact_cards_keep_full_titles_and_two_money_values_with_existing_destinations(): void
@@ -216,7 +210,7 @@ class HomepageCampaignTest extends TestCase
             }
             $this->assertCount(4, array_slice($response->viewData('cases')->all(), 0, (int) $root->getAttribute('data-page-size')));
             $this->assertCount(2, $xpath->query('.//button[@type="button"][@aria-controls="homepage-campaign-track"]', $root));
-            $this->assertCount(1, $xpath->query('.//progress[@data-carousel-progress]', $root));
+            $this->assertCount(0, $xpath->query('.//progress[@data-carousel-progress]', $root));
             $this->assertCount(1, $xpath->query('.//*[@data-carousel-position][@aria-live="polite"]', $root));
             $response->assertSee($locale === 'ar' ? 'عرض جميع الحملات' : 'View all campaigns');
         }
@@ -251,7 +245,7 @@ class HomepageCampaignTest extends TestCase
         $this->get('/en')->assertOk()->assertDontSee($campaign->title_en)->assertSee('No published Campaigns at the moment.');
         $this->get('/ar')->assertOk()->assertSee('لا توجد حملات منشورة حالياً.');
         $funded = Campaign::factory()->funded()->create(['title_en' => 'Funded homepage fixture']);
-        $page = $this->get('/en')->assertOk()->assertSee($funded->title_en)->assertSee('Campaign fully funded.')->assertDontSee('/'.$funded->slug.'/donate');
+        $page = $this->get('/en')->assertOk()->assertDontSee($funded->title_en)->assertDontSee('Campaign fully funded.')->assertDontSee('/'.$funded->slug.'/donate');
         $source = file_get_contents(resource_path('views/welcome.blade.php'));
         foreach (['SAR', '18,450', '34,200', '51,000', '12,300', '26,000', '40,000', '100,000', '30,000', 'case-input-group', 'parseFloat', 'handleDonate', 'Case 1: Quran Education', 'Min. 10', 'data-progress='] as $legacy) {
             $this->assertStringNotContainsString($legacy, $source);

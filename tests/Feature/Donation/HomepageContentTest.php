@@ -35,10 +35,12 @@ class HomepageContentTest extends TestCase
             $dom = $this->dom($page->getContent());
             $nav = '//*[@id="mainNav"]';
             $links = $dom->query($nav.'//ul//a');
-            $this->assertSame([route('home.localized', $locale), '#donationCases', '#services', '#impactAreas'],
+            $this->assertSame([route('home.localized', $locale), '#donationCases', '#services', '#impactAreas', '#reviews'],
                 array_map(fn ($link) => $link->getAttribute('href'), iterator_to_array($links)));
             $this->assertSame($labels, [trim($links->item(2)->textContent), trim($links->item(3)->textContent)]);
-            $this->assertCount(0, $dom->query($nav.'//a//svg'));
+            $this->assertCount(1, $dom->query($nav.'//a[@class="navbar-brand"]//svg[@aria-hidden="true"]'));
+            $this->assertSame($dom->query('//*[@id="cf-hand"]')->item(0)->getAttribute('d'), $dom->query('//*[@id="nav-hand"]')->item(0)->getAttribute('d'));
+            $this->assertSame(route('home.localized', $locale), $dom->query($nav.'//a[@class="navbar-brand"]')->item(0)->getAttribute('href'));
             $this->assertCount(1, $dom->query($nav.'//span[@class="public-nav-indicator"][@aria-hidden="true"]'));
 
             $actions = $dom->query($nav.'//div[@class="public-nav-actions"]/a');
@@ -65,8 +67,8 @@ class HomepageContentTest extends TestCase
     public function test_approved_localized_content_and_existing_visual_classes(): void
     {
         $copy = [
-            'en' => ['ltr', 'Al-Kalim Al-Tayyib Donation Platform', 'Riyadh, Saudi Arabia', 'How the Platform Works', 'Explore assistance campaigns', 'Make a donation', 'Follow progress and published impact', 'Academic sandbox — no real money transfer occurred.', 'Al-Kalim Al-Tayyib Donation Platform is a humanitarian platform dedicated to organizing donation campaigns, supporting families in need, and following the delivery of assistance through a clear and reliable process that protects beneficiaries’ privacy and dignity.'],
-            'ar' => ['rtl', 'جمعية الكلم الطيب الخيرية', 'الرياض، المملكة العربية السعودية', 'كيف تعمل المنصة؟', 'استعرض حملات المساعدة', 'قدّم تبرعًا', 'تابع التقدم والأثر المنشور', 'بيئة أكاديمية تجريبية — لم يحدث أي تحويل مالي حقيقي.', 'جمعية الكلم الطيب الخيرية منصة إنسانية تهدف إلى تنظيم حملات التبرع، ودعم الأسر المحتاجة، ومتابعة وصول المساعدات بطريقة واضحة وموثوقة تحفظ خصوصية المستفيدين وكرامتهم.'],
+            'en' => ['ltr', 'Al-Kalim Al-Tayyib Donation Platform', 'Sudan', 'How the Platform Works', 'Explore assistance campaigns', 'Make a donation', 'Follow progress and published impact', 'Academic sandbox — no real money transfer occurred.', 'Connecting donors with families across Sudan.'],
+            'ar' => ['rtl', 'جمعية الكلم الطيب الخيرية', 'السودان', 'كيف تعمل المنصة؟', 'استعرض حملات المساعدة', 'قدّم تبرعًا', 'تابع التقدم والأثر المنشور', 'بيئة أكاديمية تجريبية — لم يحدث أي تحويل مالي حقيقي.', 'نربط المتبرعين بالأسر في مختلف أنحاء السودان.'],
         ];
         foreach ($copy as $locale => [$dir, $name, $location, $heading, $first, $second, $third, $disclosure, $description]) {
             $response = $this->get('/'.$locale)->assertOk()->assertSee('lang="'.$locale.'" dir="'.$dir.'"', false);
@@ -78,14 +80,18 @@ class HomepageContentTest extends TestCase
             foreach ([$heading, $first, $second, $third] as $text) {
                 $this->assertStringContainsString($text, $dom->query('//*[@id="services"]')->item(0)->textContent);
             }
-            $this->assertStringContainsString($disclosure, $dom->query('//*[@id="statistics"]')->item(0)->textContent);
+            $response->assertDontSee($disclosure);
             $this->assertCount(3, $dom->query('//*[@class="service-card"]'));
-            $this->assertCount(3, $dom->query('//*[@class="stat-item"]'));
+            $this->assertCount(0, $dom->query('//*[@class="stat-item"]'));
             foreach (['hero-overlay', 'hero-content', 'service-icon', 'service-title', 'service-desc', 'section-divider', 'fade-up', 'footer-about'] as $class) {
                 $response->assertSee($class);
             }
             $response->assertSee('--primary:       #63C1E7', false)->assertSee('--accent:        #F4773F', false)->assertSee('--navy:          #0d2b45', false);
-            $response->assertSee('photo-1488521787991-ed7bbaae773c')->assertSee('photo-1542810634-71277d95dcbb')->assertSee('photo-1509099836639-18ba1795216d');
+            foreach (['education', 'clean-water', 'food-assistance'] as $photo) {
+                $path = 'images/hero/'.$photo.'.webp';
+                $response->assertSee(asset($path));
+                $this->assertSame(IMAGETYPE_WEBP, getimagesize(public_path($path))[2]);
+            }
             $response->assertSee("window.location.assign('/' + lang)", false)->assertSee('bootstrap.rtl.min.css');
         }
     }
@@ -97,20 +103,32 @@ class HomepageContentTest extends TestCase
             $dom = $this->dom($response->getContent());
             $response->assertSeeInOrder(['id="mainNav"', 'id="heroCarousel"', 'id="platformMessage"',
                 '<section id="donationCases">', 'campaigns-directory-action', '<section id="publishedImpact"',
-                '<section id="impactAreas">', '<section id="statistics">', '<section id="services">', '<footer>'], false);
+                '<section id="impactAreas">', '<section id="mission"', '<section id="reviews"', '<section id="services">', '<footer class="charity-footer">'], false);
             $this->assertSame($locale === 'ar' ? 'معًا نحوّل العطاء إلى أثر واضح' : 'Together, we turn giving into visible impact.', trim($dom->query('//*[@id="platformMessage"]//p')->item(0)->textContent));
             $this->assertSame(route('cases.index', ['locale' => $locale]), $dom->query('//*[contains(@class,"campaigns-directory-action")]//a')->item(0)->getAttribute('href'));
             $banner = $dom->query('//*[@id="publishedImpact"]')->item(0);
-            $this->assertStringContainsString($locale === 'ar' ? 'اكتشف أثر عطائك' : 'Discover the impact of giving', $banner->textContent);
-            $this->assertStringContainsString($locale === 'ar' ? 'استعرض الحملات المكتملة وتقارير الأثر المنشورة.' : 'Explore completed campaigns and their published impact reports.', $banner->textContent);
+            $this->assertSame($locale === 'ar' ? 'أثر العطاء' : 'The Impact of Giving', $dom->query('.//h2', $banner)->item(0)->textContent);
+            $this->assertCount(1, $dom->query('.//p', $banner));
+            $this->assertSame($locale === 'ar' ? 'عطاؤك يصنع الفرق ويزرع الأمل في نفوس المحتاجين.' : 'Your generosity makes a difference and brings hope to those who need it most.', $dom->query('.//p', $banner)->item(0)->textContent);
             $this->assertSame(route('cases.index', ['locale' => $locale, 'status' => 'completed']), $dom->query('.//a', $banner)->item(0)->getAttribute('href'));
-            $this->assertSame($locale === 'ar' ? 'عرض الأثر المنشور' : 'View published impact', trim($dom->query('.//a', $banner)->item(0)->textContent));
-            $this->assertCount(3, $dom->query('//*[@id="heroCarousel"]//*[@data-bs-slide-to and @aria-label]'));
-            $this->assertCount(2, $dom->query('//*[@id="heroCarousel"]//*[@data-bs-slide and @aria-label]'));
+            $this->assertSame($locale === 'ar' ? 'استعرض أثر التبرعات' : 'View published impact', trim($dom->query('.//a', $banner)->item(0)->textContent));
+            $this->assertCount(3, $dom->query('//*[@id="heroCarousel"]//*[@data-hero-slide and @aria-label]'));
+            $this->assertCount(3, $dom->query('//*[@id="heroCarousel"]//a[@href="#mission"]'));
+            $this->assertCount(3, $dom->query('//*[@id="heroCarousel"]//a[@href="'.route('cases.index', $locale).'"]'));
+            $this->assertCount(2, $dom->query('//*[@id="heroCarousel"]//*[@inert]'));
+            $this->assertCount(1, $dom->query('//link[@rel="preload" and @as="image" and @href="'.asset('images/hero/education.webp').'"]'));
+            foreach (__('hero.slides', [], $locale) as $slide) {
+                foreach ($slide as $line) {
+                    $response->assertSee($line);
+                }
+            }
             $this->assertCount(1, $dom->query('//*[@id="heroCarousel"]//button[@data-hero-playback and @aria-controls="heroCarousel"]'));
             $this->assertCount(3, $dom->query('//*[@id="heroCarousel"]//img[@alt]'));
             $this->assertCount(0, $dom->query('//*[@id="heroCarousel"][@data-bs-ride] | //a[contains(@href,"/admin")] | //*[@id="quranSep"]'));
-            $response->assertSee('clamp(360px, 44vh, 480px)', false)->assertSee('max(580px, 100vh)', false)->assertSee('@media (prefers-reduced-motion: reduce)', false)
+            $styles = file_get_contents(public_path('css/homepage-hero.css'));
+            $this->assertStringContainsString('clamp(420px, 55vh, 550px)', $styles);
+            $this->assertStringNotContainsString('100vh', $styles);
+            $response->assertSee(asset('css/homepage-hero.css'))->assertDontSee('max(580px, 100vh)', false)->assertSee('@media (prefers-reduced-motion: reduce)', false)
                 ->assertSee('data-wide-page-size="5"', false)->assertSee('object-fit: cover;', false);
         }
     }
@@ -122,16 +140,69 @@ class HomepageContentTest extends TestCase
             $response->assertDontSee($removed, false);
         }
         $dom = $this->dom($response->getContent());
-        $this->assertCount(0, $dom->query('//footer//input | //footer//button | //*[@id="partners"]'));
-        $this->assertStringNotContainsString('340', $dom->query('//*[@id="statistics"]')->item(0)->textContent);
-        $this->assertStringNotContainsString('12', $dom->query('//*[@id="statistics"]')->item(0)->textContent);
+        $this->assertCount(0, $dom->query('//footer//input | //footer//button[not(@aria-controls or @class="cf-top")] | //*[@id="partners"]'));
+        $this->assertCount(0, $dom->query('//*[@id="statistics"]'));
+    }
+
+    public function test_mission_shows_the_approved_photo_four_values_and_localized_active_directory(): void
+    {
+        $photo = public_path('images/homepage/mission-volunteer.png');
+        $this->assertSame([761, 919, IMAGETYPE_PNG], array_slice(getimagesize($photo), 0, 3));
+
+        foreach (['en', 'ar'] as $locale) {
+            $dom = $this->dom($this->get('/'.$locale)->assertOk()->getContent());
+            $section = $dom->query('//section[@id="mission"]')->item(0);
+            $this->assertNotNull($section);
+            $this->assertSame('impactAreas', $dom->query('preceding-sibling::section[1]', $section)->item(0)->getAttribute('id'));
+            $this->assertSame('reviews', $dom->query('following-sibling::section[1]', $section)->item(0)->getAttribute('id'));
+            $this->assertSame(asset('images/homepage/mission-volunteer.png'), $dom->query('.//img', $section)->item(0)->getAttribute('src'));
+            $this->assertCount(4, $dom->query('.//li//svg[@aria-hidden="true"]', $section));
+            $this->assertCount(4, $dom->query('.//li//strong', $section));
+            $this->assertSame($locale === 'ar' ? 'أينما كانوا' : 'wherever they are', $dom->query('.//h2/span', $section)->item(0)->textContent);
+            $this->assertSame('2050', $section->getAttribute('data-reveal-duration'));
+            $this->assertSame(route('cases.index', ['locale' => $locale]), $dom->query('.//li[1]/a', $section)->item(0)->getAttribute('href'));
+            $this->assertCount(1, $dom->query('.//li[2]/button[@aria-controls="mission-privacy"]', $section));
+            $this->assertSame('#impactAreas', $dom->query('.//li[3]/a', $section)->item(0)->getAttribute('href'));
+            $this->assertSame(route('cases.index', ['locale' => $locale, 'status' => 'completed']), $dom->query('.//li[4]/a', $section)->item(0)->getAttribute('href'));
+            $dialog = $dom->query('.//dialog[@id="mission-privacy"]', $section)->item(0);
+            foreach (['aria-labelledby' => 'privacy_title', 'aria-describedby' => 'privacy_text'] as $attribute => $key) {
+                $this->assertSame(__('mission.'.$key, [], $locale), $dom->query('.//*[@id="'.$dialog->getAttribute($attribute).'"]', $dialog)->item(0)->textContent);
+            }
+            $link = $dom->query('.//a[@class="mission-action"]', $section)->item(0);
+            $this->assertSame(route('cases.index', ['locale' => $locale]), $link->getAttribute('href'));
+            $this->assertSame($locale === 'ar' ? 'استعرض الحملات' : 'Explore campaigns', $link->textContent);
+        }
+    }
+
+    public function test_footer_only_links_active_causes_and_configured_social_profiles(): void
+    {
+        $slugs = ['food-assistance', 'medical-assistance', 'education-support', 'clean-water'];
+        foreach ($slugs as $slug) {
+            Category::factory()->create(['slug' => $slug, 'is_active' => true]);
+        }
+        foreach (['en', 'ar'] as $locale) {
+            $dom = $this->dom($this->get('/'.$locale)->assertOk()->getContent());
+            $this->assertCount(5, $dom->query('//footer//div[@class="cf-grid"]/div'));
+            $this->assertCount(0, $dom->query('//footer//div[@class="cf-social"]/a'));
+            $this->assertCount(1, $dom->query('//footer//button[@aria-controls="mission-privacy"]'));
+            foreach ($slugs as $slug) {
+                $url = route('cases.index', ['locale' => $locale, 'category' => $slug]);
+                $this->assertCount(1, $dom->query('//footer//a[@href="'.$url.'"]'));
+                $this->get($url)->assertOk();
+            }
+        }
+        Category::where('slug', 'clean-water')->update(['is_active' => false]);
+        config(['footer.social.Facebook' => 'https://example.org/charity']);
+        $dom = $this->dom($this->get('/en')->assertOk()->getContent());
+        $this->assertCount(0, $dom->query('//footer//a[contains(@href, "category=clean-water")]'));
+        $this->assertCount(1, $dom->query('//footer//a[@href="https://example.org/charity"]'));
     }
 
     public function test_footer_and_public_navigation_have_real_localized_destinations(): void
     {
         foreach (['en', 'ar'] as $locale) {
             $dom = $this->dom($this->get('/'.$locale)->assertOk()->getContent());
-            $allowed = [route('home.localized', ['locale' => $locale]), route('cases.index', ['locale' => $locale]), route('login'), route('register'), '#services', '#impactAreas'];
+            $allowed = [route('home.localized', 'en'), route('home.localized', 'ar'), '#mission', route('cases.index', ['locale' => $locale, 'status' => 'completed']), route('cases.index', ['locale' => $locale]), route('login'), route('register'), '#services', '#impactAreas', '#reviews'];
             foreach ($dom->query('//footer//a') as $link) {
                 $href = $link->getAttribute('href');
                 $this->assertContains($href, $allowed);
@@ -288,7 +359,8 @@ class HomepageContentTest extends TestCase
                 $this->assertSame('homepage-category-track', $button->getAttribute('aria-controls'));
                 $this->assertStringContainsString(' / ', $button->getAttribute('aria-label'));
             }
-            $this->assertCount(1, $dom->query('//noscript/style'));
+            $this->assertCount(1, $dom->query('//script[contains(@src,"guest-reveal.js") and @defer]'));
+            $this->assertCount(0, $dom->query('//*[@data-reveal]'));
         }
     }
 

@@ -11,11 +11,10 @@
 }
 
 #mainNav {
-    --nav-ivory: #FFFCF7;
-    --nav-label: #594237;
-    --nav-indicator: #FF8038;
+    --nav-label: #FFFFFF;
+    --nav-indicator: #198754;
     --nav-selected: #FFFFFF;
-    --nav-hover: #5942370b;
+    --nav-hover: #157347;
     position: relative;
     z-index: 1050;
     inline-size: min(100% - 2rem, 78rem);
@@ -23,13 +22,13 @@
     padding: .45rem 0;
     border: 1px solid #fffaf3;
     border-radius: 999px;
-    background: var(--nav-ivory);
+    background: #102e24;
     box-shadow: 0 8px 30px #30231c24;
 }
 
 @supports ((backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px))) {
     #mainNav {
-        background: rgba(255, 252, 247, .90);
+        background: rgba(8, 29, 21, .91);
         -webkit-backdrop-filter: blur(20px);
         backdrop-filter: blur(20px);
     }
@@ -40,10 +39,23 @@
     column-gap: clamp(.6rem, 1.3vw, 1.4rem);
 }
 
+#mainNav .navbar-toggler { color: var(--nav-label); }
+
 #mainNav .navbar-brand {
     margin: 0;
     padding: .2rem 0;
     white-space: normal;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--nav-label);
+}
+
+#mainNav .navbar-brand svg {
+    height: 42px;
+    width: auto;
+    flex: none;
+    color: #FFFFFF;
 }
 
 #mainNav .brand-main {
@@ -80,7 +92,7 @@
     align-items: center;
     gap: .35rem;
     min-block-size: 2.55rem;
-    padding: .4rem clamp(.4rem, .8vw, .85rem);
+    padding: .4rem clamp(.4rem, .8vw, .75rem);
     border: 0;
     border-radius: 999px;
     background: transparent;
@@ -90,7 +102,7 @@
     transition: color 320ms ease;
 }
 
-#mainNav .public-nav-control:not([aria-current]):hover { background: var(--nav-hover); }
+#mainNav .public-nav-actions .public-nav-control:hover { background: var(--nav-hover); }
 #mainNav .public-nav-control[aria-current] { color: var(--nav-selected); }
 
 .public-nav-indicator {
@@ -185,8 +197,6 @@ html[dir="rtl"] .public-nav-icon-log-out { transform: scaleX(-1); }
 
 @media (min-width: 992px) {
     #mainNav.public-nav-over-hero {
-        --nav-label: #FFF8EC;
-        --nav-hover: rgba(255, 255, 255, .10);
         position: absolute;
         inset-inline: 0;
         inset-block-start: 1.25rem;
@@ -209,15 +219,29 @@ html[dir="rtl"] .public-nav-icon-log-out { transform: scaleX(-1); }
     }
 
     .public-nav-actions { flex-wrap: nowrap; }
-    #mainNav .navbar-brand { flex: 0 0 clamp(9rem, 15vw, 13rem); }
+    #mainNav .navbar-brand { flex: 0 0 16.25rem; }
 }
-@media (min-width: 992px) and (max-width: 1120px) {
+@media (min-width: 992px) and (max-width: 1239px) {
     #mainNav .public-nav-inner { padding-inline: .75rem; column-gap: .65rem; }
-    #mainNav .navbar-brand { flex-basis: 8rem; }
+    #mainNav .navbar-brand { flex-basis: 15rem; gap: 10px; }
     #navMain { gap: .5rem; }
     #mainNav .public-nav-control { gap: .25rem; padding-inline: .36rem; }
 }
+@media (min-width: 992px) and (max-width: 1104px) {
+    #mainNav .public-nav-inner { padding-inline: .65rem; column-gap: .4rem; }
+    #mainNav .navbar-brand { flex-basis: 14rem; }
+    #mainNav .navbar-brand svg { height: 40px; }
+    #mainNav .public-nav-control { padding-inline: .16rem; }
+    #mainNav .lang-btn { padding-inline: .12rem; }
+    #mainNav .public-nav-links, #mainNav .public-nav-actions { gap: .05rem; }
+    #mainNav .lang-switcher { padding-inline: 0; }
+    #mainNav .user-name-label { max-inline-size: 6rem; }
+}
 @media (max-width: 991.98px) {
+    #mainNav .navbar-brand { max-width: calc(100% - 68px); gap: 10px; }
+    #mainNav .navbar-brand svg { height: 34px; }
+    #mainNav .navbar-toggler { border-color: #ffffff80; }
+    #mainNav .navbar-toggler-icon { filter: brightness(0) invert(1); }
     #mainNav:has(.show, .collapsing) { border-radius: 1.5rem; }
     .public-nav-links { padding-block: .65rem; }
     .public-nav-actions { row-gap: .5rem; }

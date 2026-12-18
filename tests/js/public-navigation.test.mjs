@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const source = readFileSync(new URL('../../public/js/public-navigation.js', import.meta.url), 'utf8');
 
-function fixture(hash = '') {
+function fixture(hash = '', sections = {}) {
     const events = {};
     const properties = {};
     const indicator = { hidden: true, style: { setProperty: (name, value) => { properties[name] = value; } } };
@@ -31,7 +31,7 @@ function fixture(hash = '') {
         observe() {}
     }
 
-    vm.runInNewContext(source, { window, document: { getElementById: () => menu }, ResizeObserver });
+    vm.runInNewContext(source, { window, document: { getElementById: id => id === 'navMain' ? menu : sections[id] }, requestAnimationFrame: fn => fn(), ResizeObserver });
     return { links, window, events, indicator, properties };
 }
 
@@ -68,4 +68,25 @@ test('physical coordinates follow RTL layout and remeasure when labels or availa
     events['shown.bs.collapse']();
     assert.equal(indicator.hidden, false);
     assert.equal(properties['--indicator-width'], '106px');
+});
+
+test('hover slides the pill without changing the page selection and restores on leave', () => {
+    const {events,links,properties} = fixture();
+    events.pointerover({pointerType:'mouse', target:{closest:()=>links[2]}});
+    assert.equal(properties['--indicator-x'], '220px');
+    assert.equal(properties['--indicator-width'], '85px');
+    assert.equal(links[0]['aria-current'], 'page');
+    events.pointerleave();
+    assert.equal(properties['--indicator-x'], '20px');
+});
+
+test('scroll follows the nearest section even when displayed out of menu order', () => {
+    const {events,window,links} = fixture('', {
+        services: {getBoundingClientRect:()=>({top:120})},
+        impactAreas: {getBoundingClientRect:()=>({top:-550})},
+    });
+    window.innerHeight = 800;
+    events.scroll();
+    assert.equal(links[2]['aria-current'], 'location');
+    assert.equal(links[0]['aria-current'], undefined);
 });

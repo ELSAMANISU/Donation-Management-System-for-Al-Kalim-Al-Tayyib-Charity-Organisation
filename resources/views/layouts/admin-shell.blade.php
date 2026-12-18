@@ -18,6 +18,9 @@
             ['users', 'admin.users.index', 'viewAny', $user, ['admin.users.*']],
             ['administrators', 'admin.administrators.index', 'manageAdministrators', $user, ['admin.administrators.*']],
         ]],
+        'reviews' => ['reviews', [
+            ['reviews', 'admin.reviews.index', 'moderate', \App\Models\Review::class, ['admin.reviews.*']],
+        ]],
         'reports' => ['reports', [
             ['reports', 'admin.reports.index', 'viewReports', [], ['admin.reports.*']],
         ]],
@@ -114,7 +117,7 @@
             @foreach ($groups as $group => [$icon, $links])
                 @php
                     $links = array_filter($links, fn ($link) => Gate::allows($link[2], $link[3]));
-                    $grouped = !in_array($group, ['overview', 'reports'], true);
+                    $grouped = !in_array($group, ['overview', 'reports', 'reviews'], true);
                     $activeGroup = collect($links)->contains(fn ($link) => request()->routeIs(...$link[4]));
                 @endphp
                 @continue(!$links)
@@ -147,7 +150,7 @@
         </nav>
     </aside>
 
-    <div class="admin-content" @unless (request()->routeIs('admin.dashboard')) lang="en" dir="ltr" @endunless>
+    <div class="admin-content" @unless (request()->routeIs('admin.dashboard', 'admin.reviews.*')) lang="en" dir="ltr" @endunless>
         @isset($header)
             <header class="bg-white shadow">
                 <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">

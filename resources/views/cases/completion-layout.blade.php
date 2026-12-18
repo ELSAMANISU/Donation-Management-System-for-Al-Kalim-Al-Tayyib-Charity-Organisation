@@ -11,12 +11,13 @@
     @media print{ @page{margin:16mm} body{background:white;color:#111;font-size:11pt}.directory-nav,.report-tools,.no-print{display:none!important}.container{width:100%;max-width:none}.completion-main{padding:0}.report-card{box-shadow:none;border:0;border-radius:0;padding:0;max-width:none}.report-brand{color:#111}.report-card h1,.report-card h2{break-after:avoid}.completion-facts{width:100%;font-size:10pt}.completion-facts th{background:#eee;color:#111}.completion-facts th,.completion-facts td{border-color:#aaa}.completion-facts tr{break-inside:avoid}.report-heading,.report-thanks{break-inside:avoid}.report-thanks{background:white;border-color:#777}.report-image{max-height:50mm;object-fit:cover}.impact-narrative{orphans:3;widows:3}a{color:inherit;text-decoration:none}}
   </style>
   @yield('head')
+  @auth
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  @endauth
 </head>
 <body>
-<nav class="directory-nav" aria-label="{{ $locale === 'ar' ? 'التنقل' : 'Navigation' }}"><div class="container">
-  <a class="brand" href="{{ route('home.localized', ['locale'=>$locale]) }}">{{ config('app.public_brand.'.$locale) }}</a>
-  <div class="language-links"><a href="{{ route('cases.index', ['locale'=>$locale, 'status'=>'completed']) }}">{{ $locale === 'ar' ? 'الحملات المكتملة' : 'Completed campaigns' }}</a><a href="{{ route(request()->routeIs('cases.impact') ? 'cases.impact' : 'cases.show', ['locale'=>$locale === 'ar' ? 'en' : 'ar', 'campaign'=>$case->slug]) }}" lang="{{ $locale === 'ar' ? 'en' : 'ar' }}">{{ $locale === 'ar' ? 'English' : 'العربية' }}</a></div>
-</div></nav>
+@include('cases.navigation')
 <main class="container completion-main">@yield('content')</main>
 </body>
 </html>

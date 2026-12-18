@@ -284,7 +284,7 @@ class PublicHomepageBatchTest extends TestCase
         $records[31]->forceFill(['category_id' => $hiddenCategory->id])->save();
         $deletedCategory = Category::factory()->trashed()->create();
         $records[32]->forceFill(['category_id' => $deletedCategory->id])->save();
-        $expected = array_column(array_merge(array_slice($records, 27, 4), array_slice($records, 33)), 'slug');
+        $expected = array_column(array_merge([$records[30]], array_slice($records, 33)), 'slug');
         foreach (['en', 'ar'] as $locale) {
             $response = $this->batchGet(route('home.campaigns.batch', ['locale' => $locale, 'cursor' => $tokens[$locale]]))->assertOk();
             $this->assertSame($expected, $this->keys($response->json('html')));
@@ -296,7 +296,7 @@ class PublicHomepageBatchTest extends TestCase
             foreach (['PRIVATE APPLICATION SECRET', 'PRIVATE DECISION SECRET', 'help_application_id', 'private_story'] as $private) {
                 $this->assertStringNotContainsString($private, $html);
             }
-            foreach (array_slice($records, 20, 7) as $hidden) {
+            foreach (array_slice($records, 20, 10) as $hidden) {
                 $this->assertNotContains($hidden->slug, $this->keys($html));
             }
         }

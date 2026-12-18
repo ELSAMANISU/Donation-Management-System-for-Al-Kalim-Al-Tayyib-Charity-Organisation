@@ -1,0 +1,214 @@
+#mission {
+    --mission-ease: cubic-bezier(.22, 1, .36, 1);
+    --mission-heading: Georgia, "Times New Roman", serif;
+    --mission-body: "Segoe UI", system-ui, sans-serif;
+    --mission-icon: 58px;
+    --mission-slide: -55px;
+    display: grid;
+    grid-template-columns: 42% minmax(0, 1fr);
+    /* Limit the portrait width so the hands remain inside the shorter frame. */
+    padding-inline: max(0px, (100% - 1320px) / 2);
+    background: #e9ede5;
+    color: #171717;
+    text-align: start;
+    font-family: var(--mission-body);
+}
+[dir="rtl"] #mission {
+    --mission-heading: "Noto Naskh Arabic", Amiri, serif;
+    --mission-body: Tajawal, Cairo, sans-serif;
+    --mission-slide: 55px;
+}
+#mission .mission-photo {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+}
+#mission .mission-photo { min-height: clamp(550px, 46vw, 610px); }
+#mission img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+}
+#mission .mission-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 38px clamp(40px, 3.8vw, 52px);
+}
+#mission p, #mission h2, #mission h3 { margin: 0; }
+#mission .mission-label {
+    color: #217d32;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: .025em;
+    line-height: 1.35;
+}
+#mission h2 {
+    margin-block: 12px 16px;
+    color: #101010;
+    font: 700 clamp(42px, 3.4vw, 46px)/1.1 var(--mission-heading);
+    letter-spacing: -.015em;
+}
+#mission h2 span { display: block; color: #218236; }
+#mission .mission-intro {
+    font-size: clamp(16px, 1.35vw, 18px);
+    max-width: 31em;
+    line-height: 1.45;
+}
+#mission ul {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 26px 28px;
+    margin: 32px 0 34px;
+    padding: 0;
+    list-style: none;
+}
+#mission .mission-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: start;
+    color: inherit;
+    text-decoration: none;
+    font: 400 clamp(15px, 1.2vw, 16px)/1.4 var(--mission-body);
+    cursor: pointer;
+    border-radius: 10px;
+    transition: transform 380ms var(--mission-ease);
+}
+#mission .mission-copy { transition: transform 400ms var(--mission-ease); }
+#mission .mission-copy strong {
+    display: block;
+    color: #111;
+    font: 700 clamp(18px, 1.5vw, 20px)/1.25 var(--mission-body);
+    margin-bottom: 3px;
+    transition: color 400ms ease;
+}
+#mission .mission-icon {
+    flex: 0 0 var(--mission-icon);
+    height: var(--mission-icon);
+    display: grid;
+    place-items: center;
+    background: #fafcf7;
+    color: #217c32;
+    border-radius: 15%;
+    box-shadow: 0 2px 4px #15241212;
+    transition: transform 400ms var(--mission-ease), color 400ms ease, box-shadow 400ms ease;
+}
+#mission .mission-icon svg { width: 33px; height: 33px; }
+#mission .mission-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #217b30;
+    color: #fff;
+    padding: 12px 30px;
+    border: 0;
+    min-height: 50px;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: transform 300ms var(--mission-ease), background-color 300ms ease, box-shadow 300ms ease;
+}
+#mission :is(a, button):focus-visible { outline: 3px solid #154f20; outline-offset: 4px; }
+[dir="rtl"] #mission :is(.mission-label, h2) { letter-spacing: normal; }
+[dir="rtl"] #mission h2 { line-height: 1.2; }
+[dir="rtl"] #mission :is(.mission-intro, .mission-feature, strong) { line-height: 1.5; }
+
+#mission-privacy {
+    width: min(480px, 92vw);
+    padding: 0;
+    margin: auto;
+    border: none;
+    border-radius: 20px;
+    background: white;
+    color: inherit;
+    box-shadow: 0 18px 70px #10231633;
+}
+#mission-privacy::backdrop { background: #11231552; backdrop-filter: blur(4px); }
+#mission-privacy form { padding: 34px 30px 30px; text-align: center; }
+#mission-privacy form > svg { width: 52px; color: #217b30; }
+#mission-privacy .mission-dismiss {
+    position: absolute;
+    top: 10px;
+    inset-inline-end: 10px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    background: #f2f6ef;
+    color: #196626;
+}
+#mission-privacy h3 { margin-block: 14px; font: 700 23px/1.4 var(--mission-body); }
+#mission-privacy p { margin-bottom: 24px; font-size: 16px; line-height: 1.65; }
+#mission-privacy .mission-action { min-width: 135px; }
+
+/* One intersection starts the whole sequence. Only the children move. */
+#mission[data-reveal] { opacity: 1; translate: none; transition: none; }
+@media screen and (prefers-reduced-motion: no-preference) {
+    #mission .mission-photo img { --start: var(--mission-slide) 0; --time: 1500ms; --delay: 0ms; }
+    #mission .mission-label { --start: 0 25px; --time: 1100ms; --delay: 100ms; }
+    #mission-title { --start: 0 40px; --time: 1300ms; --delay: 200ms; }
+    #mission .mission-intro { --start: 0 30px; --time: 1200ms; --delay: 350ms; }
+    #mission li { --start: 0 25px; --time: 1050ms; }
+    #mission li:nth-child(1) { --delay: 450ms; }
+    #mission li:nth-child(2) { --delay: 600ms; }
+    #mission li:nth-child(3) { --delay: 750ms; }
+    #mission li:nth-child(4) { --delay: 900ms; }
+    #mission .mission-cta { --start: 0 20px; --time: 1000ms; --delay: 1050ms; }
+    #mission[data-reveal="waiting"] :is(.mission-photo img, header > *, li, .mission-cta) {
+        opacity: 0;
+        translate: var(--start);
+        transition: none;
+    }
+    #mission[data-reveal="entering"] :is(.mission-photo img, header > *, li, .mission-cta) {
+        transition: opacity var(--time) var(--mission-ease) var(--delay),
+                    translate var(--time) var(--mission-ease) var(--delay);
+    }
+    #mission-privacy[open] { animation: mission-dialog-in 300ms var(--mission-ease); }
+    @keyframes mission-dialog-in { from { opacity: 0; transform: scale(.965); } }
+    #mission .mission-feature:active { transform: scale(.98); transition-duration: 100ms; }
+    #mission .mission-action:active { transform: translateY(-1px) scale(.99); transition-duration: 100ms; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    #mission .mission-feature:hover .mission-icon {
+        transform: translateY(-4px) scale(1.06);
+        color: #135d21;
+        box-shadow: 0 6px 14px #173b1b19;
+    }
+    #mission .mission-feature:hover .mission-copy { transform: translateY(-2px); }
+    #mission .mission-feature:hover strong { color: #217b30; }
+    #mission .mission-action:not(:active):hover {
+        transform: translateY(-3px);
+        background: #196626;
+        box-shadow: 0 7px 16px #217b3033;
+    }
+}
+@media (max-width: 1099px) {
+    #mission { --mission-icon: 48px; }
+    #mission .mission-panel { padding: 28px 2.5vw; }
+    #mission .mission-feature { gap: 12px; }
+    #mission ul { gap: 24px 16px; margin-block: 28px; }
+}
+@media (max-width: 899px) {
+    #mission { grid-template-columns: minmax(0, 1fr); --mission-icon: 56px; }
+    #mission .mission-photo { min-height: 0; aspect-ratio: 761 / 919; width: min(100%, 480px); justify-self: center; }
+    #mission .mission-panel { padding: 30px 6vw 36px; }
+    #mission h2 { font-size: clamp(29px, 9vw, 42px); }
+}
+@media (max-width: 630px) {
+    #mission ul { grid-template-columns: 1fr; gap: 20px; }
+}

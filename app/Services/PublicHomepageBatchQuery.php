@@ -23,7 +23,7 @@ class PublicHomepageBatchQuery
 
     public function campaigns(string $locale, ?Cursor $cursor = null): CursorPaginator
     {
-        return $this->campaigns->content($locale)->addSelect('priority')->inPriorityOrder()
+        return $this->campaigns->donationContent($locale)->addSelect('priority')->inPriorityOrder()
             ->cursorPaginate(20, ['*'], 'cursor', $cursor ?? '');
     }
 
