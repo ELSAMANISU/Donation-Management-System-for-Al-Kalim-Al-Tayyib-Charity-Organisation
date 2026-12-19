@@ -14,9 +14,9 @@
 
     <style>
         :root {
-            --c-amber:       #cd9053;
-            --c-amber-dark:  #b37540;
-            --c-amber-glow:  rgba(205, 144, 83, 0.18);
+            --c-brand:       #198754;
+            --c-brand-dark:  #157347;
+            --c-brand-glow:  rgba(25, 135, 84, 0.25);
             --c-white:       #ffffff;
             --c-slate-900:   #0f172a;
             --c-slate-700:   #334155;
@@ -79,7 +79,7 @@
             font-family: var(--font-arabic);
             font-size: 1.65rem;
         }
-        .ls-brand-accent { color: var(--c-amber); }
+        .ls-brand-accent { color: var(--c-brand); }
         .ls-brand-sub {
             font-size: 0.63rem;
             color: var(--c-slate-400);
@@ -114,8 +114,8 @@
             left: 1.75rem;
         }
         .ls-lang-switcher:hover {
-            border-color: var(--c-amber);
-            box-shadow: 0 0 0 3px var(--c-amber-glow);
+            border-color: var(--c-brand);
+            box-shadow: 0 0 0 3px var(--c-brand-glow);
         }
         .ls-lang-btn {
             font-family: var(--font-main);
@@ -127,9 +127,9 @@
             transition: color 0.2s;
             cursor: pointer;
         }
-        .ls-lang-btn:hover { color: var(--c-amber); }
+        .ls-lang-btn:hover { color: var(--c-brand); }
         .ls-lang-btn.ls-active {
-            color: var(--c-amber);
+            color: var(--c-brand);
             font-weight: 700;
         }
         .ls-lang-sep {
@@ -196,7 +196,7 @@
         .ls-heading-rule {
             width: 38px;
             height: 3px;
-            background: var(--c-amber);
+            background: var(--c-brand);
             border-radius: 2px;
             margin-bottom: 1.6rem;
         }
@@ -245,9 +245,9 @@
         .ls-form-inner input[type="email"]:focus,
         .ls-form-inner input[type="password"]:focus,
         .ls-form-inner input[type="text"]:focus {
-            border-color: var(--c-amber) !important;
-            box-shadow: 0 0 0 3px var(--c-amber-glow) !important;
-            --tw-ring-shadow: 0 0 0 3px var(--c-amber-glow) !important;
+            border-color: var(--c-brand) !important;
+            box-shadow: 0 0 0 3px var(--c-brand-glow) !important;
+            --tw-ring-shadow: 0 0 0 3px var(--c-brand-glow) !important;
             --tw-ring-offset-shadow: 0 0 #0000 !important;
             outline: none !important;
         }
@@ -255,7 +255,7 @@
         /* Checkbox */
         .ls-form-inner input[type="checkbox"] {
             cursor: pointer;
-            accent-color: var(--c-amber);
+            accent-color: var(--c-brand);
         }
         .ls-remember-text {
             font-size: 0.8rem !important;
@@ -268,7 +268,7 @@
         /* Forgot link */
         .ls-forgot {
             font-size: 0.79rem;
-            color: var(--c-amber) !important;
+            color: var(--c-brand) !important;
             font-weight: 500;
             text-decoration: none;
             transition: opacity 0.2s;
@@ -282,7 +282,7 @@
             justify-content: center;
             gap: 0.5rem;
             width: 100%;
-            background: var(--c-amber) !important;
+            background: var(--c-brand) !important;
             color: #ffffff !important;
             font-family: var(--font-main) !important;
             font-size: 0.92rem !important;
@@ -292,15 +292,16 @@
             padding: 0.78rem 1.5rem !important;
             cursor: pointer;
             letter-spacing: 0.4px;
-            box-shadow: 0 4px 16px rgba(205, 144, 83, 0.36) !important;
+            box-shadow: 0 4px 16px rgba(25, 135, 84, 0.18) !important;
             transition: background-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease !important;
         }
         .ls-btn-submit:hover {
-            background: var(--c-amber-dark) !important;
+            background: var(--c-brand-dark) !important;
             transform: translateY(-1px) !important;
-            box-shadow: 0 6px 22px rgba(205, 144, 83, 0.48) !important;
+            box-shadow: 0 6px 22px rgba(25, 135, 84, 0.18) !important;
         }
-        .ls-btn-submit:active { transform: translateY(0) !important; }
+        .ls-btn-submit:focus-visible { outline: 3px solid #146C43; outline-offset: 3px; }
+        .ls-btn-submit:active { background: #146C43 !important; transform: translateY(0) !important; }
 
         /* Validation errors */
         .ls-form-inner .text-sm.text-red-600,
@@ -325,7 +326,7 @@
             text-decoration: none;
             transition: color 0.2s;
         }
-        .ls-back:hover { color: var(--c-amber); }
+        .ls-back:hover { color: var(--c-brand); }
 
         /* ════════════════════════════════════════════
            RIGHT — Image Carousel Panel
@@ -345,14 +346,14 @@
             width: 100%;
             max-width: 460px;
             height: calc(100vh - 84px - 4rem);
-            border: 2px solid var(--c-amber);
+            border: 2px solid var(--c-brand);
             border-radius: 20px;
             display: flex;
             flex-direction: column;
             overflow: hidden;
             box-shadow:
-                0 0 0 7px rgba(205, 144, 83, 0.06),
-                0 12px 48px rgba(205, 144, 83, 0.14);
+                0 0 0 7px rgba(25, 135, 84, .06),
+                0 12px 48px rgba(25, 135, 84, .14);
         }
 
         /* Carousel image container */
@@ -380,9 +381,9 @@
             display: block;
         }
 
-        /* Amber bottom banner */
+        /* Brand bottom banner */
         .ls-feat-banner {
-            background: var(--c-amber);
+            background: var(--c-brand);
             padding: 1.05rem 2rem;
             min-height: 62px;
             display: flex;
@@ -533,7 +534,7 @@
                 </div>
             </div>
 
-            {{-- Synced amber banner --}}
+            {{-- Synced green banner --}}
             <div class="ls-feat-banner">
                 <span class="ls-banner-text ls-active">توزيع المصحف الشريف</span>
                 <span class="ls-banner-text">كفالة الأيتام والأسر المحتاجة</span>

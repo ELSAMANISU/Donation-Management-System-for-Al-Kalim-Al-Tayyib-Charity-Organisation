@@ -1,6 +1,3 @@
-<div class="checkout-processing" role="status" aria-live="polite" aria-atomic="true" data-processing-status>
-    <span hidden>
-        <span class="checkout-spinner" aria-hidden="true"></span>
-        <strong>{{ __('checkout.processing') }}</strong>
-    </span>
-</div>
+<span hidden data-processing-status role="status" aria-live="polite" aria-atomic="true">
+    <i class="checkout-spinner"></i>{{ __('checkout.processing') }}
+</span>

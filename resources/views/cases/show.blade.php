@@ -19,8 +19,9 @@
     :root {
       --primary:       #63C1E7;
       --primary-dark:  #3a9dc7;
-      --accent:        #F27C31;
-      --accent-dark:   #d4611a;
+      --accent:        #198754;
+      --funding-progress: #F27C31;
+      --accent-dark:   #157347;
       --navy:          #0d2b45;
       --navy-light:    #163d60;
       --light-gray:    #f5f7fa;
@@ -73,7 +74,7 @@
     #mainNav.scrolled .lang-btn { color: var(--text-muted); }
     .lang-btn.active {
       background: var(--accent); color: var(--white) !important;
-      box-shadow: 0 2px 10px rgba(242,124,49,0.4);
+      box-shadow: 0 2px 10px rgba(25, 135, 84, 0.18);
     }
 
     /* ─── Cinematic Page Header ─── */
@@ -145,7 +146,7 @@
     }
     .section-divider {
       width: 52px; height: 4px;
-      background: linear-gradient(90deg, var(--accent), var(--primary));
+      background: var(--accent);
       border-radius: 4px; margin: 0 auto 14px;
     }
 
@@ -181,7 +182,7 @@
       width: 46px; height: 46px; background: var(--accent);
       border-radius: 50%; display: flex; align-items: center; justify-content: center;
       color: var(--white); font-size: 1.1rem;
-      box-shadow: 0 4px 16px rgba(242,124,49,0.45); z-index: 2;
+      box-shadow: 0 4px 16px rgba(25, 135, 84, 0.18); z-index: 2;
     }
     html[dir="ltr"] .case-icon-badge { right: auto; left: 18px; }
     .case-body {
@@ -198,13 +199,13 @@
       display: flex; justify-content: space-between;
       font-size: 0.73rem; color: var(--text-muted); margin-bottom: 6px;
     }
-    .progress-label .pct { color: var(--accent); font-weight: 800; font-size: 0.8rem; }
+    .progress-label .pct { color: var(--funding-progress); font-weight: 800; font-size: 0.8rem; }
     .progress {
       height: 8px; border-radius: 10px;
       background: var(--mid-gray); margin-bottom: 16px; overflow: visible;
     }
     .progress-bar {
-      background: linear-gradient(90deg, var(--accent), #f5a55a);
+      background: linear-gradient(90deg, var(--funding-progress), #f5a55a);
       border-radius: 10px; position: relative;
       transition: width 1.4s cubic-bezier(0.4, 0, 0.2, 1);
     }
@@ -214,7 +215,7 @@
       left: -6px;
       transform: translateY(-50%);
       width: 16px; height: 16px;
-      background: var(--accent); border-radius: 50%;
+      background: var(--funding-progress); border-radius: 50%;
       border: 2.5px solid var(--white);
       box-shadow: 0 0 0 3px rgba(242,124,49,0.22);
     }
@@ -234,17 +235,11 @@
 
     .btn-details {
       display: block; width: 100%; text-align: center;
-      background: var(--accent); color: var(--white) !important;
       border: none; border-radius: 11px;
       padding: 11px 20px;
       font-family: var(--font-main); font-weight: 700; font-size: 0.88rem;
-      cursor: pointer; transition: all 0.28s;
-      box-shadow: 0 4px 16px rgba(242,124,49,0.3);
+      cursor: pointer;
       margin-top: auto;
-    }
-    .btn-details:hover {
-      background: var(--accent-dark); transform: scale(1.03);
-      box-shadow: 0 8px 26px rgba(242,124,49,0.45);
     }
 
     /* Empty state */
@@ -337,11 +332,13 @@
       width: 46px; height: 46px; background: var(--accent);
       color: var(--white); border: none; border-radius: 12px;
       font-size: 1rem; cursor: pointer;
-      box-shadow: 0 4px 18px rgba(242,124,49,0.42);
+      box-shadow: 0 4px 18px rgba(25, 135, 84, 0.18);
       opacity: 0; pointer-events: none; transition: all 0.3s; z-index: 999;
     }
     #backToTop.visible { opacity: 1; pointer-events: all; }
+    #backToTop:focus-visible { outline: 3px solid #198754; outline-offset: 3px; }
     #backToTop:hover { background: var(--accent-dark); transform: translateY(-3px); }
+    #backToTop:active { background: #146C43; }
 
     /* ─── Scroll Animations ─── */
     .fade-up {
@@ -367,6 +364,7 @@
   @auth
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
   @endauth
+  <link rel="stylesheet" href="{{ asset('css/campaign-buttons.css') }}">
 </head>
 <body>
 @include('cases.navigation')

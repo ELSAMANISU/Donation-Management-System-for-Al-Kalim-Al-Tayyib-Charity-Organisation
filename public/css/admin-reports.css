@@ -4,8 +4,8 @@
     --report-muted: #526579;
     --report-line: #dce5ee;
     --report-pale: #f5f7fa;
-    --report-orange: #f27c31;
-    --report-orange-deep: #96400b;
+    --report-accent: #198754;
+    --report-accent-deep: #146C43;
     --report-blue: #547f9f;
     max-inline-size: 92rem;
     margin-inline: auto;
@@ -38,7 +38,7 @@
 }
 
 .admin-reports .report-tabs a:hover { text-decoration: underline; }
-.admin-reports .report-tabs a[aria-selected="true"] { border-color: var(--report-orange); font-weight: 700; }
+.admin-reports .report-tabs a[aria-selected="true"] { border-color: var(--report-accent); font-weight: 700; }
 .admin-reports .report-panel { display: grid; gap: .8rem; }
 .admin-reports .report-panel + .report-panel:not([hidden]) { margin-block-start: .8rem; }
 
@@ -77,14 +77,16 @@
 }
 
 .admin-reports .report-filter .report-apply {
-    background: #ffebdc;
-    border-color: #e9a77b;
-    color: #703008;
+    background: #198754;
+    color: white;
+    border-color: #198754;
     font-weight: 700;
     min-inline-size: 5rem;
 }
 
-.admin-reports .report-filter .report-apply:hover { background: #ffdeca; }
+.admin-reports .report-filter .report-apply:hover { background: #157347; color: white; }
+.admin-reports .report-filter .report-apply:active { background: #146C43; }
+.admin-reports .report-filter .report-apply:focus-visible { outline: 2px solid #146C43; outline-offset: 3px; }
 .admin-reports .report-filter .report-note { margin-block-start: .45rem; }
 
 .admin-reports :is(.report-metrics, .report-charts, .report-status-grid) { display: grid; gap: .8rem; }
@@ -97,7 +99,7 @@
     min-inline-size: 0;
     padding: .65rem .75rem;
     border: 1px solid var(--report-line);
-    border-block-start: 3px solid var(--report-orange);
+    border-block-start: 3px solid var(--report-accent);
     border-radius: .65rem;
     background: white;
 }
@@ -109,7 +111,7 @@
 .admin-reports :is(.report-metric-group, .report-delivery) dd { color: var(--report-navy); font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .admin-reports .report-metric-primary dd { font-size: clamp(1.3rem, 2.5vw, 1.85rem); }
 .admin-reports :is(.report-metric-secondary, .report-delivery) dd { font-size: 1.15rem; }
-.admin-reports dd small { display: block; color: var(--report-orange-deep); font-size: .75rem; }
+.admin-reports dd small { display: block; color: var(--report-accent-deep); font-size: .75rem; }
 .admin-reports .report-money bdi { overflow-wrap: anywhere; }
 .admin-reports dd .report-money [data-report-label="unit"] { font-size: .68em; }
 .admin-reports .report-unavailable { color: var(--report-muted); font-style: italic; }

@@ -1,9 +1,62 @@
 <style>
   a:focus-visible, button:focus-visible { outline: 3px solid var(--primary-dark); outline-offset: 4px; }
-  #platformMessage { padding: 23px 20px; text-align: center; background: white; }
-  #platformMessage p { margin: 0; color: var(--navy); font-weight: 600; font-size: clamp(1rem, 1.3vw, 1.25rem); }
-  #platformMessage p::before { content: ''; display: inline-block; width: 24px; height: 3px; border-radius: 3px; margin-inline-end: 14px; background: var(--accent); vertical-align: middle; }
-  #donationCases { padding: 34px 0 40px; }
+  #platformMessage {
+    position: relative;
+    display: flex;
+    direction: ltr;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(24px, 3.5vw, 60px);
+    min-height: 140px;
+    padding: 12px 10px;
+    background: #fff;
+  }
+  #platformMessage p {
+    margin: 0;
+    font: 400 clamp(30px, 2.3vw, 36px)/2 'Amiri', 'Noto Naskh Arabic', serif;
+    color: #153D28;
+    letter-spacing: normal;
+    text-align: center;
+    text-wrap: balance;
+  }
+  #platformMessage .verse-leaves { width: 90px; flex: none; }
+  #platformMessage .verse-pattern {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: #62a879;
+    opacity: .08;
+    --fade: linear-gradient(to right, black, transparent 14%, transparent 86%, black);
+    -webkit-mask-image: var(--fade);
+    mask-image: var(--fade);
+  }
+  @media (max-width: 1023px) {
+    #platformMessage { min-height: 120px; }
+    #platformMessage .verse-leaves { width: 72px; }
+  }
+  @media (max-width: 767px) {
+    #platformMessage { min-height: 102px; gap: 2vw; }
+    #platformMessage p { font-size: clamp(20px, 5.6vw, 30px); }
+    #platformMessage .verse-leaves { width: 10vw; }
+    #platformMessage .verse-pattern { --fade: linear-gradient(to right, black, transparent 10%, transparent 90%, black); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #platformMessage[data-reveal] { opacity: 1; translate: none; transition: none; }
+    #platformMessage[data-reveal="waiting"] > * { opacity: 0; }
+    #platformMessage[data-reveal="entering"] > * {
+      animation: verse-appear 1350ms cubic-bezier(.22, 1, .36, 1) both;
+    }
+    #platformMessage p { --verse-offset: 0 12px; }
+    #platformMessage[data-reveal="entering"] .verse-leaves {
+      --verse-offset: -16px 0;
+      animation-duration: 1450ms;
+      animation-delay: 200ms;
+    }
+    #platformMessage[data-reveal="entering"] .verse-leaves:last-child { --verse-offset: 16px 0; }
+    #platformMessage[data-reveal="entering"] .verse-pattern { animation-duration: 1600ms; }
+    @keyframes verse-appear { from { opacity: 0; translate: var(--verse-offset, none); } }
+  }
+  #donationCases { padding: 16px 0 40px; }
   .section-intro { margin-bottom: 26px; }
   .section-title { font-size: clamp(1.5rem, 2.2vw, 2rem); }
   .section-label { letter-spacing: 1.5px; }
@@ -65,7 +118,8 @@
     #publishedImpact img { position: static; display: block; width: min(80vw, 370px); height: auto; margin-top: 8px; margin-inline-start: auto; }
   }
   #donationCases .homepage-carousel-arrow { top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; background: white; display: grid; place-items: center; transition: background .2s, box-shadow .2s; }
-  #donationCases .homepage-carousel-arrow:enabled:hover { background: #F4773F; box-shadow: 0 5px 16px #0d2b4526; }
+  #donationCases .homepage-carousel-arrow:enabled:hover { background: #157347; color: white; box-shadow: 0 5px 16px rgba(25, 135, 84, 0.18); }
+  #donationCases .homepage-carousel-arrow:enabled:active { background: #146C43; color: white; }
   @media (prefers-reduced-motion: no-preference) {
     #donationCases .is-enhanced article[data-carousel-return]:not([hidden]) { animation: reveal-card .25s ease-out; }
     @keyframes reveal-card { from { opacity: .45; translate: 0 4px; } }
@@ -83,7 +137,7 @@
   #donationCases .compact-campaign .case-img-wrap img { display: block; object-fit: cover; }
   #donationCases .compact-progress { position: relative; flex-shrink: 0; }
   #donationCases .compact-progress-track { height: 5px; background: var(--mid-gray); overflow: hidden; }
-  #donationCases .compact-progress-track > span { display: block; height: 100%; background: var(--accent); }
+  #donationCases .compact-progress-track > span { display: block; height: 100%; background: var(--funding-progress); }
   #donationCases .compact-percentage { position: absolute; inset-inline-end: 10px; bottom: 11px; padding: 2px 7px; border-radius: 6px; background: var(--navy); color: white; font-size: .72rem; font-weight: 700; line-height: 1.5; }
   #donationCases .compact-campaign .case-body { display: flex; flex-direction: column; flex: 1; padding: 14px 15px 0; text-align: start; }
   #donationCases .compact-category { align-self: flex-start; max-width: 100%; padding: 3px 8px; border-radius: 6px; background: #edf6fa; color: #28536b; font-size: .68rem; line-height: 1.6; overflow-wrap: anywhere; margin-bottom: 8px; }

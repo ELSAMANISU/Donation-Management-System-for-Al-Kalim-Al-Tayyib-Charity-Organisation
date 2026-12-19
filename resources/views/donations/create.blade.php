@@ -6,10 +6,7 @@
     $remaining = \App\Services\DonationMoney::remaining($case);
     $percentage = (string) \Brick\Math\BigDecimal::of($case->raised_amount)->multipliedBy(100)->dividedBy($case->target_amount, 2, \Brick\Math\RoundingMode::HALF_UP);
 @endphp
-<ol class="donation-steps" aria-label="{{ $ar ? 'مراحل التبرع' : 'Donation steps' }}">
-    <li aria-current="step"><span class="step-number">1</span>{{ $ar ? 'تفاصيل التبرع' : 'Donation details' }}</li>
-    <li><span class="step-number">2</span>{{ $ar ? 'الدفع' : 'Payment' }}</li>
-</ol>
+@include('donations.steps', ['stage' => 2])
 <div class="donation-grid">
     <article class="entry-card campaign-details" aria-labelledby="campaign-title">
         <div class="campaign-image"><img src="{{ route('cases.image', ['locale'=>$locale, 'campaign'=>$case->slug]) }}" alt="{{ $case->{'image_alt_'.$locale} }}"></div>

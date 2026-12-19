@@ -86,7 +86,7 @@ class HomepageContentTest extends TestCase
             foreach (['hero-overlay', 'hero-content', 'service-icon', 'service-title', 'service-desc', 'section-divider', 'fade-up', 'footer-about'] as $class) {
                 $response->assertSee($class);
             }
-            $response->assertSee('--primary:       #63C1E7', false)->assertSee('--accent:        #F4773F', false)->assertSee('--navy:          #0d2b45', false);
+            $response->assertSee('--primary:       #63C1E7', false)->assertSee('--accent:        #198754', false)->assertSee('--navy:          #0d2b45', false);
             foreach (['education', 'clean-water', 'food-assistance'] as $photo) {
                 $path = 'images/hero/'.$photo.'.webp';
                 $response->assertSee(asset($path));
@@ -104,7 +104,10 @@ class HomepageContentTest extends TestCase
             $response->assertSeeInOrder(['id="mainNav"', 'id="heroCarousel"', 'id="platformMessage"',
                 '<section id="donationCases">', 'campaigns-directory-action', '<section id="publishedImpact"',
                 '<section id="impactAreas">', '<section id="mission"', '<section id="reviews"', '<section id="services">', '<footer class="charity-footer">'], false);
-            $this->assertSame($locale === 'ar' ? 'معًا نحوّل العطاء إلى أثر واضح' : 'Together, we turn giving into visible impact.', trim($dom->query('//*[@id="platformMessage"]//p')->item(0)->textContent));
+            $verse = $dom->query('//*[@id="platformMessage"]/p[@lang="ar" and @dir="rtl"]')->item(0);
+            $this->assertSame('﴿وَأَحْسِنُوا إِنَّ اللَّهَ يُحِبُّ الْمُحْسِنِينَ﴾', $verse->textContent);
+            $this->assertSame($locale === 'ar' ? 'حالات التبرع' : 'Donation Cases', $dom->query('//*[@id="donationCases"]//h2[@class="visually-hidden"]')->item(0)->textContent);
+            $this->assertCount(0, $dom->query('//*[@id="donationCases"]//*[contains(@class, "section-intro")]'));
             $this->assertSame(route('cases.index', ['locale' => $locale]), $dom->query('//*[contains(@class,"campaigns-directory-action")]//a')->item(0)->getAttribute('href'));
             $banner = $dom->query('//*[@id="publishedImpact"]')->item(0);
             $this->assertSame($locale === 'ar' ? 'أثر العطاء' : 'The Impact of Giving', $dom->query('.//h2', $banner)->item(0)->textContent);

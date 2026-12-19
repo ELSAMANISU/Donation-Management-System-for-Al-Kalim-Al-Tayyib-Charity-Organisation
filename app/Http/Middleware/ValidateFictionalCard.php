@@ -16,21 +16,13 @@ final class ValidateFictionalCard
         }
 
         $input = $request->isJson() ? $request->json()->all() : $request->request->all();
-        $number = $input['card_number'] ?? null;
-        $normalized = is_string($number) && strlen($number) <= 32 ? str_replace(' ', '', $number) : '';
-        $cards = config('donations.test_cards');
-        $outcome = $cards[$normalized] ?? null;
-        $errors = $outcome === null ? ['card_number'] : [];
-
-        foreach (['expiry_month' => 'test_expiry_month', 'expiry_year' => 'test_expiry_year', 'cvv' => 'test_cvv'] as $field => $fixture) {
-            if (($input[$field] ?? null) !== config('donations.'.$fixture)) {
-                $errors[] = $field;
-            }
-        }
-
-        if ($request->query->count() !== 0 || $request->files->count() !== 0
-            || array_diff(array_keys($input), ['_token', 'card_number', 'expiry_month', 'expiry_year', 'cvv']) !== []) {
+        $outcome = $input['simulation'] ?? null;
+        $errors = [];
+        if (! in_array($outcome, ['success', 'failure'], true)
+            || $request->query->count() !== 0 || $request->files->count() !== 0
+            || array_diff(array_keys($input), ['_token', 'simulation']) !== []) {
             $errors[] = 'submission';
+            $outcome = null;
         }
 
         // Downstream Laravel code receives the CSRF token and an allowlisted decision only.
@@ -41,7 +33,7 @@ final class ValidateFictionalCard
         $request->initialize([], $safeBody, $request->attributes->all(), $request->cookies->all(), [], $server, '');
         $request->setJson(new InputBag($safeBody));
         $request->attributes->set('fictional_card', ['errors' => $errors, 'outcome' => $outcome]);
-        unset($input, $number, $normalized);
+        unset($input);
 
         return $next($request);
     }

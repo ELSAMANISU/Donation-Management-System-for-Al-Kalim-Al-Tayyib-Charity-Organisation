@@ -18,10 +18,10 @@
     <style>
         /* ── Design Tokens ── */
         :root {
-            --amber:       #cd9053;
-            --amber-dark:  #b37540;
-            --amber-glow:  rgba(205, 144, 83, .22);
-            --amber-pale:  rgba(205, 144, 83, .08);
+            --brand:       #198754;
+            --brand-dark:  #157347;
+            --brand-glow:  rgba(25, 135, 84, 0.25);
+            --brand-pale:  rgba(25, 135, 84, .08);
             --white:       #ffffff;
             --linen:       #fafaf9;
             --s900:        #0f172a;
@@ -134,7 +134,7 @@
         .ls-mosque-icon {
             width: 44px;
             height: auto;
-            color: var(--amber);
+            color: var(--brand);
             flex-shrink: 0;
         }
         .ls-brand-text {
@@ -156,7 +156,7 @@
             letter-spacing: 0.4px;
             color: var(--s500);
         }
-        .ls-accent { color: var(--amber); }
+        .ls-accent { color: var(--brand); }
 
         /* Language switcher pill */
         .ls-lang {
@@ -167,7 +167,7 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            border: 1.5px solid rgba(205, 144, 83, .30);
+            border: 1.5px solid rgba(25, 135, 84, .30);
             border-radius: 9px;
             padding: 6px 15px;
             background: rgba(255, 255, 255, .55);
@@ -176,9 +176,9 @@
         }
         html[dir="rtl"] .ls-lang { right: auto; left: 1.75rem; }
         .ls-lang:hover {
-            border-color: var(--amber);
+            border-color: var(--brand);
             background: rgba(255, 255, 255, .90);
-            box-shadow: 0 0 0 3px var(--amber-glow);
+            box-shadow: 0 0 0 3px var(--brand-glow);
         }
         .ls-lang-btn {
             font-family: var(--f-en);
@@ -190,7 +190,7 @@
             transition: color .2s;
             cursor: pointer;
         }
-        .ls-lang-btn:hover, .ls-lang-btn.on { color: var(--amber); font-weight: 700; }
+        .ls-lang-btn:hover, .ls-lang-btn.on { color: var(--brand); font-weight: 700; }
         .ls-lang-sep { font-size: 0.68rem; color: var(--s300); user-select: none; }
 
         /* ═══════════════════════════════════════
@@ -215,14 +215,14 @@
             background: rgba(255, 255, 255, .50);
             backdrop-filter: blur(30px) saturate(175%);
             -webkit-backdrop-filter: blur(30px) saturate(175%);
-            border: 1.5px solid rgba(205, 144, 83, .28);
+            border: 1.5px solid rgba(25, 135, 84, 0.18);
             border-radius: 22px;
             padding: 2.8rem 3.1rem;
             box-shadow:
                 0 14px 56px rgba(0, 0, 0, .09),
                 0 4px 12px rgba(0, 0, 0, .05),
                 inset 0 1px 0 rgba(255, 255, 255, .88),
-                0 0 0 0.5px rgba(205, 144, 83, .10);
+                0 0 0 0.5px rgba(25, 135, 84, .10);
         }
 
         /* Eyebrow label */
@@ -232,7 +232,7 @@
             font-weight: 700;
             letter-spacing: 3.2px;
             text-transform: uppercase;
-            color: var(--amber);
+            color: var(--brand);
             margin-bottom: 0.52rem;
         }
         html[lang="ar"] .ls-eyebrow {
@@ -264,11 +264,11 @@
             margin-bottom: 1.2rem;
         }
 
-        /* Amber rule divider */
+        /* Brand rule divider */
         .ls-rule {
             width: 34px;
             height: 3px;
-            background: var(--amber);
+            background: var(--brand);
             border-radius: 2px;
             margin-bottom: 1.75rem;
         }
@@ -325,8 +325,8 @@
         .ls-input::placeholder { color: var(--s400); }
         .ls-input:focus {
             background: rgba(255, 255, 255, .97);
-            border-color: var(--amber);
-            box-shadow: 0 0 0 3.5px var(--amber-glow);
+            border-color: var(--brand);
+            box-shadow: 0 0 0 3.5px var(--brand-glow);
         }
 
         .ls-err {
@@ -353,7 +353,7 @@
             cursor: pointer;
         }
         .ls-remember input[type="checkbox"] {
-            accent-color: var(--amber);
+            accent-color: var(--brand);
             cursor: pointer;
             width: 15px;
             height: 15px;
@@ -368,20 +368,20 @@
         .ls-forgot {
             font-size: 0.79rem;
             font-weight: 600;
-            color: var(--amber);
+            color: var(--brand);
             text-decoration: none;
             transition: opacity .2s;
         }
-        .ls-forgot:hover { opacity: .68; text-decoration: underline; }
+        .ls-forgot:hover { color: #157347; text-decoration: underline; }
 
-        /* Submit button — solid amber block */
+        /* Submit button — solid green block */
         .ls-submit {
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 0.52rem;
             width: 100%;
-            background: var(--amber);
+            background: var(--brand);
             color: #fff;
             font-family: var(--f-en);
             font-size: 0.93rem;
@@ -391,18 +391,20 @@
             padding: 0.88rem 1.5rem;
             cursor: pointer;
             letter-spacing: 0.35px;
-            box-shadow: 0 5px 22px rgba(205, 144, 83, .40);
+            box-shadow: 0 5px 22px rgba(25, 135, 84, 0.18);
             transition: background .22s, transform .18s, box-shadow .22s;
         }
         html[lang="ar"] .ls-submit { font-family: var(--f-ar); }
         .ls-submit:hover {
-            background: var(--amber-dark);
+            background: var(--brand-dark);
             transform: translateY(-2px);
-            box-shadow: 0 9px 30px rgba(205, 144, 83, .55);
+            box-shadow: 0 9px 30px rgba(25, 135, 84, 0.18);
         }
+        .ls-submit:focus-visible { outline: 3px solid #146C43; outline-offset: 3px; }
         .ls-submit:active {
+            background: #146C43;
             transform: translateY(0);
-            box-shadow: 0 2px 8px rgba(205, 144, 83, .28);
+            box-shadow: 0 2px 8px rgba(25, 135, 84, 0.18);
         }
 
         /* Back link */
@@ -415,7 +417,7 @@
             text-decoration: none;
             transition: color .2s;
         }
-        .ls-back:hover { color: var(--amber); }
+        .ls-back:hover { color: var(--brand); }
         html[dir="rtl"] .ls-back { text-align: right; }
 
         /* ── Responsive ── */

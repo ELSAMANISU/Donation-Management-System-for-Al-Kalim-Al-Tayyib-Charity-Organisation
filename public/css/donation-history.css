@@ -1,6 +1,6 @@
 .donation-history {
     --history-navy: #0d2b45;
-    --history-orange: #f27c31;
+    --history-accent: #198754;
     --history-ink: #1a2533;
     --history-muted: #526579;
     --history-border: #dce5ee;
@@ -40,7 +40,7 @@ html[lang="ar"] .donation-history { font-family: Cairo, system-ui, sans-serif; }
 .donation-history .history-brand {
     min-inline-size: 0;
     padding-inline-start: .65rem;
-    border-inline-start: 3px solid var(--history-orange);
+    border-inline-start: 3px solid var(--history-accent);
     font-weight: 700;
     text-decoration: none;
 }
@@ -62,7 +62,7 @@ html[lang="ar"] .donation-history { font-family: Cairo, system-ui, sans-serif; }
     text-decoration: none;
 }
 
-.donation-history .history-nav-links .history-nav-current { background: #fff0e4; font-weight: 700; }
+.donation-history .history-nav-links .history-nav-current { background: #E8F5EE; font-weight: 700; }
 .donation-history .history-nav-links a:hover { text-decoration: underline; }
 .donation-history main { padding-block: clamp(1rem, 3vw, 2rem) 3rem; }
 
@@ -99,9 +99,9 @@ html[lang="ar"] .donation-history { font-family: Cairo, system-ui, sans-serif; }
 .donation-history .history-hero-icon {
     inline-size: 3.2rem;
     block-size: 3.2rem;
-    border: 1px solid #ffc79b5e;
-    background: #f27c3126;
-    color: #ffc79b;
+    border: 1px solid #FFFFFF;
+    background: #198754;
+    color: #FFFFFF;
 }
 
 .donation-history .history-panel {
@@ -250,8 +250,11 @@ html[lang="ar"] .donation-history { font-family: Cairo, system-ui, sans-serif; }
     text-decoration: none;
 }
 
-.donation-history .history-primary { margin-block-start: .35rem; border-color: #f1b58c; background: #fff0e4; }
-.donation-history .history-primary:hover { background: #ffdfc8; }
+.donation-history .history-primary { margin-block-start: .35rem; border-color: #198754; background: #198754;
+    color: white; }
+.donation-history .history-primary:hover { background: #157347; color: white; }
+.donation-history .history-primary:active { background: #146C43; }
+.donation-history .history-primary:focus-visible { outline: 2px solid #146C43; outline-offset: 3px; }
 
 .donation-history .history-pagination {
     display: grid;

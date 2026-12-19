@@ -20,7 +20,7 @@
       </dl>
     </div>
     <div class="case-actions">
-      <a class="donate-button" href="{{ route('donations.create', ['locale'=>$locale, 'campaign'=>$case->slug]) }}">{{ $locale === 'ar' ? 'تبرع الآن' : 'Donate now' }}</a>
+      <a class="donate-button" data-campaign-cta href="{{ route('donations.create', ['locale'=>$locale, 'campaign'=>$case->slug]) }}">{{ $locale === 'ar' ? 'تبرع الآن' : 'Donate now' }}</a>
       <a class="details-link" href="{{ route('donations.create', ['locale'=>$locale, 'campaign'=>$case->slug]) }}">{{ $locale === 'ar' ? 'عرض التفاصيل' : 'View details' }}</a>
     </div>
   </div>

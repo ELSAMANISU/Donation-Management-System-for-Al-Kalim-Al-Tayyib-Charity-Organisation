@@ -1,119 +1,115 @@
 (() => {
-    const drawer = document.querySelector('[data-payment-drawer]');
-    const trigger = document.querySelector('[data-drawer-open]');
-    if (drawer && trigger && typeof drawer.showModal === 'function') {
-        const close = drawer.querySelector('[data-drawer-close]');
-        trigger.hidden = false;
-        if (window.location.hash === '#change-method') {
-            trigger.focus();
+    const image = document.querySelector('[data-checkout-image]');
+    if (image) {
+        image.addEventListener('error', () => { image.hidden = true; });
+        if (image.complete && !image.naturalWidth) image.hidden = true;
+    }
+
+    const form = document.querySelector('[data-processing-form]');
+    if (!form) return;
+    const button = form.querySelector('button');
+    const fields = [...document.querySelectorAll('[data-card-field]')];
+    const brand = document.querySelector('[data-brand] i');
+    const error = document.querySelector('#card-error');
+    const panel = document.querySelector('.bank');
+    let processing = false;
+    let attempted = false;
+
+    function valid(field) {
+        const value = field.value;
+        switch (field.id) {
+            case 'card_number': return /^\d{16}$/.test(value.replaceAll(' ', ''));
+            case 'cardholder_name': return value.trim().length > 0;
+            case 'cvv': return /^\d{3}$/.test(value);
+            case 'expiry': {
+                if (!/^(0[1-9]|1[012])\/\d{2}$/.test(value)) return false;
+                const [month, year] = value.split('/').map(Number);
+                return new Date(2000 + year, month, 1) > new Date();
+            }
+            default: return false;
         }
+    }
 
-        trigger.addEventListener('click', () => {
-            drawer.showModal();
-            document.documentElement.classList.add('checkout-scroll-lock');
-            close.focus();
+    function validate() {
+        let first;
+        for (const field of fields) {
+            const invalid = !valid(field);
+            field.setAttribute('aria-invalid', String(invalid));
+            if (invalid) first ??= field;
+        }
+        error.textContent = first?.dataset.error ?? '';
+        return first;
+    }
+
+    function format(field) {
+        const number = field.id === 'card_number';
+        if (!number && field.id !== 'expiry') return;
+        const raw = field.value;
+        const digits = number ? raw.replaceAll(' ', '') : raw.replace('/', '');
+        if (number) {
+            brand.className = /^4\d*$/.test(digits) ? 'visa'
+                : /^(5[1-5]|222[1-9]|22[3-9]\d|2[3-6]\d\d|27[01]\d|2720)\d*$/.test(digits) ? 'master' : 'generic';
+            brand.textContent = brand.className === 'visa' ? 'Visa' : '';
+        }
+        // Preserve every invalid character and excess digit for validation.
+        if (number ? !/^\d{0,16}$/.test(digits) : !/^(?:\d{0,4}|\d{2}\/\d{0,2})$/.test(raw)) return;
+        const offset = field.selectionStart;
+        const before = raw.slice(0, offset).replace(/\D/g, '').length;
+        const formatted = number ? digits.replace(/(\d{4})(?=\d)/g, '$1 ')
+            : digits.replace(/^(\d\d)(\d)/, '$1/$2');
+        if (raw === formatted || (!number && /^\d\d\/$/.test(raw))) return;
+        field.value = formatted;
+        const caret = before + (number ? Math.floor(Math.max(0, before - 1) / 4) : Number(before > 2));
+        field.setSelectionRange(caret, caret);
+    }
+
+    for (const field of fields) {
+        field.addEventListener('input', () => {
+            format(field);
+            if (attempted) validate();
         });
-        close.addEventListener('click', () => drawer.close());
-        drawer.addEventListener('close', () => {
-            document.documentElement.classList.remove('checkout-scroll-lock');
-            trigger.focus();
+        field.addEventListener('keydown', event => {
+            if (event.key === 'Enter' && !event.isComposing) {
+                event.preventDefault();
+                form.requestSubmit();
+            }
         });
-        drawer.addEventListener('cancel', (event) => {
+    }
+
+    function clearFields() {
+        for (const field of fields) {
+            field.value = '';
+            field.removeAttribute('aria-invalid');
+        }
+        brand.className = 'generic';
+        brand.textContent = '';
+        attempted = false;
+    }
+
+    function busy(active) {
+        processing = active;
+        button.disabled = active;
+        button.firstElementChild.hidden = active;
+        button.querySelector('[data-processing-status]').hidden = !active;
+        document.querySelector('.checkout-cancel').disabled = active;
+    }
+
+    form.addEventListener('submit', event => {
+        if (processing) return event.preventDefault();
+        attempted = true;
+        const first = validate();
+        if (first || fields.length !== 4) {
             event.preventDefault();
-            drawer.close();
-        });
-        drawer.addEventListener('click', (event) => {
-            if (event.target !== drawer) return;
-            const rect = drawer.getBoundingClientRect();
-            if (event.clientX < rect.left || event.clientX >= rect.right
-                || event.clientY < rect.top || event.clientY >= rect.bottom) {
-                drawer.close();
-            }
-        });
-        drawer.addEventListener('keydown', (event) => {
-            if (event.key !== 'Tab') return;
-            const controls = [...drawer.querySelectorAll('button, a[href]')];
-            const first = controls[0];
-            const last = controls[controls.length - 1];
-            if (event.shiftKey && document.activeElement === first) {
-                event.preventDefault();
-                last.focus();
-            } else if (!event.shiftKey && document.activeElement === last) {
-                event.preventDefault();
-                first.focus();
-            }
-        });
-    }
-
-    for (const image of document.querySelectorAll('[data-checkout-image]')) {
-        const fallback = () => { image.hidden = true; };
-        image.addEventListener('error', fallback);
-        if (image.complete && image.naturalWidth === 0) fallback();
-    }
-
-    for (const form of document.querySelectorAll('[data-processing-form]')) {
-        const button = form.querySelector('button[type="submit"]');
-        const status = form.querySelector('[data-processing-status] > span');
-        const fields = [...form.querySelectorAll('[data-card-field]')];
-        let processing = false;
-        if (fields.length) form.noValidate = true;
-
-        form.addEventListener('submit', (event) => {
-            if (processing) {
-                event.preventDefault();
-                return;
-            }
-
-            if (fields.length) {
-                const testCards = form.dataset.testCards.split(',');
-                const payload = [];
-                let firstInvalid;
-                for (const field of fields) {
-                    const key = field.dataset.cardField;
-                    const value = field.value.trim();
-                    const card = key === 'card_number' ? testCards.find((test) => test === value.replaceAll(' ', '')) : undefined;
-                    const fixture = field.dataset.fixture;
-                    const valid = key === 'cardholder_name' ? value.length > 0
-                        : key === 'card_number' ? Boolean(card) : value === fixture;
-                    const error = document.getElementById(field.id + '-error');
-                    error.textContent = valid ? '' : error.dataset.cardError;
-                    if (valid) field.removeAttribute('aria-invalid');
-                    else field.setAttribute('aria-invalid', 'true');
-                    if (!valid) firstInvalid ??= field;
-                    if (valid && (card || fixture)) payload.push([key, card || fixture]);
-                }
-                if (firstInvalid) {
-                    event.preventDefault();
-                    firstInvalid.focus();
-                    return;
-                }
-
-                // Editable fields have no names. Only configured fictional values reach the POST.
-                form.reset();
-                for (const [key, value] of payload) {
-                    const input = document.createElement('input');
-                    input.type = 'hidden';
-                    input.name = key;
-                    input.value = value;
-                    input.dataset.fictionalPayload = '';
-                    form.append(input);
-                }
-            }
-
-            processing = true;
-            button.disabled = true;
-            status.hidden = false;
-        });
-
-        window.addEventListener('pageshow', () => {
-            if (processing) {
-                form.reset();
-                form.querySelectorAll('[data-fictional-payload]').forEach((input) => input.remove());
-            }
-            processing = false;
-            button.disabled = false;
-            status.hidden = true;
-        });
-        button.disabled = false;
-    }
+            panel.open = true;
+            first?.focus();
+            return;
+        }
+        clearFields();
+        busy(true);
+    });
+    window.addEventListener('pagehide', clearFields);
+    window.addEventListener('pageshow', event => {
+        if (event.persisted) busy(false);
+    });
+    busy(false);
 })();

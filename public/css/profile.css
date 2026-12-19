@@ -1,7 +1,7 @@
 .profile-shell {
     --profile-brown: #784621;
     --profile-brown-dark: #613617;
-    --profile-orange: #f27c31;
+    --profile-accent: #198754;
     --profile-ink: #30231c;
     --profile-muted: #66574d;
     --profile-border: #e8dcd1;
@@ -37,7 +37,7 @@ html[lang="ar"] .profile-shell { font-family: Cairo, system-ui, sans-serif; }
     max-inline-size: 13rem;
     padding-block: .35rem;
     padding-inline-start: .75rem;
-    border-inline-start: 3px solid var(--profile-orange);
+    border-inline-start: 3px solid var(--profile-accent);
     color: var(--profile-brown-dark);
     font-size: .9rem;
     font-weight: 700;

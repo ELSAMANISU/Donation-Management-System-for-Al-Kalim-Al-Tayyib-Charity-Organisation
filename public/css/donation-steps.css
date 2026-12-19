@@ -1,0 +1,36 @@
+.journey {
+    display:flex; align-items:center; list-style:none; padding:0;
+    max-width:970px; margin:0 auto clamp(20px,2.5vw,40px);
+    font-size:clamp(.85rem,1.25vw,1.22rem); font-weight:700;
+}
+.journey li {display:flex; align-items:center; gap:clamp(6px,1vw,16px); color:#657184; white-space:nowrap}
+@media(min-width:641px){.journey li:not(:first-child) {flex:auto}}
+.journey li+li::before {
+    content:""; flex:1; margin-inline:1vw .6vw; height:3px;
+    background:linear-gradient(#198754,#198754) left center / 0% 100% no-repeat #dde2e7;
+}
+[dir=rtl] .journey li+li::before {background-position:right center}
+.journey li:is(.done,[aria-current]) {color:#122235}
+.journey li:is(.done,[aria-current])::before {background-size:100% 100%}
+.journey li span {
+    display:grid; place-items:center; width:clamp(30px,2.5vw,40px); aspect-ratio:1;
+    border-radius:50%; background:#e5e9ed;
+}
+.journey :is(.done,[aria-current]) span {color:white; background:#198754}
+.journey svg {stroke-width:3}
+@media(max-width:640px){
+    .journey {font-size:clamp(.62rem,2.7vw,.85rem); justify-content:space-between}
+    .journey li {position:relative; flex-direction:column; width:33%}
+    .journey li+li::before {position:absolute; inset-inline-end:calc(50% + 19px); top:14px; width:calc(100% - 40px); margin:0}
+}
+@media(prefers-reduced-motion:no-preference){
+    .journey.advance [aria-current]::before {animation:journey-fill .75s ease}
+    .journey.retreat [aria-current]+li::before {animation:journey-fill .75s ease reverse}
+    .journey [aria-current] span, [data-result-icon=succeeded] {animation:journey-pop .78s ease}
+    .journey path, [data-result-icon=succeeded] path {stroke-dasharray:32; animation:journey-check .8s ease}
+    .checkout-grid,.donation-grid,.checkout-result,.silver {animation:journey-rise .65s ease}
+}
+@keyframes journey-fill {from{background-size:0% 100%}to{background-size:100% 100%}}
+@keyframes journey-pop {45%{transform:scale(1.12)}}
+@keyframes journey-check {from{stroke-dashoffset:32}to{stroke-dashoffset:0}}
+@keyframes journey-rise {from{opacity:0;transform:translateY(10px)}}

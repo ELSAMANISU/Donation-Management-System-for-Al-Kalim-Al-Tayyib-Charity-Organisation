@@ -12,9 +12,11 @@
 <body>
     <header class="checkout-header">
         <nav class="checkout-nav" aria-label="{{ $locale === 'ar' ? 'التنقل' : 'Navigation' }}">
-            <a href="{{ route('home.localized', ['locale' => $locale]) }}">{{ $locale === 'ar' ? 'جمعية الكلم الطيب الخيرية' : 'Al-Kalim Al-Tayyib Donation Platform' }}</a>
+            <a class="identity" href="{{ route('home.localized', ['locale' => $locale]) }}">
+                @include('homepage.footer-icon', ['symbol' => 'plant', 'handId' => 'checkout-hand'])
+                {{ $locale === 'ar' ? 'جمعية الكلم الطيب الخيرية' : 'Al-Kalim Al-Tayyib Donation Platform' }}</a>
             <div class="checkout-links">
-                <a href="{{ route('cases.index', ['locale' => $locale]) }}">{{ $locale === 'ar' ? 'الحملات' : 'Campaigns' }}</a>
+                <a href="{{ route('cases.index', ['locale' => $locale]) }}">{{ $locale === 'ar' ? '←' : '→' }} &nbsp; {{ __('checkout.campaigns') }}</a>
                 @auth
                     <a href="{{ route('donations.index', ['locale' => $locale]) }}">{{ $locale === 'ar' ? 'تبرعاتي' : 'My donations' }}</a>
                 @endauth
@@ -24,6 +26,9 @@
             </div>
         </nav>
     </header>
-    <main class="checkout-main">@yield('content')</main>
+    <main class="checkout-main">
+        @include('donations.steps', ['stage' => $result['status'] === 'succeeded' ? 4 : 3])
+        @yield('content')
+    </main>
 </body>
 </html>

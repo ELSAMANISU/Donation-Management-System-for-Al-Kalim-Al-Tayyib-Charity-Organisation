@@ -1,7 +1,7 @@
 .admin-shell {
     --admin-navy: #0d2b45;
     --admin-navy-light: #163d60;
-    --admin-orange: #f27c31;
+    --admin-accent: #198754;
     --admin-ink: #1a2533;
     --admin-muted: #526579;
     --admin-border: #e2e8f0;
@@ -113,7 +113,7 @@
     inline-size: 2rem;
     block-size: 2rem;
     border-radius: 50%;
-    background: #ffebdc;
+    background: #E8F5EE;
     color: var(--admin-navy);
     font-weight: 700;
 }
@@ -183,7 +183,7 @@
 
 .admin-shell .admin-brand span {
     padding-inline-start: .75rem;
-    border-inline-start: 3px solid var(--admin-orange);
+    border-inline-start: 3px solid var(--admin-accent);
 }
 
 .admin-shell .admin-sidebar nav {
@@ -219,9 +219,9 @@
 .admin-shell .admin-nav-children .admin-nav-item { min-block-size: 2.4rem; }
 
 .admin-shell .admin-nav-item.admin-current {
-    border-inline-start-color: var(--admin-orange);
-    background: #f27c3129;
-    color: #ffd3b5;
+    border-inline-start-color: var(--admin-accent);
+    background: #198754;
+    color: #FFFFFF;
     font-weight: 700;
 }
 
@@ -331,8 +331,11 @@
 }
 
 .admin-shell .admin-quick-links a:hover { background: var(--admin-page); }
-.admin-shell .admin-quick-links .admin-quick-primary { background: #fff2e8; border-color: #f3b78c; }
-.admin-shell .admin-quick-links .admin-quick-primary:hover { background: #ffe5d1; }
+.admin-shell .admin-quick-links .admin-quick-primary { background: #198754;
+    color: white; border-color: #198754; }
+.admin-shell .admin-quick-links .admin-quick-primary:hover { background: #157347; color: white; }
+.admin-shell .admin-quick-links .admin-quick-primary:active { background: #146C43; }
+.admin-shell .admin-quick-links .admin-quick-primary:focus-visible { outline: 2px solid #146C43; outline-offset: 3px; }
 .admin-shell:dir(rtl) .admin-quick-links .admin-icon:last-child { transform: scaleX(-1); }
 
 @media (max-width: 54rem) {

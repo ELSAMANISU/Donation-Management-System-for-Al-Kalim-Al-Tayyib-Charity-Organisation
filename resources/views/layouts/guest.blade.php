@@ -32,8 +32,8 @@
             :root {
                 --primary:      #63C1E7;
                 --primary-dark: #3a9dc7;
-                --accent:       #F27C31;
-                --accent-dark:  #d4611a;
+                --accent:       #198754;
+                --accent-dark:  #157347;
                 --navy:         #0d2b45;
                 --navy-light:   #163d60;
                 --white:        #ffffff;
@@ -62,7 +62,7 @@
                 /* Subtle geometric pattern overlay */
                 background-image:
                     radial-gradient(ellipse at 20% 50%, rgba(99,193,231,0.08) 0%, transparent 60%),
-                    radial-gradient(ellipse at 80% 20%, rgba(242,124,49,0.06) 0%, transparent 50%);
+                    radial-gradient(ellipse at 80% 20%, rgba(25,135,84,0.06) 0%, transparent 50%);
             }
 
             /* ── Auth wrapper ── */
@@ -164,7 +164,7 @@
                 padding: 0.55rem 1.5rem !important;
                 font-size: 0.9rem !important;
                 letter-spacing: 0.3px;
-                box-shadow: 0 4px 18px rgba(242,124,49,0.38) !important;
+                box-shadow: 0 4px 18px rgba(25, 135, 84, 0.18) !important;
                 transition: background 0.25s, transform 0.2s, box-shadow 0.25s !important;
                 text-transform: none !important;
             }
@@ -173,10 +173,12 @@
                 background: var(--accent-dark) !important;
                 border-color: var(--accent-dark) !important;
                 transform: translateY(-2px) !important;
-                box-shadow: 0 7px 24px rgba(242,124,49,0.48) !important;
+                box-shadow: 0 7px 24px rgba(25, 135, 84, 0.18) !important;
             }
             .auth-card button[type="submit"]:active,
             .auth-card .btn-primary-brand:active {
+                background: #146C43 !important;
+                border-color: #146C43 !important;
                 transform: translateY(0) !important;
             }
 
@@ -202,7 +204,7 @@
                 content: '';
                 display: block;
                 height: 4px;
-                background: linear-gradient(90deg, var(--accent) 0%, var(--primary) 100%);
+                background: var(--accent);
                 border-radius: 4px 4px 0 0;
                 margin: -2.25rem -2rem 1.75rem;
                 border-top-left-radius: 18px;

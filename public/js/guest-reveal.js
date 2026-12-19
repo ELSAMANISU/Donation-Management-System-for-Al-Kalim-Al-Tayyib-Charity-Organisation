@@ -4,7 +4,7 @@
     if (reduced.matches) return;
 
     const targets = [
-        '#platformMessage p', '.section-intro', '[data-carousel-item]', '.campaigns-directory-action',
+        '#platformMessage', '.section-intro', '[data-carousel-item]', '.campaigns-directory-action',
         '#publishedImpact .impact-banner-content > div', '#publishedImpact img', '.fade-up', 'footer .row',
         '#pageHeader .header-title', '#pageHeader .header-subtitle', '.campaign-grid .case-card',
         '.completion-panel', '.suggestions h2', '.formal-report-header', '.formal-impact', '.report-table',
@@ -65,7 +65,11 @@
             finish(target);
         });
         reduced.addEventListener('change', stop, { once: true });
-        document.querySelectorAll(targets.join(',')).forEach(element => observer.observe(element));
+        document.querySelectorAll(targets.join(',')).forEach(element => {
+            // The verse also enters once when already in view beneath the hero.
+            if (element.id === 'platformMessage') element.dataset.reveal = 'waiting';
+            observer.observe(element);
+        });
 
         // Observe only direct additions to the two batch tracks.
         if (window.MutationObserver) {

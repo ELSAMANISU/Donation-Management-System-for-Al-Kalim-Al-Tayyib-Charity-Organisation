@@ -63,13 +63,13 @@ class DonationController extends Controller
         $selection = $request->query->all() + ['method' => 'card', 'step' => 'summary'];
         $method = $selection['method'];
         $step = $selection['step'];
-        abort_unless(in_array($method, ['card', 'wallet'], true)
-            && ($step === 'summary' || ($step === 'card' && $method === 'card')), 422);
+        abort_unless($method === 'card'
+            && in_array($step, ['summary', 'card'], true), 422);
         $case = $this->campaigns->content($locale)->whereKey($donation->campaign_id)->firstOrFail();
         $result = $this->safeResult($donation);
         $checkout = ['locale' => $locale, 'donation' => $donation->reference, 'capability' => $request->route('capability')];
 
-        return $this->privateResponse(view($step === 'card' ? 'donations.card' : 'donations.checkout', compact('locale', 'result', 'checkout', 'case', 'method')));
+        return $this->privateResponse(view('donations.checkout', compact('locale', 'result', 'checkout', 'case')));
     }
 
     public function payCard(Request $request, string $locale, Donation $donation)

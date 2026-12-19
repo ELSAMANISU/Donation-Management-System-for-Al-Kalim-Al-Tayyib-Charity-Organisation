@@ -28,9 +28,14 @@
 }
 .pagination button:disabled { background: #edf1f5; color: #98a6b5; box-shadow: none; }
 :is(.campaign-back, .pagination a):is(:hover,:focus-visible,:active) {
-    background: #F4773F;
+    background: #157347;
+    color: white;
+    border-color: #157347;
+    box-shadow: 0 3px 10px rgba(25, 135, 84, 0.18);
     transform: translateY(-2px);
 }
+:is(.campaign-back, .pagination a):focus-visible { outline: 3px solid #198754; outline-offset: 3px; }
+:is(.campaign-back, .pagination a):active { background: #146C43; border-color: #146C43; }
 @media (max-width: 991.98px) {
     #mainNav .public-nav-inner { flex-wrap: wrap; }
     #mainNav .navbar-brand { max-width: calc(100% - 50px); }

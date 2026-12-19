@@ -1,0 +1,39 @@
+/* The campaign details route uses the entry form for eligible campaigns.
+   Preserve existing border widths and box sizes across all four surfaces. */
+:is(a[data-campaign-cta], [data-donation-entry] .continue-button) {
+    --campaign-button-color: #198754;
+    --campaign-button-shadow: 0 0 0 transparent;
+    background-color: var(--campaign-button-color);
+    border-color: var(--campaign-button-color);
+    color: #FFFFFF;
+    box-shadow: var(--campaign-button-shadow);
+    transition: background-color 270ms ease, border-color 270ms ease,
+                box-shadow 270ms ease, transform 270ms ease;
+}
+
+:is(a[data-campaign-cta], [data-donation-entry] .continue-button):hover {
+    --campaign-button-color: #157347;
+    --campaign-button-shadow: 0 5px 12px rgba(25, 135, 84, .2);
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+
+:is(a[data-campaign-cta], [data-donation-entry] .continue-button):active {
+    --campaign-button-color: #146C43;
+    --campaign-button-shadow: 0 1px 3px rgba(25, 135, 84, .16);
+    transform: translateY(0);
+    transition-duration: 270ms, 270ms, 100ms, 100ms;
+}
+
+:is(a[data-campaign-cta], [data-donation-entry] .continue-button):focus {
+    outline: 2px solid #198754;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(25, 135, 84, 0.25), var(--campaign-button-shadow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(a[data-campaign-cta], [data-donation-entry] .continue-button) {
+        transition: none;
+        transform: none;
+    }
+}

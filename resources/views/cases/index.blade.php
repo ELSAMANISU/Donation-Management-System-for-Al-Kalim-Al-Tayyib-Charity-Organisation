@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
   @endauth
+  <link rel="stylesheet" href="{{ asset('css/campaign-buttons.css') }}">
 </head>
 <body>
 @include('cases.navigation')
@@ -19,6 +20,9 @@
     <div class="brand-accent" aria-hidden="true"></div>
   </div></header>
   <section id="casesSection" aria-label="{{ $locale === 'ar' ? 'تصفح الحملات' : 'Browse campaigns' }}"><div class="container">
+    @if($mode === 'active')
+      @include('donations.steps', ['stage' => 1])
+    @endif
     <nav class="directory-modes" aria-label="{{ $locale === 'ar' ? 'حالة الحملات' : 'Campaign status' }}">
       @foreach(['active', 'completed'] as $status)
       <a href="{{ route('cases.index', array_filter(['locale'=>$locale, 'status'=>$status, 'category'=>$category?->slug])) }}" @if($mode === $status) aria-current="page" @endif>{{ $status === 'active' ? ($locale === 'ar' ? 'الحملات النشطة' : 'Active campaigns') : ($locale === 'ar' ? 'الحملات المكتملة' : 'Completed campaigns') }}</a>

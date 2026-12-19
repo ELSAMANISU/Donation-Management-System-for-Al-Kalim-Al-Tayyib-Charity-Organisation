@@ -1,6 +1,6 @@
 @extends('donations.checkout-layout')
 @section('title', __('checkout.summary'))
-@section('language-url', route('donations.checkout', array_replace($checkout, ['locale' => $locale === 'ar' ? 'en' : 'ar', 'method' => $method])))
+@section('language-url', route('donations.checkout', array_replace($checkout, ['locale' => $locale === 'ar' ? 'en' : 'ar'])))
 @section('content')
 <div class="checkout-grid">
     <section class="checkout-panel" aria-labelledby="summary-heading">
@@ -16,63 +16,33 @@
                 <h2>{{ $case->{'title_'.$locale} }}</h2>
             </div>
         </article>
-        <dl class="checkout-lines checkout-summary-line">
-            <div><dt>{{ __('checkout.one_time') }}</dt><dd><bdi>{{ $result['amount'] }} SDG</bdi></dd></div>
-        </dl>
-    </section>
-
-    <section class="checkout-panel" aria-labelledby="payment-heading">
-        <header class="checkout-panel-heading"><h2 id="payment-heading">{{ __('checkout.payment') }}</h2></header>
-        <div class="checkout-panel-body">
+        <div class="summary-body">
             <dl class="checkout-lines">
                 <div><dt>{{ __('checkout.one_time') }}</dt><dd><bdi>{{ $result['amount'] }} SDG</bdi></dd></div>
+            </dl>
+            <a class="edit" href="{{ route('donations.create', ['locale' => $locale, 'campaign' => $case->slug]) }}">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21l1-5L18 2l4 4L8 20zM15 5l4 4M4 16l4 4"/></svg>
+                {{ __('checkout.edit') }}
+            </a>
+            <dl class="checkout-lines">
                 <div class="checkout-total"><dt>{{ __('checkout.total') }}</dt><dd><bdi>{{ $result['amount'] }} SDG</bdi></dd></div>
             </dl>
-            <h3 class="checkout-method-heading">{{ __('checkout.method') }}</h3>
-            <div class="checkout-method">
-                <span class="checkout-icon-tile">@include('donations.checkout-icon', ['icon' => $method])</span>
-                <strong>{{ __("checkout.$method") }}</strong>
-                <button id="change-method" class="checkout-text checkout-change" type="button" data-drawer-open aria-haspopup="dialog" aria-controls="payment-methods" hidden>{{ __('checkout.change') }}</button>
-            </div>
-            <noscript>
-                <p><a href="{{ route('donations.checkout', $checkout + ['method' => $method === 'card' ? 'wallet' : 'card']) }}">{{ __('checkout.change') }} · {{ $method === 'card' ? __('checkout.wallet') : __('checkout.card') }}</a></p>
-            </noscript>
-            <div class="checkout-actions">
-                @if($method === 'card')
-                    <a class="checkout-primary" href="{{ route('donations.checkout', $checkout + ['step' => 'card']) }}">{{ __('checkout.complete') }}</a>
-                @else
-                    <form method="post" action="{{ route('donations.outcome', $checkout + ['action' => 'success']) }}" data-processing-form>
-                        @csrf
-                        <button class="checkout-primary" type="submit">{{ __('checkout.complete') }}</button>
-                        @include('donations.checkout-processing')
-                    </form>
-                @endif
-                @include('donations.checkout-cancel')
-            </div>
+            <form method="post" action="{{ route('donations.card', $checkout) }}" data-processing-form>
+                @csrf
+                <input type="hidden" name="simulation" value="success">
+                <button class="checkout-primary" type="submit" disabled>
+                    <span><svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path d="M5 10V7a6 6 0 0 1 12 0v3" stroke="white" fill="none" stroke-width="3"/><rect y="9" width="22" height="15" rx="3" fill="white"/><circle cx="11" cy="16" r="2.5" fill="#198754"/></svg>{{ __('checkout.complete') }}</span>
+                    @include('donations.checkout-processing')
+                </button>
+            </form>
+            <p class="checkout-note">{{ __('checkout.notice') }}</p>
+            <noscript>{{ __('checkout.script_required') }}</noscript>
+            @include('donations.checkout-cancel')
         </div>
     </section>
+    <section class="checkout-panel" aria-labelledby="payment-heading">
+        <header class="checkout-panel-heading"><h2 id="payment-heading">{{ __('checkout.method') }}</h2></header>
+        <div class="methods">@include('donations.card')</div>
+    </section>
 </div>
-
-<dialog id="payment-methods" class="checkout-drawer" aria-labelledby="method-title" data-payment-drawer>
-    <header class="checkout-drawer-heading">
-        <h2 id="method-title">{{ __('checkout.choose') }}</h2>
-        <button class="checkout-close" type="button" data-drawer-close autofocus aria-label="{{ __('checkout.close') }}">@include('donations.checkout-icon', ['icon' => 'close'])</button>
-    </header>
-    <ul class="checkout-options">
-        @foreach(['card', 'wallet'] as $option)
-            <li>
-                <a class="checkout-option" href="{{ route('donations.checkout', $checkout + ['method' => $option]) }}#change-method" @if($method === $option) aria-current="true" @endif>
-                    <span class="checkout-icon-tile">@include('donations.checkout-icon', ['icon' => $option])</span>
-                    <strong>{{ __("checkout.$option") }}</strong>
-                    <span class="checkout-selected">
-                        @if($method === $option)
-                            @include('donations.checkout-icon', ['icon' => 'check'])
-                            <span class="checkout-sr">{{ __('checkout.selected') }}</span>
-                        @endif
-                    </span>
-                </a>
-            </li>
-        @endforeach
-    </ul>
-</dialog>
 @endsection

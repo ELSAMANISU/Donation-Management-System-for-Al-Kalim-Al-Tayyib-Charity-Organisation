@@ -30,8 +30,9 @@
     :root {
       --primary:       #63C1E7;
       --primary-dark:  #3a9dc7;
-      --accent:        #F4773F;
-      --accent-dark:   #d4611a;
+      --accent:        #198754;
+      --funding-progress: #F4773F;
+      --accent-dark:   #157347;
       --navy:          #0d2b45;
       --navy-light:    #163d60;
       --light-gray:    #f5f7fa;
@@ -89,7 +90,7 @@
     }
     .section-divider {
       width: 52px; height: 4px;
-      background: linear-gradient(90deg, var(--accent), var(--primary));
+      background: var(--accent);
       border-radius: 4px;
       margin: 0 auto 14px;
     }
@@ -144,7 +145,7 @@
       display: flex; align-items: center; justify-content: center;
       color: var(--white);
       font-size: 1.05rem;
-      box-shadow: 0 4px 14px rgba(242,124,49,0.42);
+      box-shadow: 0 4px 14px rgba(25, 135, 84, 0.18);
       z-index: 2;
     }
     html[dir="ltr"] .case-icon-badge { right: auto; left: 18px; }
@@ -171,7 +172,7 @@
       color: var(--text-muted);
       margin-bottom: 5px;
     }
-    .case-progress-label .pct, #donationCases .progress-label > span:last-child { color: var(--accent); font-weight: 700; white-space: nowrap; }
+    .case-progress-label .pct, #donationCases .progress-label > span:last-child { color: var(--funding-progress); font-weight: 700; white-space: nowrap; }
     #donationCases .case-body > p[role="status"] { color: var(--text-muted); font-size: 0.8rem; margin-bottom: 14px; text-align: start; }
     #donationCases .case-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .progress {
@@ -182,7 +183,7 @@
       overflow: visible;
     }
     .progress-bar {
-      background: linear-gradient(90deg, var(--accent), #f5a55a);
+      background: linear-gradient(90deg, var(--funding-progress), #f5a55a);
       border-radius: 10px;
       position: relative;
       transition: width 1.2s ease;
@@ -193,7 +194,7 @@
       left: -5px; top: 50%;
       transform: translateY(-50%);
       width: 14px; height: 14px;
-      background: var(--accent);
+      background: var(--funding-progress);
       border-radius: 50%;
       border: 2px solid var(--white);
       box-shadow: 0 0 0 3px rgba(242,124,49,0.22);
@@ -244,29 +245,35 @@
       transform: translateY(-5px);
       box-shadow: 0 10px 32px rgba(99,193,231,0.18);
     }
-    .service-icon {
+    #services .section-label { color: #198754; }
+    #services .section-divider { background: #198754; }
+    :where(#services) .service-icon {
       width: 68px; height: 68px;
       border-radius: 18px;
-      background: linear-gradient(135deg, rgba(99,193,231,0.12), rgba(99,193,231,0.22));
+      background: #E8F5EE;
       display: flex; align-items: center; justify-content: center;
       margin: 0 auto 18px;
       font-size: 1.75rem;
-      color: var(--primary-dark);
-      transition: all 0.3s;
+      color: #198754;
+      transition: background-color 300ms, color 300ms, transform 300ms;
     }
-    .service-card:hover .service-icon {
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: var(--white);
+    #services .service-card:hover .service-icon {
+      background: #D5EFE1;
+      color: #157347;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      #services .service-card:hover .service-icon { transform: translateY(-3px); }
     }
     .service-title { font-size: 1rem; font-weight: 700; color: var(--navy); margin-bottom: 9px; }
     .service-desc { font-size: 0.83rem; color: var(--text-muted); line-height: 1.72; }
-    .service-link {
+    #services .service-link {
       display: inline-flex; align-items: center; gap: 6px;
       font-size: 0.8rem; font-weight: 700;
-      color: var(--accent); margin-top: 14px;
-      transition: gap 0.2s;
+      color: #198754; margin-top: 14px;
+      transition: gap 0.2s, color 250ms;
     }
-    .service-link:hover { gap: 10px; color: var(--accent-dark); }
+    #services .service-link:hover { gap: 10px; color: #157347; }
+    #services .service-link:active { color: #146C43; }
 
     /* ╔══════════════════════════════════════╗
        ║           BACK TO TOP BTN            ║
@@ -281,14 +288,16 @@
       border-radius: 12px;
       font-size: 1rem;
       cursor: pointer;
-      box-shadow: 0 4px 18px rgba(242,124,49,0.42);
+      box-shadow: 0 4px 18px rgba(25, 135, 84, 0.18);
       opacity: 0;
       pointer-events: none;
       transition: all 0.3s;
       z-index: 999;
     }
     #backToTop.visible { opacity: 1; pointer-events: all; }
+    #backToTop:focus-visible { outline: 3px solid #198754; outline-offset: 3px; }
     #backToTop:hover { background: var(--accent-dark); transform: translateY(-3px); }
+    #backToTop:active { background: #146C43; }
 
 
     /* ╔══════════════════════════════════════╗
@@ -324,6 +333,7 @@
   <link rel="stylesheet" href="{{ asset('css/homepage-mission.css') }}">
   <link rel="stylesheet" href="{{ asset('css/reviews.css') }}">
   <link rel="stylesheet" href="{{ asset('css/homepage-footer.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/campaign-buttons.css') }}">
 </head>
 
 <body>
@@ -339,7 +349,7 @@
      SECTION: HERO SLIDER
 ═══════════════════════════════════════ -->
 @include('homepage.hero')
-<section id="platformMessage" aria-label="{{ $locale === 'ar' ? 'رسالتنا' : 'Our message' }}"><div class="container"><p>{{ $locale === 'ar' ? 'معًا نحوّل العطاء إلى أثر واضح' : 'Together, we turn giving into visible impact.' }}</p></div></section>
+@include('homepage.verse-divider')
 
 
 <!-- ═══════════════════════════════════════
@@ -347,22 +357,7 @@
 ═══════════════════════════════════════ -->
 <section id="donationCases">
   <div class="container">
-
-    <div class="text-center section-intro">
-      <p class="section-label"
-         data-en="Explore assistance campaigns"
-         data-ar="استعرض حملات المساعدة">{{ $locale === 'ar' ? 'استعرض حملات المساعدة' : 'Explore assistance campaigns' }}</p>
-      <h2 class="section-title"
-          data-en="Donation Cases"
-          data-ar="حالات التبرع">{{ $locale === 'ar' ? 'حالات التبرع' : 'Donation Cases' }}</h2>
-      <div class="section-divider"></div>
-      <p class="text-muted"
-         data-en="View published campaign information and progress before making a simulated donation."
-         data-ar="استعرض معلومات الحملات المنشورة وتقدمها قبل تقديم تبرع تجريبي.">
-        {{ $locale === 'ar' ? 'استعرض معلومات الحملات المنشورة وتقدمها قبل تقديم تبرع تجريبي.' : 'View published campaign information and progress before making a simulated donation.' }}
-      </p>
-    </div>
-
+    <h2 class="visually-hidden">{{ $locale === 'ar' ? 'حالات التبرع' : 'Donation Cases' }}</h2>
     <div class="homepage-carousel" data-home-carousel data-page-size="4" data-wide-page-size="5" data-step="1" data-batch-size="20" data-batch-url="{{ route('home.campaigns.batch', ['locale' => $locale]) }}" data-next-cursor="{{ $campaignCursor ?? '' }}" role="region" aria-roledescription="{{ $locale === 'ar' ? 'عرض شرائح' : 'carousel' }}" aria-label="{{ $locale === 'ar' ? 'الحملات' : 'Campaigns' }}">
       @include('homepage-carousel-controls', ['track' => 'homepage-campaign-track'])
       <p class="homepage-carousel-status" data-carousel-status hidden role="status" aria-live="polite" aria-atomic="true" data-loading-text="{{ $locale === 'ar' ? 'جارٍ التحميل…' : 'Loading…' }}" data-error-text="{{ $locale === 'ar' ? 'تعذر التحميل. اضغط التالي للمحاولة مجدداً.' : 'Could not load more. Select Next to retry.' }}"></p>
@@ -378,7 +373,7 @@
       </div><!-- /.cases-row -->
     </div><!-- /.cases-scroll-wrapper -->
     </div>
-    <div class="text-center campaigns-directory-action"><a class="btn-details" href="{{ route('cases.index', ['locale' => $locale]) }}">{{ $locale === 'ar' ? 'عرض جميع الحملات' : 'View all campaigns' }}</a></div>
+    <div class="text-center campaigns-directory-action"><a class="btn-details" data-campaign-cta href="{{ route('cases.index', ['locale' => $locale]) }}">{{ $locale === 'ar' ? 'عرض جميع الحملات' : 'View all campaigns' }}</a></div>
   </div>
 </section>
 
